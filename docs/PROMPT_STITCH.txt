@@ -1,0 +1,34 @@
+Rediseña la interfaz completa de mi aplicación Android “Piensa Rápido”, un juego educativo en español para practicar cálculo mental con sumas, restas y multiplicaciones. Usa las capturas adjuntas como referencia de funciones, pantallas e identidad. Quiero una experiencia móvil moderna, clara, amable y coherente para estudiantes.
+
+RESTRICCIÓN OBLIGATORIA SOBRE LAS IMÁGENES
+Conserva EXACTAMENTE las imágenes originales que adjunto: logo de la pizarra, ilustraciones de bienvenida, imágenes de operaciones, niveles, perfil, noticias, ajustes, resultados y demás recursos gráficos. Reutiliza los archivos proporcionados. No los redibujes, no los reemplaces por imágenes generadas, emojis o ilustraciones de otra colección, no cambies sus colores y no apliques filtros. Respeta la proporción, transparencia y contenido completo. Puedes cambiar su posición, tamaño de presentación y el espacio que las rodea sin deformarlas ni recortarlas. Si una imagen se ve pixelada, conserva el original y úsalo a un tamaño adecuado; no inventes una versión nueva. Los iconos gráficos existentes también deben conservar su identidad. Si falta un archivo necesario, señala cuál falta antes de sustituirlo.
+
+DIRECCIÓN VISUAL
+Mantén el verde #8BC34A como color de marca y #689F38 como apoyo. Usa fondos claros, superficies suaves, texto oscuro y contraste accesible. Puedes usar un verde más oscuro para texto sobre fondo claro. Para botones verdes, elige texto con contraste suficiente. Reserva rojo para errores o acciones que lo requieran. Usa sombras discretas, bordes redondeados consistentes y una escala de espaciado de 4/8 dp. Evita grandes manchas decorativas que compitan con las operaciones y sombras muy pesadas.
+
+Conserva la personalidad de la tipografía Montserrat Alternates existente en títulos, con tamaños moderados. Prioriza una lectura clara en formularios, datos y números. Diseña primero para un ancho móvil de 360–412 dp; las capturas tienen alta resolución, no deben usarse como medidas literales de interfaz. Respeta las áreas seguras del sistema, el teclado, el desplazamiento y los tamaños de fuente accesibles. Los objetivos táctiles deben medir al menos 48 dp.
+
+PANTALLAS Y REQUISITOS
+1. Bienvenida: tres pasos con las ilustraciones originales, título breve, descripción legible, indicadores de página y acciones “Siguiente” / “Empezar”. Conserva el propósito de cada paso.
+2. Login: correo y contraseña, botón “Ingresar” y acceso claro a “Registrarme”. Incluye etiquetas visibles, mostrar/ocultar contraseña, carga y errores comprensibles.
+3. Registro: SOLO nombre, correo y contraseña. Sin apellido, confirmación de contraseña, teléfono ni campos adicionales. Explica de forma breve los requisitos de la contraseña. No muestres datos técnicos de Firebase en el formulario.
+4. Inicio: conserva el logo y los seis accesos existentes: Sumar, Restar, Multiplicar, Perfil, Noticias y Ajustes. Evita etiquetas cortadas como “Multi…”. Da prioridad visual a las tres operaciones. Mejora la escala del encabezado, las tarjetas y el uso del espacio sin ocultar funciones.
+5. Niveles: Fácil, Intermedio, Avanzado y Experto, con sus imágenes actuales. La operación elegida debe estar clara. No inventes niveles bloqueados, pagos ni requisitos nuevos.
+6. Partida: variantes de suma, resta y multiplicación. La operación matemática debe ser protagonista. Mantén el cronómetro, progreso o puntaje, cuatro opciones grandes de respuesta y feedback de acierto/error con texto además del color. Reduce distracciones y evita cambios de posición entre preguntas.
+7. Resultado: variantes de las tres operaciones. Conserva las imágenes de resultado y récord. Presenta puntaje actual y mejor puntaje con jerarquía clara, y acciones inequívocas de volver a jugar y volver al inicio.
+8. Perfil: nombre, correo, fecha de creación y acceso a estadísticas de cada operación. No mostrar contraseñas. El UID es un identificador interno, no un dato protagonista de la interfaz. Mantén la imagen de perfil original.
+9. Estadísticas y clasificación: variantes de suma, resta y multiplicación. Muestra puntaje propio, último intento, mejor puntaje, fecha, clasificación y acción de historial. Usa tarjetas y filas consistentes con cifras fáciles de comparar.
+10. Historial: lista de intentos con operación, nivel, aciertos, errores, preguntas y duración. Jerarquía sencilla y sin repetir títulos innecesarios.
+11. Resumen estadístico: gráfico de aciertos y errores con leyenda y cifras legibles, total de preguntas, tiempo y mejor puntaje. No comuniques los resultados únicamente por color.
+12. Noticias: tarjetas con título, imagen original, descripción y fecha. El contenido de las capturas es ficticio; conserva la estructura y no lo presentes como una noticia real.
+13. Ajustes: ordena los accesos existentes de información, recomendación, términos, privacidad y versión, manteniendo sus funciones y recursos originales.
+14. Cierre de sesión: diálogo centrado sobre el inicio, icono de salida ARRIBA, pregunta “¿Quieres cerrar sesión?” y exactamente dos botones: “Cerrar sesión” con el verde de la app y “Cancelar” como acción secundaria. Cancelar mantiene la pantalla; confirmar vuelve al login.
+15. Estados: diseña carga, listas vacías, ausencia de conexión y errores de registro. Usa mensajes breves en español y una acción de recuperación cuando corresponda. No uses un aviso genérico para todas las causas de error. No agregues botones de reintento a estados que no tengan una acción implementada sin identificarlos como propuesta.
+
+MEJORAS QUE BUSCO
+Corrige los textos truncados, márgenes irregulares, bloques vacíos excesivos, formularios con demasiado espacio, títulos muy grandes, navegación de regreso poco clara y estilos de botones inconsistentes. Asegura que el registro y los formularios se puedan desplazar cuando aparece el teclado. Conserva las ilustraciones completas y evita que compitan con las acciones principales. La firma del autor puede ser discreta y secundaria.
+
+ENTREGA
+Propón todas las pantallas como una misma familia visual y conserva la correspondencia con las capturas. Incluye un pequeño sistema de diseño con colores, tipografía, espaciados, botones, campos, tarjetas y diálogos. Muestra estados de carga, vacío y error junto a sus pantallas. Prioriza una propuesta implementable en Android con Material Components. No conviertas la app en una web de escritorio. No agregues chat, tienda, suscripciones, redes sociales, operaciones nuevas ni funciones ajenas al flujo actual.
+
+Antes de terminar, comprueba: registro con solo tres campos; login con correo y contraseña; tres operaciones con cuatro niveles; cuatro respuestas por pregunta; imágenes originales intactas; ausencia de textos truncados; contraste legible; diálogo de cierre con icono superior y dos botones; coherencia entre todas las pantallas.

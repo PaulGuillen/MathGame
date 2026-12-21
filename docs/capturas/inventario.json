@@ -1,0 +1,198 @@
+[
+  {
+    "file": "01-bienvenida.png",
+    "title": "Bienvenida 1",
+    "layout": "activity_on_boarding",
+    "extras": {
+      "page": 0
+    }
+  },
+  {
+    "file": "02-bienvenida.png",
+    "title": "Bienvenida 2",
+    "layout": "activity_on_boarding",
+    "extras": {
+      "page": 1
+    }
+  },
+  {
+    "file": "03-bienvenida.png",
+    "title": "Bienvenida 3",
+    "layout": "activity_on_boarding",
+    "extras": {
+      "page": 2
+    }
+  },
+  {
+    "file": "04-login.png",
+    "title": "Inicio de sesión",
+    "layout": "activity_login",
+    "extras": {}
+  },
+  {
+    "file": "05-registro.png",
+    "title": "Registro",
+    "layout": "activity_register",
+    "extras": {}
+  },
+  {
+    "file": "06-inicio.png",
+    "title": "Inicio",
+    "layout": "activity_main",
+    "extras": {}
+  },
+  {
+    "file": "07-niveles.png",
+    "title": "Niveles",
+    "layout": "activity_level",
+    "extras": {}
+  },
+  {
+    "file": "08-juego-suma.png",
+    "title": "Juego de suma",
+    "layout": "activity_sum",
+    "extras": {}
+  },
+  {
+    "file": "09-juego-resta.png",
+    "title": "Juego de resta",
+    "layout": "activity_rest",
+    "extras": {}
+  },
+  {
+    "file": "10-juego-multiplicacion.png",
+    "title": "Juego de multiplicación",
+    "layout": "activity_mult",
+    "extras": {}
+  },
+  {
+    "file": "11-resultado-suma.png",
+    "title": "Resultado de suma",
+    "layout": "activity_game_over_suma",
+    "extras": {}
+  },
+  {
+    "file": "12-resultado-resta.png",
+    "title": "Resultado de resta",
+    "layout": "activity_game_over_rest",
+    "extras": {}
+  },
+  {
+    "file": "13-resultado-multiplicacion.png",
+    "title": "Resultado de multiplicación",
+    "layout": "activity_game_over_multiplicacion",
+    "extras": {}
+  },
+  {
+    "file": "14-perfil.png",
+    "title": "Perfil",
+    "layout": "activity_perfil",
+    "extras": {}
+  },
+  {
+    "file": "15-estadisticas-suma.png",
+    "title": "Estadísticas de suma",
+    "layout": "activity_sum_detail",
+    "extras": {}
+  },
+  {
+    "file": "16-estadisticas-resta.png",
+    "title": "Estadísticas de resta",
+    "layout": "activity_res_detail",
+    "extras": {}
+  },
+  {
+    "file": "17-estadisticas-multiplicacion.png",
+    "title": "Estadísticas de multiplicación",
+    "layout": "activity_mul_detail",
+    "extras": {}
+  },
+  {
+    "file": "18-historial.png",
+    "title": "Historial",
+    "layout": "activity_view_historical_student",
+    "extras": {}
+  },
+  {
+    "file": "19-resumen-grafico.png",
+    "title": "Resumen gráfico",
+    "layout": "activity_laderboard",
+    "extras": {}
+  },
+  {
+    "file": "20-noticias.png",
+    "title": "Noticias",
+    "layout": "activity_news_game",
+    "extras": {}
+  },
+  {
+    "file": "21-ajustes.png",
+    "title": "Ajustes",
+    "layout": "activity_settings",
+    "extras": {}
+  },
+  {
+    "file": "22-cerrar-sesion.png",
+    "title": "Confirmación de cierre de sesión",
+    "layout": "activity_main",
+    "extras": {
+      "logout": true
+    }
+  },
+  {
+    "file": "23-noticias-sin-datos.png",
+    "title": "Noticias sin datos",
+    "layout": "activity_news_game",
+    "extras": {
+      "empty": true
+    }
+  },
+  {
+    "file": "24-historial-sin-datos.png",
+    "title": "Historial sin datos",
+    "layout": "activity_view_historical_student",
+    "extras": {
+      "empty": true
+    }
+  },
+  {
+    "file": "25-estadisticas-sin-datos.png",
+    "title": "Estadísticas sin datos",
+    "layout": "activity_sum_detail",
+    "extras": {
+      "empty": true
+    }
+  },
+  {
+    "file": "26-resumen-sin-datos.png",
+    "title": "Resumen sin datos",
+    "layout": "activity_laderboard",
+    "extras": {
+      "empty": true
+    }
+  },
+  {
+    "file": "27-cargando.png",
+    "title": "Indicador de carga",
+    "layout": "activity_main",
+    "extras": {
+      "loading": true
+    }
+  },
+  {
+    "file": "28-sin-conexion.png",
+    "title": "Diálogo de conexión",
+    "layout": "activity_main",
+    "extras": {
+      "connection": true
+    }
+  },
+  {
+    "file": "29-error-registro.png",
+    "title": "Error de registro (ejemplo)",
+    "layout": "activity_register",
+    "extras": {
+      "authError": true
+    }
+  }
+]

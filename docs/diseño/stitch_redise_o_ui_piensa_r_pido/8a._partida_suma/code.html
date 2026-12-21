@@ -1,0 +1,183 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Partida · Suma — Piensa Rápido</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-green': '#8BC34A',
+        'on-brand-green': '#1E3700',
+        'brand-support': '#689F38',
+        'on-brand-support': '#142600',
+        'success': '#1B6E2D',
+        'on-success': '#FFFFFF',
+        'success-container': '#D7F5DC',
+        'on-success-container': '#0B3B16',
+        'game-blue': '#0277BD',
+        'on-game-blue': '#FFFFFF',
+        'game-red': '#C62828',
+        'on-game-red': '#FFFFFF',
+        'game-amber': '#B26A00',
+        'on-game-amber': '#0F0F0F',
+        'game-green': '#2E7D32',
+        'on-game-green': '#FFFFFF',
+        'light-primary': '#3E6A00',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#8BC34A',
+        'light-on-primary-container': '#1E3700',
+        'light-secondary': '#4F6535',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#CEE9AC',
+        'light-on-secondary-container': '#22360B',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F8FBEC',
+        'light-on-background': '#191D14',
+        'light-surface': '#F8FBEC',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F2F5E7',
+        'light-surface-container': '#EDEFE1',
+        'light-surface-container-high': '#E7EADC',
+        'light-surface-container-highest': '#E1E4D6',
+        'light-on-surface': '#191D14',
+        'light-on-surface-variant': '#424939',
+        'light-outline': '#737A67',
+        'light-outline-variant': '#C2C9B4',
+        'light-inverse-surface': '#2E3228',
+        'light-inverse-on-surface': '#EFF2E4',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '48px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Montserrat Alternates"', 'sans-serif'],
+        'headline': ['"Montserrat Alternates"', 'sans-serif'],
+        'title': ['"Montserrat Alternates"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat+Alternates:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <main class="min-h-[884px] w-full max-w-[412px] mx-auto px-page-margin py-md flex flex-col justify-between gap-md" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <header class="flex items-center justify-between gap-sm">
+      <div class="min-h-[48px] px-md rounded-full bg-light-surface-container-lowest border border-light-outline-variant inline-flex items-center gap-xs">
+        <span class="material-symbols-outlined text-[20px] text-light-primary" aria-hidden="true">timer</span>
+        <span data-design-text-token="title-md" class="font-body text-title-md text-light-on-surface tabular-nums">24s</span>
+      </div>
+
+      <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-primary bg-light-secondary-container px-md py-xs rounded-full">Suma · Fácil</span>
+
+      <div class="min-h-[48px] px-md rounded-full bg-light-surface-container-lowest border border-light-outline-variant inline-flex items-center gap-xs">
+        <span class="material-symbols-outlined text-[20px] text-game-amber" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">star</span>
+        <span data-design-text-token="title-md" class="font-body text-title-md text-light-on-surface tabular-nums">3/5</span>
+      </div>
+    </header>
+
+    <section class="flex-1 flex flex-col justify-center gap-lg">
+      <div class="bg-light-surface-container-lowest border border-light-outline-variant rounded-xl p-xl shadow-sm flex flex-col items-center justify-center text-center gap-sm min-h-[176px]">
+        <span data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Resuelve la operación</span>
+        <h1 data-design-text-token="display-lg" class="font-headline text-display-lg text-light-on-surface tabular-nums">7 + 5 = ?</h1>
+      </div>
+
+      <div id="feedback-slot" aria-live="polite" class="min-h-[48px] rounded bg-light-surface-container-low border border-light-outline-variant px-md flex items-center justify-center gap-sm text-light-on-surface-variant">
+        <span id="feedback-icon" class="material-symbols-outlined text-[20px]" aria-hidden="true">touch_app</span>
+        <span id="feedback-text" data-design-text-token="label-lg" class="font-label text-label-lg">Elige una respuesta</span>
+      </div>
+
+      <div class="grid grid-cols-2 gap-md">
+        <button type="button" data-answer="10" class="answer-btn min-h-[88px] rounded-md bg-game-blue text-on-game-blue font-headline text-headline-lg shadow-sm tabular-nums hover:opacity-95 active:scale-[0.99]">10</button>
+        <button type="button" data-answer="12" class="answer-btn min-h-[88px] rounded-md bg-game-red text-on-game-red font-headline text-headline-lg shadow-sm tabular-nums hover:opacity-95 active:scale-[0.99]">12</button>
+        <button type="button" data-answer="5" class="answer-btn min-h-[88px] rounded-md bg-game-amber text-on-game-amber font-headline text-headline-lg shadow-sm tabular-nums hover:opacity-95 active:scale-[0.99]">5</button>
+        <button type="button" data-answer="14" class="answer-btn min-h-[88px] rounded-md bg-game-green text-on-game-green font-headline text-headline-lg shadow-sm tabular-nums hover:opacity-95 active:scale-[0.99]">14</button>
+      </div>
+    </section>
+
+    <footer class="flex items-center justify-between pt-xs">
+      <a href="../07-niveles/Niveles.html" class="min-h-[48px] px-sm inline-flex items-center gap-xs font-label text-label-lg text-light-on-surface-variant hover:text-light-on-surface">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">close</span>
+        <span data-design-text-token="label-lg">Salir</span>
+      </a>
+      <span data-design-text-token="body-sm" class="font-body text-body-sm text-light-on-surface-variant">Sonido activado</span>
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      const correct = '12';
+      const slot = document.getElementById('feedback-slot');
+      const icon = document.getElementById('feedback-icon');
+      const text = document.getElementById('feedback-text');
+      document.querySelectorAll('.answer-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          const isOk = btn.dataset.answer === correct;
+          slot.className = isOk
+            ? 'min-h-[48px] rounded bg-success-container border border-success px-md flex items-center justify-center gap-sm text-on-success-container'
+            : 'min-h-[48px] rounded bg-light-error-container border border-light-error px-md flex items-center justify-center gap-sm text-light-on-error-container';
+          icon.textContent = isOk ? 'check_circle' : 'cancel';
+          text.textContent = isOk ? '¡Correcto! 7 + 5 = 12' : 'Incorrecto · La respuesta correcta es 12';
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

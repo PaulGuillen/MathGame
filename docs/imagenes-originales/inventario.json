@@ -1,0 +1,137 @@
+[
+  {
+    "file": "ajustes.png",
+    "source": "app/src/main/res/drawable-xxxhdpi/ajustes.png",
+    "sha256": "984b09f4e99c020f69071a7c18d0a70b660419018d99b63fdbac099f38441e62"
+  },
+  {
+    "file": "anadir.png",
+    "source": "app/src/main/res/drawable-xxxhdpi/anadir.png",
+    "sha256": "982f31d33a989cd6c3eff813f1d809148edefa5983b9a8598ff154332a87f6a2"
+  },
+  {
+    "file": "avanzado.png",
+    "source": "app/src/main/res/drawable-xxxhdpi/avanzado.png",
+    "sha256": "8f9d9acc72cc53811113a92dac22cb9468f9359ff180f4d3f2c00c90187b68c0"
+  },
+  {
+    "file": "corazon.png",
+    "source": "app/src/main/res/drawable-xxxhdpi/corazon.png",
+    "sha256": "71a6ccd96b92e7095f4e9e9ad54e97315c84a67db661ffe3fcf0583b0dd57e43"
+  },
+  {
+    "file": "exclamacion.png",
+    "source": "app/src/main/res/drawable-xxxhdpi/exclamacion.png",
+    "sha256": "e748ee3f59f6900dbc756e7cd2bb0eb81ece76ddbebef4dfb5e638531ab3a703"
+  },
+  {
+    "file": "exit.png",
+    "source": "app/src/main/res/drawable-xxxhdpi/exit.png",
+    "sha256": "dbb65571b613723dd8543c8981a2f51d906058e32b4936c4c8b228034c33ead7"
+  },
+  {
+    "file": "experto.png",
+    "source": "app/src/main/res/drawable-xxxhdpi/experto.png",
+    "sha256": "435f7df254b9dff52855d2c1242d50e12d3015f69be150ff0e94e05452090b08"
+  },
+  {
+    "file": "facil.png",
+    "source": "app/src/main/res/drawable-xxxhdpi/facil.png",
+    "sha256": "d624cfa1bf0e965c5a3c214c6c665e7ab7a9bf023e26d5c9fcd14eaa59dd794c"
+  },
+  {
+    "file": "first_view.png",
+    "source": "app/src/main/res/drawable-xxxhdpi/first_view.png",
+    "sha256": "12cc0717c42841ad2bb8219dea89ee97e1f0bb0af121fa1b86c0ae006cace173"
+  },
+  {
+    "file": "game_over.png",
+    "source": "app/src/main/res/drawable-xxxhdpi/game_over.png",
+    "sha256": "d76d00ddd7c2eb03e3608a8f90331dcb76db66f270b74d8c60b4f34eb9d8a6b9"
+  },
+  {
+    "file": "high_score.png",
+    "source": "app/src/main/res/drawable-xxxhdpi/high_score.png",
+    "sha256": "099ef9b176dea00533a4d964a5147773b9f4a203d1274616b6326da54cfb876c"
+  },
+  {
+    "file": "intermedio.png",
+    "source": "app/src/main/res/drawable-xxxhdpi/intermedio.png",
+    "sha256": "9c4f62666efbf05470b622accd8400557029e7e6a77b052bbbcc2e8a9454bc1a"
+  },
+  {
+    "file": "logo.png",
+    "source": "app/src/main/res/drawable-xxxhdpi/logo.png",
+    "sha256": "40fef3b551c27cb3c6a9259015da5066deefddac7a0620390c464fdfb11c2dc3"
+  },
+  {
+    "file": "loudspeaker.png",
+    "source": "app/src/main/res/drawable-xxxhdpi/loudspeaker.png",
+    "sha256": "3c92909d686cfe70e539d8d7bd7e2d5342b295b00e07c92d7584041fe627f3b5"
+  },
+  {
+    "file": "math_games.png",
+    "source": "app/src/main/res/drawable-xxxhdpi/math_games.png",
+    "sha256": "1804b498f38c13b7bf542578df21b56dc0f4d37a92f036f11b5941e96caa42a8"
+  },
+  {
+    "file": "multiplicar.png",
+    "source": "app/src/main/res/drawable-xxxhdpi/multiplicar.png",
+    "sha256": "751d5640c8ba56e8d2e283a4eeb0c51f742a9fdbc9d91db250d0aa4aeb4613ad"
+  },
+  {
+    "file": "noticias.png",
+    "source": "app/src/main/res/drawable-xxxhdpi/noticias.png",
+    "sha256": "d49544a3a3b1d2c6a9c77e1936311d27d3ca6fe8a66fe0dcf09cc464652926d2"
+  },
+  {
+    "file": "play.png",
+    "source": "app/src/main/res/drawable-xxxhdpi/play.png",
+    "sha256": "5f75c2b85fda1e70a0fc73af150bca891042684a41a986409941304bf8fcecf6"
+  },
+  {
+    "file": "restar.png",
+    "source": "app/src/main/res/drawable-xxxhdpi/restar.png",
+    "sha256": "c784a4a2d9387dabed2797fdc84563adf27c79f43d4177843006ef4707a3e493"
+  },
+  {
+    "file": "restart.png",
+    "source": "app/src/main/res/drawable-xxxhdpi/restart.png",
+    "sha256": "b18cfb01b95fb027d1db589919c906b7ed7d48994aa08126b1483768d09be2d5"
+  },
+  {
+    "file": "second_view.png",
+    "source": "app/src/main/res/drawable-xxxhdpi/second_view.png",
+    "sha256": "ccfa6ea7965925e9f1fb45ff26262f0cf62d00393b729ea2ea2df652b301dd34"
+  },
+  {
+    "file": "star.png",
+    "source": "app/src/main/res/drawable-xxxhdpi/star.png",
+    "sha256": "ef2d9db79896d2d83bb5c3f2898f0ab78c9566c10fb0e2917c72becdd8a9b778"
+  },
+  {
+    "file": "stopwatch.png",
+    "source": "app/src/main/res/drawable-xxxhdpi/stopwatch.png",
+    "sha256": "b74ceb402d98e76a59ea39bfacb10af7f9b6f841a203d6627c821d9774106f85"
+  },
+  {
+    "file": "think.png",
+    "source": "app/src/main/res/drawable-xxxhdpi/think.png",
+    "sha256": "31858d94ce2443bfd7946aaf653fc5093f34fb6a04ea81c042a67972b6aae2c9"
+  },
+  {
+    "file": "third_view.png",
+    "source": "app/src/main/res/drawable-xxxhdpi/third_view.png",
+    "sha256": "8120ca5fca2a5fd73712ef17002bb38c5ef3cb9f1e56f173717ada55469f2928"
+  },
+  {
+    "file": "user.png",
+    "source": "app/src/main/res/drawable-xxxhdpi/user.png",
+    "sha256": "9b3e0e0e8492174a65b60f1a2ee12fcad8b8df6aebb74e94e40387893d203dab"
+  },
+  {
+    "file": "warning_person.png",
+    "source": "app/src/main/res/drawable-xxxhdpi/warning_person.png",
+    "sha256": "51f8b3609eb4023a700b0b49a05391bf2634f7152dcf369453f95ee1dded38f3"
+  }
+]
