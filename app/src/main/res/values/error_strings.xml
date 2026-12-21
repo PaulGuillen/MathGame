@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="error_review_title">Revisa tus datos</string>
+    <string name="error_login_title">No se pudo iniciar sesión</string>
+    <string name="error_register_title">No se pudo registrar</string>
+    <string name="error_load_title">No se pudo cargar la información</string>
+    <string name="error_save_title">No se pudo guardar</string>
+    <string name="error_understood">Entendido</string>
+    <string name="error_correct">Corregir datos</string>
+    <string name="error_go_login">Ir a iniciar sesión</string>
+    <string name="error_correct_email">Corregir correo</string>
+    <string name="error_retry">Reintentar</string>
+    <string name="error_later">Más tarde</string>
+    <string name="error_name_required">Ingresa tu nombre para crear tu cuenta.</string>
+    <string name="error_email_required">Ingresa tu correo electrónico para continuar.</string>
+    <string name="error_password_required">Ingresa tu contraseña para continuar.</string>
+    <string name="error_invalid_email">El correo no es válido. Revisa que esté completo y tenga el formato nombre@ejemplo.com.</string>
+    <string name="error_weak_password">La contraseña debe tener al menos 6 caracteres. Elige una contraseña más segura.</string>
+    <string name="error_email_exists">Este correo ya tiene una cuenta asociada. Inicia sesión o intenta con otro correo.</string>
+    <string name="error_credentials">El correo o la contraseña no son correctos. Revisa tus datos e inténtalo de nuevo.</string>
+    <string name="error_network">No pudimos conectar con el servicio. Revisa tu conexión a internet e inténtalo de nuevo.</string>
+    <string name="error_too_many_requests">Hubo demasiados intentos. Espera unos minutos antes de volver a intentar.</string>
+    <string name="error_user_disabled">Esta cuenta está deshabilitada. Contacta al administrador para obtener ayuda.</string>
+    <string name="error_service_configuration">El servicio de acceso no está disponible. Inténtalo más tarde o contacta al administrador.</string>
+    <string name="error_permission">No tienes permiso para realizar esta acción. Si el problema continúa, contacta al administrador.</string>
+    <string name="error_session">Tu sesión ya no está disponible. Vuelve a iniciar sesión para continuar.</string>
+    <string name="error_generic_message">No pudimos completar esta acción. Inténtalo de nuevo. Si el problema continúa, contacta al administrador.</string>
+    <string name="error_profile_pending">Tu cuenta se creó, pero no pudimos guardar el perfil. Puedes reintentar sin crear otra cuenta.</string>
+</resources>

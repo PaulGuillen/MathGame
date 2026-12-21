@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item>
+        <shape android:shape="ring" android:innerRadius="14dp" android:thickness="4dp" android:useLevel="false">
+            <solid android:color="@color/design_loading_track" />
+        </shape>
+    </item>
+    <item>
+        <rotate android:fromDegrees="0" android:toDegrees="360" android:pivotX="50%" android:pivotY="50%">
+            <shape android:shape="ring" android:innerRadius="14dp" android:thickness="4dp" android:useLevel="false">
+                <gradient android:type="sweep" android:startColor="@color/design_loading_start" android:centerColor="@color/design_loading_middle" android:endColor="@color/design_primary" />
+            </shape>
+        </rotate>
+    </item>
+</layer-list>
