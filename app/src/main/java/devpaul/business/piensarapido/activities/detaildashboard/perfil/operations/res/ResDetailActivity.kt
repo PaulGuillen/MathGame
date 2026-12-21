@@ -24,6 +24,8 @@ import com.google.firebase.firestore.Query
 import com.google.firebase.firestore.ktx.firestore
 import com.google.firebase.ktx.Firebase
 import devpaul.business.piensarapido.Constants
+import com.google.firebase.FirebaseNetworkException
+import devpaul.business.piensarapido.ui.error.showAppError
 import devpaul.business.piensarapido.R
 import devpaul.business.piensarapido.activities.detaildashboard.perfil.PerfilActivity
 import devpaul.business.piensarapido.activities.detaildashboard.perfil.operations.historical.ViewHistoricalStudentActivity
@@ -142,7 +144,7 @@ class ResDetailActivity : AppCompatActivity() {
 
                     progressDialog?.dismiss()
                     val name = document.getString("name")
-                    val lastname = document.getString("lastname")
+                    val lastname = document.getString("lastname").orEmpty()
                     val bestPoints = document.getLong("bestPoints")?.toInt()
                     val lastTry = document.getString("lastTry")
                     val lastTimePlayed = document.getString("lastTimePlayed")
@@ -159,6 +161,8 @@ class ResDetailActivity : AppCompatActivity() {
 
                 }
             } else {
+                progressDialog?.dismiss()
+                showAppError(task.exception)
                 cardViewNodata?.visibility = View.VISIBLE
                 cardviewData?.visibility = View.GONE
 
@@ -190,6 +194,7 @@ class ResDetailActivity : AppCompatActivity() {
 
             }
             .addOnFailureListener { exception ->
+                    showAppError(exception)
                 shimmerFrameLayout?.visibility = View.GONE
                 Log.w(TAG, "Error getting documents: ", exception)
             }
@@ -197,24 +202,7 @@ class ResDetailActivity : AppCompatActivity() {
     }
 
     private fun getConnectionValidation() {
-        try {
-            val customDialog = Dialog(this)
-            customDialog.setContentView(R.layout.connection_dialog)
-            customDialog.show()
-            val mylamda = Thread {
-                for (x in 0..10) {
-                    Thread.sleep(3500)
-                    customDialog.dismiss()
-                }
-            }
-            startThread(mylamda)
-        } catch (e: Exception) {
-            Log.v(TAG, "Error: $e");
-        }
-    }
-
-    private fun startThread(mylamda: Thread) {
-        mylamda.start()
+        showAppError(FirebaseNetworkException("offline"))
     }
 
     @Suppress("DEPRECATION")
@@ -224,7 +212,7 @@ class ResDetailActivity : AppCompatActivity() {
         val netInfo = conMgr.activeNetworkInfo
         if (netInfo == null || !netInfo.isConnected || !netInfo.isAvailable) {
             Log.v(TAG, "Error: $netInfo");
-            /*     Toast.makeText(this@ViewAllSectionActivity, "Sin conexion a internet!", Toast.LENGTH_LONG).show()*/
+
             return false
         }
         return true

@@ -24,6 +24,8 @@ import com.google.firebase.firestore.Query
 import com.google.firebase.firestore.ktx.firestore
 import com.google.firebase.ktx.Firebase
 import devpaul.business.piensarapido.Constants
+import com.google.firebase.FirebaseNetworkException
+import devpaul.business.piensarapido.ui.error.showAppError
 import devpaul.business.piensarapido.R
 import devpaul.business.piensarapido.activities.detaildashboard.perfil.PerfilActivity
 import devpaul.business.piensarapido.activities.detaildashboard.perfil.operations.historical.ViewHistoricalStudentActivity
@@ -33,6 +35,7 @@ import java.lang.Exception
 import java.util.*
 
 class MulDetailActivity : AppCompatActivity() {
+    private val pointsPath get() = if(intent.getStringExtra("type") == "Division") Constants.PATH_POINTS_DIV else Constants.PATH_POINTS_MUL
 
     var TAG = "ResDetail"
 
@@ -66,6 +69,7 @@ class MulDetailActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_mul_detail)
+        if(intent.getStringExtra("type") == "Division") findViewById<TextView>(R.id.stats_operation_title).setText(R.string.division_stats)
 
         //desactivar rotacion pantalla
         requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
@@ -127,7 +131,7 @@ class MulDetailActivity : AppCompatActivity() {
 
         val uiduser = auth.currentUser?.uid
 
-        val docRef = db.collection(Constants.PATH_POINTS_MUL).document(uiduser.toString())
+        val docRef = db.collection(pointsPath).document(uiduser.toString())
 
         progressDialog!!.show()
         progressDialog?.setContentView(R.layout.charge_dialog)
@@ -142,7 +146,7 @@ class MulDetailActivity : AppCompatActivity() {
 
                     progressDialog?.dismiss()
                     val name = document.getString("name")
-                    val lastname = document.getString("lastname")
+                    val lastname = document.getString("lastname").orEmpty()
                     val bestPoints = document.getLong("bestPoints")?.toInt()
                     val lastTry = document.getString("lastTry")
                     val lastTimePlayed = document.getString("lastTimePlayed")
@@ -159,6 +163,8 @@ class MulDetailActivity : AppCompatActivity() {
 
                 }
             } else {
+                progressDialog?.dismiss()
+                showAppError(task.exception)
                 cardViewNodata?.visibility = View.VISIBLE
                 cardviewData?.visibility = View.GONE
 
@@ -170,7 +176,7 @@ class MulDetailActivity : AppCompatActivity() {
     @SuppressLint("NotifyDataSetChanged")
     private fun getDatamMulStudents() {
         //PUNTAJE DE MAYOR A MENOR, CAMPO = MEJOR PUNTAJE
-        db.collection(Constants.PATH_POINTS_MUL).orderBy("bestPoints", Query.Direction.DESCENDING)
+        db.collection(pointsPath).orderBy("bestPoints", Query.Direction.DESCENDING)
             .get()
             .addOnSuccessListener { documents ->
                 if (!documents.isEmpty) {
@@ -190,6 +196,7 @@ class MulDetailActivity : AppCompatActivity() {
 
             }
             .addOnFailureListener { exception ->
+                    showAppError(exception)
                 shimmerFrameLayout?.visibility = View.GONE
                 Log.w(TAG, "Error getting documents: ", exception)
             }
@@ -197,24 +204,7 @@ class MulDetailActivity : AppCompatActivity() {
     }
 
     private fun getConnectionValidation() {
-        try {
-            val customDialog = Dialog(this)
-            customDialog.setContentView(R.layout.connection_dialog)
-            customDialog.show()
-            val mylamda = Thread {
-                for (x in 0..10) {
-                    Thread.sleep(3500)
-                    customDialog.dismiss()
-                }
-            }
-            startThread(mylamda)
-        } catch (e: Exception) {
-            Log.v(TAG, "Error: $e");
-        }
-    }
-
-    private fun startThread(mylamda: Thread) {
-        mylamda.start()
+        showAppError(FirebaseNetworkException("offline"))
     }
 
     @Suppress("DEPRECATION")
@@ -224,7 +214,7 @@ class MulDetailActivity : AppCompatActivity() {
         val netInfo = conMgr.activeNetworkInfo
         if (netInfo == null || !netInfo.isConnected || !netInfo.isAvailable) {
             Log.v(TAG, "Error: $netInfo");
-            /*     Toast.makeText(this@ViewAllSectionActivity, "Sin conexion a internet!", Toast.LENGTH_LONG).show()*/
+
             return false
         }
         return true

@@ -27,15 +27,13 @@ import com.github.mikephil.charting.data.PieEntry
 import com.github.mikephil.charting.formatter.PercentFormatter
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.ktx.auth
-import com.google.firebase.database.DataSnapshot
-import com.google.firebase.database.DatabaseError
-import com.google.firebase.database.ValueEventListener
-import com.google.firebase.database.ktx.database
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.Query
 import com.google.firebase.firestore.ktx.firestore
 import com.google.firebase.ktx.Firebase
 import devpaul.business.piensarapido.Constants
+import com.google.firebase.FirebaseNetworkException
+import devpaul.business.piensarapido.ui.error.showAppError
 import devpaul.business.piensarapido.R
 import devpaul.business.piensarapido.activities.MainActivity
 import devpaul.business.piensarapido.activities.detaildashboard.perfil.PerfilActivity
@@ -153,7 +151,7 @@ class SumDetailActivity : AppCompatActivity() {
                     progressDialog?.dismiss()
                     cardviewData?.visibility = View.VISIBLE
                     val name = document.getString("name")
-                    val lastname = document.getString("lastname")
+                    val lastname = document.getString("lastname").orEmpty()
                     val bestPoints = document.getLong("bestPoints")?.toInt()
                     val lastTry = document.getString("lastTry")
                     val lastTimePlayed = document.getString("lastTimePlayed")
@@ -170,6 +168,8 @@ class SumDetailActivity : AppCompatActivity() {
 
                 }
             } else {
+                progressDialog?.dismiss()
+                showAppError(task.exception)
                 Log.d(TAG, "get failed with ", task.exception)
 
             }
@@ -200,6 +200,7 @@ class SumDetailActivity : AppCompatActivity() {
 
             }
             .addOnFailureListener { exception ->
+                    showAppError(exception)
                 shimmerFrameLayout?.visibility = View.GONE
                 Log.w(TAG, "Error getting documents: ", exception)
             }
@@ -207,24 +208,7 @@ class SumDetailActivity : AppCompatActivity() {
     }
 
     private fun getConnectionValidation() {
-        try {
-            val customDialog = Dialog(this)
-            customDialog.setContentView(R.layout.connection_dialog)
-            customDialog.show()
-            val mylamda = Thread {
-                for (x in 0..10) {
-                    Thread.sleep(3500)
-                    customDialog.dismiss()
-                }
-            }
-            startThread(mylamda)
-        } catch (e: Exception) {
-            Log.v(TAG, "Error: $e");
-        }
-    }
-
-    private fun startThread(mylamda: Thread) {
-        mylamda.start()
+        showAppError(FirebaseNetworkException("offline"))
     }
 
     @Suppress("DEPRECATION")
@@ -234,7 +218,7 @@ class SumDetailActivity : AppCompatActivity() {
         val netInfo = conMgr.activeNetworkInfo
         if (netInfo == null || !netInfo.isConnected || !netInfo.isAvailable) {
             Log.v(TAG, "Error: $netInfo");
-            /*     Toast.makeText(this@ViewAllSectionActivity, "Sin conexion a internet!", Toast.LENGTH_LONG).show()*/
+
             return false
         }
         return true

@@ -8,13 +8,14 @@ import android.os.Bundle
 import android.util.Log
 import android.widget.*
 import androidx.appcompat.app.AppCompatActivity
-import cn.pedant.SweetAlert.SweetAlertDialog
+import devpaul.business.piensarapido.activities.LogoutDialogFragment
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.ktx.auth
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ktx.firestore
 import com.google.firebase.ktx.Firebase
 import devpaul.business.piensarapido.Constants
+import devpaul.business.piensarapido.ui.error.showAppError
 import devpaul.business.piensarapido.R
 import devpaul.business.piensarapido.activities.MainActivity
 import devpaul.business.piensarapido.activities.detaildashboard.perfil.operations.mul.MulDetailActivity
@@ -36,7 +37,6 @@ class PerfilActivity : AppCompatActivity() {
 
     var textfullname : TextView? = null
     var textemail : TextView? = null
-    var textpassword : TextView? = null
     var textuserId : TextView? = null
 
     @Suppress("DEPRECATION")
@@ -82,29 +82,22 @@ class PerfilActivity : AppCompatActivity() {
 
         textfullname = findViewById(R.id.text_full_name)
         textemail = findViewById(R.id.text_email)
-        textpassword = findViewById(R.id.text_password)
         textuserId = findViewById(R.id.userId)
 
         btnLogout = findViewById(R.id.btn_salir)
         btnLogout?.setOnClickListener {
-            SweetAlertDialog(this, SweetAlertDialog.WARNING_TYPE).setTitleText("Deseas salir?")
-                .setCancelText("Cancelar")
-                .setConfirmText("Si")
-                .setConfirmClickListener {
-                    auth.signOut()
-                    Toast.makeText(this, "Gracias por visitarnos", Toast.LENGTH_LONG).show()
-                    val i = Intent(this, LoginActivity::class.java)
-                    i.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK // Eliminar el historial de pantallas
-                    startActivity(i)
-                    it.dismiss()
-                }
-                .showCancelButton(true)
-                .setCancelClickListener { sDialog ->
-                    sDialog.cancel()
-                }.show()
+            if (supportFragmentManager.findFragmentByTag("logout") == null) {
+                LogoutDialogFragment().show(supportFragmentManager, "logout")
+            }
 
         }
 
+        findViewById<Button>(R.id.division_data).setOnClickListener {
+            startActivity(Intent(this, MulDetailActivity::class.java).apply {
+                putExtra("type", "Division")
+                putExtra("userId", auth.currentUser?.uid)
+            })
+        }
         getUserInformation()
 
     }
@@ -129,15 +122,13 @@ class PerfilActivity : AppCompatActivity() {
                     if (document != null && document.exists()) {
 
                         val name = document.getString("name")
-                        val lastname = document.getString("lastname")
+                        val lastname = document.getString("lastname").orEmpty()
                         val email = document.getString("email")
-                        val password = document.getString("password")
                         val userId = document.getString("userId")
                         val created = document.getString("created")
 
-                        textfullname?.text = name.toString() +"\r"+lastname.toString()
+                        textfullname?.text = listOfNotNull(name, lastname.takeIf { it.isNotBlank() }).joinToString(" ")
                         textemail?.text = email.toString()
-                        textpassword?.text = password.toString()
                         textuserId?.text = userId.toString()
                         textlastTimePlayed?.text = created.toString()
                         progressDialog?.dismiss()
@@ -150,7 +141,9 @@ class PerfilActivity : AppCompatActivity() {
                         progressDialog?.dismiss()
                     }
                 } else {
-                    Log.d(TAG, "get failed with ", task.exception)
+                    progressDialog?.dismiss()
+                showAppError(task.exception)
+                Log.d(TAG, "get failed with ", task.exception)
                     progressDialog?.dismiss()
                 }
 

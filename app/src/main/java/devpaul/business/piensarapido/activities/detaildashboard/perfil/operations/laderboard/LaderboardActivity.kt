@@ -21,13 +21,10 @@ import com.github.mikephil.charting.data.PieEntry
 import com.github.mikephil.charting.formatter.PercentFormatter
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.ktx.auth
-import com.google.firebase.database.DataSnapshot
-import com.google.firebase.database.DatabaseError
-import com.google.firebase.database.ValueEventListener
-import com.google.firebase.database.ktx.database
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ktx.firestore
 import com.google.firebase.ktx.Firebase
+import devpaul.business.piensarapido.ui.error.showAppError
 import devpaul.business.piensarapido.R
 import java.util.*
 
@@ -53,8 +50,6 @@ class LaderboardActivity : AppCompatActivity() {
 
     var pieChart : PieChart? = null
 
-    private val database = Firebase.database
-    private val myref = database.getReference("Users")
 
     var linearnoData: LinearLayout? = null
 
@@ -108,33 +103,31 @@ class LaderboardActivity : AppCompatActivity() {
             progressDialog!!.show()
             progressDialog?.setContentView(R.layout.charge_dialog)
             Objects.requireNonNull(progressDialog!!.window)?.setBackgroundDrawableResource(android.R.color.transparent)
-            myref.child("AllResultsSum").orderByChild("userId").equalTo(idUser).addListenerForSingleValueEvent(object  :
-                ValueEventListener {
-                @SuppressLint("SetTextI18n")
-                override fun onDataChange(dataSnapshot: DataSnapshot) {
+            db.collection("AllResultsSum").whereEqualTo("userId", idUser).get()
+                .addOnSuccessListener { dataSnapshot ->
 
                     var sumQuestions = 0
                     var correctAnswers = 0
                     var incorrectAnswers = 0
                     var timeplayed = 0
 
-                    if (dataSnapshot.exists()){
+                    if (!dataSnapshot.isEmpty){
 
-                        for (data in dataSnapshot.children) {
+                        for (data in dataSnapshot.documents) {
                             progressDialog?.dismiss()
 
-                            val name = data .child("name").getValue(String::class.java)!!
-                            val lastname = data .child("lastname").getValue(String::class.java)!!
-                            val type = data .child("type").getValue(String::class.java)!!
-                            val bestPoints = data .child("bestPoints").getValue(Int::class.java)!!
+                            val name = data.getString("name").orEmpty()
+                            val lastname = data.getString("lastname").orEmpty()
+                            val type = data.getString("type").orEmpty()
+                            val bestPoints = (data.getLong("bestPoints") ?: 0L).toInt()
 
-                            sumQuestions += data.child("numberofQuestions").getValue(Int::class.java)!!
-                            correctAnswers += data.child("correctAnswers").getValue(Int::class.java)!!
-                            incorrectAnswers += data.child("incorrectAnswers").getValue(Int::class.java)!!
-                            timeplayed += data.child("timePlayed").getValue(Int::class.java)!!
+                            sumQuestions += (data.getLong("numberofQuestions") ?: 0L).toInt()
+                            correctAnswers += (data.getLong("correctAnswers") ?: 0L).toInt()
+                            incorrectAnswers += (data.getLong("incorrectAnswers") ?: 0L).toInt()
+                            timeplayed += (data.getLong("timePlayed") ?: 0L).toInt()
 
                             textTipoOperacion?.text = type
-                            textfullname?.text = name +"\r" + lastname
+                            textfullname?.text = listOf(name, lastname).filter { it.isNotBlank() }.joinToString(" ")
                             textnumberQuestion?.text = sumQuestions.toString()
                             TextIncorrect?.text = incorrectAnswers.toString()
                             textCorrect?.text = correctAnswers.toString()
@@ -173,7 +166,7 @@ class LaderboardActivity : AppCompatActivity() {
 
                             //add text in cente
                             pieChart?.setDrawCenterText(true)
-                            pieChart?.centerText = "Estadística"
+                            pieChart?.centerText = "EstadÃ­stica"
                             pieChart?.setCenterTextSize(15f)
                             pieChart?.invalidate()
 
@@ -185,50 +178,44 @@ class LaderboardActivity : AppCompatActivity() {
                         Log.v(TAG,"No data found: $sumQuestions")
                     }
 
-                }
-
-                override fun onCancelled(error: DatabaseError) {
+                }.addOnFailureListener { error ->
+                    showAppError(error)
                     linearnoData?.visibility = View.VISIBLE
                     constraintData?.visibility = View.GONE
                     progressDialog?.dismiss()
                     Log.v(TAG,"No data found $error")
                 }
-
-            })
         }
 
         if (type != null && type.equals("Resta", ignoreCase = true)) {
             progressDialog!!.show()
             progressDialog?.setContentView(R.layout.charge_dialog)
             Objects.requireNonNull(progressDialog!!.window)?.setBackgroundDrawableResource(android.R.color.transparent)
-            myref.child("AllResultsRest").orderByChild("userId").equalTo(idUser).addListenerForSingleValueEvent(object  :
-                ValueEventListener {
-
-                @SuppressLint("SetTextI18n")
-                override fun onDataChange(dataSnapshot: DataSnapshot) {
+            db.collection("AllResultsRest").whereEqualTo("userId", idUser).get()
+                .addOnSuccessListener { dataSnapshot ->
 
                     var sumQuestions = 0
                     var correctAnswers = 0
                     var incorrectAnswers = 0
                     var timeplayed = 0
 
-                    if (dataSnapshot.exists()){
+                    if (!dataSnapshot.isEmpty){
 
-                        for (data in dataSnapshot.children) {
+                        for (data in dataSnapshot.documents) {
                             progressDialog?.dismiss()
 
-                            val name = data .child("name").getValue(String::class.java)!!
-                            val lastname = data .child("lastname").getValue(String::class.java)!!
-                            val type = data .child("type").getValue(String::class.java)!!
-                            val bestPoints = data .child("bestPoints").getValue(Int::class.java)!!
+                            val name = data.getString("name").orEmpty()
+                            val lastname = data.getString("lastname").orEmpty()
+                            val type = data.getString("type").orEmpty()
+                            val bestPoints = (data.getLong("bestPoints") ?: 0L).toInt()
 
-                            sumQuestions += data.child("numberofQuestions").getValue(Int::class.java)!!
-                            correctAnswers += data.child("correctAnswers").getValue(Int::class.java)!!
-                            incorrectAnswers += data.child("incorrectAnswers").getValue(Int::class.java)!!
-                            timeplayed += data.child("timePlayed").getValue(Int::class.java)!!
+                            sumQuestions += (data.getLong("numberofQuestions") ?: 0L).toInt()
+                            correctAnswers += (data.getLong("correctAnswers") ?: 0L).toInt()
+                            incorrectAnswers += (data.getLong("incorrectAnswers") ?: 0L).toInt()
+                            timeplayed += (data.getLong("timePlayed") ?: 0L).toInt()
 
                             textTipoOperacion?.text = type
-                            textfullname?.text = name +"\r" + lastname
+                            textfullname?.text = listOf(name, lastname).filter { it.isNotBlank() }.joinToString(" ")
                             textnumberQuestion?.text = sumQuestions.toString()
                             TextIncorrect?.text = incorrectAnswers.toString()
                             textCorrect?.text = correctAnswers.toString()
@@ -267,7 +254,7 @@ class LaderboardActivity : AppCompatActivity() {
 
                             //add text in cente
                             pieChart?.setDrawCenterText(true)
-                            pieChart?.centerText = "Estadística"
+                            pieChart?.centerText = "EstadÃ­stica"
                             pieChart?.setCenterTextSize(15f)
                             pieChart?.invalidate()
 
@@ -279,50 +266,44 @@ class LaderboardActivity : AppCompatActivity() {
                         Log.v(TAG,"No data found: $sumQuestions")
                     }
 
-                }
-
-                override fun onCancelled(error: DatabaseError) {
+                }.addOnFailureListener { error ->
+                    showAppError(error)
                     linearnoData?.visibility = View.VISIBLE
                     constraintData?.visibility = View.GONE
                     progressDialog?.dismiss()
                     Log.v(TAG,"No data found $error")
                 }
-
-            })
         }
 
         if (type != null && type.equals("Multiplicacion", ignoreCase = true)) {
             progressDialog!!.show()
             progressDialog?.setContentView(R.layout.charge_dialog)
             Objects.requireNonNull(progressDialog!!.window)?.setBackgroundDrawableResource(android.R.color.transparent)
-            myref.child("AllResultsMul").orderByChild("userId").equalTo(idUser).addListenerForSingleValueEvent(object  :
-                ValueEventListener {
-
-                @SuppressLint("SetTextI18n")
-                override fun onDataChange(dataSnapshot: DataSnapshot) {
+            db.collection("AllResultsMul").whereEqualTo("userId", idUser).get()
+                .addOnSuccessListener { dataSnapshot ->
 
                     var sumQuestions = 0
                     var correctAnswers = 0
                     var incorrectAnswers = 0
                     var timeplayed = 0
 
-                    if (dataSnapshot.exists()){
+                    if (!dataSnapshot.isEmpty){
 
-                        for (data in dataSnapshot.children) {
+                        for (data in dataSnapshot.documents) {
                             progressDialog?.dismiss()
 
-                            val name = data .child("name").getValue(String::class.java)!!
-                            val lastname = data .child("lastname").getValue(String::class.java)!!
-                            val type = data .child("type").getValue(String::class.java)!!
-                            val bestPoints = data .child("bestPoints").getValue(Int::class.java)!!
+                            val name = data.getString("name").orEmpty()
+                            val lastname = data.getString("lastname").orEmpty()
+                            val type = data.getString("type").orEmpty()
+                            val bestPoints = (data.getLong("bestPoints") ?: 0L).toInt()
 
-                            sumQuestions += data.child("numberofQuestions").getValue(Int::class.java)!!
-                            correctAnswers += data.child("correctAnswers").getValue(Int::class.java)!!
-                            incorrectAnswers += data.child("incorrectAnswers").getValue(Int::class.java)!!
-                            timeplayed += data.child("timePlayed").getValue(Int::class.java)!!
+                            sumQuestions += (data.getLong("numberofQuestions") ?: 0L).toInt()
+                            correctAnswers += (data.getLong("correctAnswers") ?: 0L).toInt()
+                            incorrectAnswers += (data.getLong("incorrectAnswers") ?: 0L).toInt()
+                            timeplayed += (data.getLong("timePlayed") ?: 0L).toInt()
 
                             textTipoOperacion?.text = type
-                            textfullname?.text = name +"\r" + lastname
+                            textfullname?.text = listOf(name, lastname).filter { it.isNotBlank() }.joinToString(" ")
                             textnumberQuestion?.text = sumQuestions.toString()
                             TextIncorrect?.text = incorrectAnswers.toString()
                             textCorrect?.text = correctAnswers.toString()
@@ -361,7 +342,7 @@ class LaderboardActivity : AppCompatActivity() {
 
                             //add text in cente
                             pieChart?.setDrawCenterText(true)
-                            pieChart?.centerText = "Estadística"
+                            pieChart?.centerText = "EstadÃ­stica"
                             pieChart?.setCenterTextSize(15f)
                             pieChart?.invalidate()
 
@@ -373,49 +354,44 @@ class LaderboardActivity : AppCompatActivity() {
                         Log.v(TAG,"No data found: $sumQuestions")
                     }
 
-                }
-
-                override fun onCancelled(error: DatabaseError) {
+                }.addOnFailureListener { error ->
+                    showAppError(error)
                     linearnoData?.visibility = View.VISIBLE
                     constraintData?.visibility = View.GONE
                     progressDialog?.dismiss()
                     Log.v(TAG,"No data found $error")
                 }
-
-            })
         }
 
         if (type != null && type.equals("division", ignoreCase = true)) {
             progressDialog!!.show()
             progressDialog?.setContentView(R.layout.charge_dialog)
             Objects.requireNonNull(progressDialog!!.window)?.setBackgroundDrawableResource(android.R.color.transparent)
-            myref.child("AllResultsDiv").orderByChild("userId").equalTo(idUser).addListenerForSingleValueEvent(object  :
-                ValueEventListener {
-                @SuppressLint("SetTextI18n")
-                override fun onDataChange(dataSnapshot: DataSnapshot) {
+            db.collection("AllResultsDiv").whereEqualTo("userId", idUser).get()
+                .addOnSuccessListener { dataSnapshot ->
 
                     var sumQuestions = 0
                     var correctAnswers = 0
                     var incorrectAnswers = 0
                     var timeplayed = 0
 
-                    if (dataSnapshot.exists()){
+                    if (!dataSnapshot.isEmpty){
 
-                        for (data in dataSnapshot.children) {
+                        for (data in dataSnapshot.documents) {
                             progressDialog?.dismiss()
 
-                            val name = data .child("name").getValue(String::class.java)!!
-                            val lastname = data .child("lastname").getValue(String::class.java)!!
-                            val type = data .child("type").getValue(String::class.java)!!
-                            val bestPoints = data .child("bestPoints").getValue(String::class.java)!!
+                            val name = data.getString("name").orEmpty()
+                            val lastname = data.getString("lastname").orEmpty()
+                            val type = data.getString("type").orEmpty()
+                            val bestPoints = (data.getLong("bestPoints") ?: 0L).toString()
 
-                            sumQuestions += data.child("numberofQuestions").getValue(Int::class.java)!!
-                            correctAnswers += data.child("correctAnswers").getValue(Int::class.java)!!
-                            incorrectAnswers += data.child("incorrectAnswers").getValue(Int::class.java)!!
-                            timeplayed += data.child("timePlayed").getValue(Int::class.java)!!
+                            sumQuestions += (data.getLong("numberofQuestions") ?: 0L).toInt()
+                            correctAnswers += (data.getLong("correctAnswers") ?: 0L).toInt()
+                            incorrectAnswers += (data.getLong("incorrectAnswers") ?: 0L).toInt()
+                            timeplayed += (data.getLong("timePlayed") ?: 0L).toInt()
 
                             textTipoOperacion?.text = type
-                            textfullname?.text = name +"\r" + lastname
+                            textfullname?.text = listOf(name, lastname).filter { it.isNotBlank() }.joinToString(" ")
                             textnumberQuestion?.text = sumQuestions.toString()
                             TextIncorrect?.text = incorrectAnswers.toString()
                             textCorrect?.text = correctAnswers.toString()
@@ -454,7 +430,7 @@ class LaderboardActivity : AppCompatActivity() {
 
                             //add text in cente
                             pieChart?.setDrawCenterText(true)
-                            pieChart?.centerText = "Estadística"
+                            pieChart?.centerText = "EstadÃ­stica"
                             pieChart?.setCenterTextSize(15f)
                             pieChart?.invalidate()
 
@@ -466,16 +442,13 @@ class LaderboardActivity : AppCompatActivity() {
                         Log.v(TAG,"No data found: $sumQuestions")
                     }
 
-                }
-
-                override fun onCancelled(error: DatabaseError) {
+                }.addOnFailureListener { error ->
+                    showAppError(error)
                     linearnoData?.visibility = View.VISIBLE
                     constraintData?.visibility = View.GONE
                     progressDialog?.dismiss()
                     Log.v(TAG,"No data found $error")
                 }
-
-            })
         }
     }
 

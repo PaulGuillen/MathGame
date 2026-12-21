@@ -1,148 +1,20 @@
-<?xml version="1.0" encoding="utf-8"?>
-<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:fillViewport="true"
-    tools:context=".activities.detaildashboard.perfil.operations.historical.ViewHistoricalStudentActivity">
-
-    <androidx.constraintlayout.widget.ConstraintLayout
-        android:layout_width="match_parent"
-        android:layout_height="match_parent">
-
-        <com.google.android.material.appbar.AppBarLayout
-            android:id="@+id/app_bar"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:theme="@style/ActionBarStyle"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent">
-
-            <androidx.appcompat.widget.Toolbar
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content">
-
-                <Button
-                    android:id="@+id/btn_back"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="start"
-                    android:backgroundTint="#689F38"
-                    android:text="@string/volver"
-                    android:textAllCaps="false"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_gravity="end"
-                    android:layout_marginEnd="28dp"
-                    android:fontFamily="@font/monserrat_alternates_medium"
-                    android:text="@string/historial"
-                    android:textColor="#689F38"
-                    android:textSize="20sp"
-                    android:textStyle="bold" />
-
-
-            </androidx.appcompat.widget.Toolbar>
-
-        </com.google.android.material.appbar.AppBarLayout>
-
-        <androidx.constraintlayout.widget.ConstraintLayout
-            android:id="@+id/constraint_top"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_margin="10dp"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/app_bar">
-
-            <TextView
-                android:id="@+id/text_top"
-                android:layout_width="wrap_content"
-                android:layout_height="match_parent"
-                android:layout_marginStart="17dp"
-                android:text="@string/gr_fico_de_pastel"
-                android:textSize="18sp"
-                android:textStyle="bold"
-                app:layout_constraintBottom_toBottomOf="parent"
-                app:layout_constraintStart_toStartOf="parent"
-                app:layout_constraintTop_toTopOf="parent" />
-
-            <Button
-                android:id="@+id/laderboard"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                app:layout_constraintTop_toTopOf="parent"
-                android:layout_gravity="end"
-                android:layout_marginEnd="15dp"
-                android:backgroundTint="#689F38"
-                android:text="@string/estad_sticas"
-                android:textAllCaps="false"
-                android:textStyle="bold"
-                app:layout_constraintEnd_toEndOf="parent" />
-
-        </androidx.constraintlayout.widget.ConstraintLayout>
-
-        <View
-            android:id="@+id/view_bottom_text_top"
-            android:layout_width="match_parent"
-            android:layout_height="2dp"
-            android:layout_marginStart="15dp"
-            android:layout_marginTop="5dp"
-            android:layout_marginBottom="5dp"
-            android:layout_marginEnd="15dp"
-            android:background="@color/colorGrey"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/constraint_top" />
-
-
-
-        <androidx.recyclerview.widget.RecyclerView
-            android:id="@+id/recyclerView"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:visibility="gone"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@+id/view_bottom_text_top"
-            tools:listitem="@layout/item_user_detail" />
-
-        <LinearLayout
-            android:id="@+id/linearlayout_nodata"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="center"
-            android:orientation="vertical"
-            android:visibility="gone"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toBottomOf="@id/view_bottom_text_top"
-            tools:ignore="UseCompoundDrawables">
-
-            <ImageView
-                android:layout_width="150dp"
-                android:layout_height="150dp"
-                android:background="@drawable/warning_person"
-                tools:ignore="ContentDescription" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:fontFamily="@font/monserrat_alternates_medium"
-                android:padding="10dp"
-                android:text="@string/no_hay_historial_que_mostrar"
-                android:textAlignment="center"
-                android:textSize="20sp"
-                android:textStyle="bold" />
-
+<?xml version='1.0' encoding='utf-8'?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/design_background">
+    <ScrollView android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="16dp">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+                <com.google.android.material.button.MaterialButton android:id="@+id/btn_back" android:layout_width="56dp" android:layout_height="wrap_content" android:minHeight="48dp" android:text="@string/design_163" android:textAllCaps="false" android:textSize="14sp" android:textColor="@color/design_accent" app:backgroundTint="@color/design_surface" app:cornerRadius="12dp" app:strokeWidth="1dp" app:strokeColor="@color/design_outline" />
+                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:text="@string/design_164" android:textSize="20sp" android:textColor="@color/design_ink" android:paddingTop="4dp" android:paddingBottom="4dp" android:layout_weight="1" android:layout_marginStart="12dp" />
+            </LinearLayout>
+            <Space android:layout_width="1dp" android:layout_height="12dp" />
+            <com.google.android.material.button.MaterialButton android:id="@+id/laderboard" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:text="@string/design_165" android:textAllCaps="false" android:textSize="14sp" android:textColor="@color/design_accent" app:backgroundTint="@color/design_surface" app:cornerRadius="12dp" app:strokeWidth="1dp" app:strokeColor="@color/design_outline" />
+            <androidx.recyclerview.widget.RecyclerView android:id="@+id/recyclerView" android:layout_width="match_parent" android:layout_height="wrap_content" android:visibility="gone" android:nestedScrollingEnabled="false" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:id="@+id/linearlayout_nodata" android:visibility="gone" android:gravity="center" android:paddingTop="64dp" android:paddingBottom="64dp">
+                <ImageView android:layout_width="112dp" android:layout_height="112dp" android:src="@drawable/warning_person" android:scaleType="fitCenter" android:importantForAccessibility="no" android:layout_gravity="center_horizontal" />
+                <Space android:layout_width="1dp" android:layout_height="12dp" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/design_166" android:textSize="18sp" android:textColor="@color/design_ink" android:paddingTop="4dp" android:paddingBottom="4dp" android:gravity="center" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/design_167" android:textSize="14sp" android:textColor="@color/design_ink" android:paddingTop="4dp" android:paddingBottom="4dp" android:gravity="center" />
+            </LinearLayout>
         </LinearLayout>
-
-
-    </androidx.constraintlayout.widget.ConstraintLayout>
-
-</androidx.core.widget.NestedScrollView>
+    </ScrollView>
+</FrameLayout>
