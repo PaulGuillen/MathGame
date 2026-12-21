@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="register_name_hint">Tu nombre o apodo</string>
+    <string name="register_password_hint">Crea una contraseña</string>
+    <string name="register_password_helper">Usa al menos 6 caracteres; combina letras y números para mayor seguridad.</string>
+    <string name="register_login_question">¿Ya posees una cuenta?</string>
+</resources>

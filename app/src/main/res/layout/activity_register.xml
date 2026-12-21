@@ -1,243 +1,36 @@
-<?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    xmlns:tools="http://schemas.android.com/tools"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    tools:context=".activities.login.RegisterActivity">
-
-    <ScrollView
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:layout_alignParentStart="true"
-        android:layout_alignParentTop="true"
-        android:layout_alignParentEnd="true"
-        android:layout_alignParentBottom="true"
-        android:fillViewport="true"
-        tools:ignore="UselessParent">
-
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:background="@color/white"
-            android:orientation="vertical">
-
-            <ImageView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:padding="50dp"
-                android:src="@drawable/logo"
-                tools:ignore="ContentDescription" />
-
-            <androidx.cardview.widget.CardView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginStart="10dp"
-                android:layout_marginEnd="10dp"
-                android:layout_marginBottom="10dp"
-                app:cardBackgroundColor="@color/white"
-                app:cardCornerRadius="5dp"
-                app:cardElevation="10dp">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="vertical">
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_margin="20dp"
-                        android:orientation="horizontal"
-                        tools:ignore="UseCompoundDrawables">
-
-                        <ImageView
-                            android:layout_width="wrap_content"
-                            android:layout_height="match_parent"
-                            android:layout_gravity="center_vertical"
-                            android:src="@drawable/ic_exclamation"
-                            tools:ignore="ContentDescription" />
-
-                        <TextView
-                            android:id="@+id/text_logo"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:fontFamily="@font/monserrat_alternates_medium"
-                            android:text="@string/texto_registro"
-                            android:textAlignment="center"
-                            android:textColor="@color/black" />
-
+<?xml version='1.0' encoding='utf-8'?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:background="@color/design_background">
+    <ScrollView android:id="@+id/register_scroll" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:fillViewport="true" android:clipToPadding="false" android:scrollbars="none">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center" android:padding="16dp">
+            <LinearLayout android:id="@+id/register_content" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center_horizontal">
+                <ImageView android:layout_width="104dp" android:layout_height="104dp" android:src="@drawable/logo" android:scaleType="fitCenter" android:importantForAccessibility="no" />
+                <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:text="@string/design_8" android:textSize="24sp" android:textColor="@color/design_ink" android:gravity="center" android:fontFamily="@font/monserrat_alternates_medium" android:textStyle="bold" />
+                <TextView android:id="@+id/register_intro" android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxWidth="300dp" android:layout_marginTop="8dp" android:text="@string/design_9" android:textSize="14sp" android:textColor="@color/design_muted" android:gravity="center" android:lineSpacingExtra="3dp" />
+                <com.google.android.material.card.MaterialCardView android:id="@+id/register_card" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="32dp" app:cardCornerRadius="16dp" app:cardElevation="1dp" app:cardBackgroundColor="@color/design_surface" app:strokeWidth="1dp" app:strokeColor="@color/design_outline">
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="24dp">
+                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/design_10" android:textSize="12sp" android:textColor="@color/design_ink" android:labelFor="@id/edt_name" />
+                        <com.google.android.material.textfield.TextInputLayout style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" app:hintEnabled="false" app:boxStrokeColor="@color/login_field_outline" app:boxCornerRadiusTopStart="12dp" app:boxCornerRadiusTopEnd="12dp" app:boxCornerRadiusBottomStart="12dp" app:boxCornerRadiusBottomEnd="12dp" app:startIconDrawable="@drawable/ic_person" app:startIconTint="@color/design_muted">
+                            <com.google.android.material.textfield.TextInputEditText android:id="@+id/edt_name" android:layout_width="match_parent" android:layout_height="52dp" android:singleLine="true" android:inputType="textPersonName" android:autofillHints="name" android:imeOptions="actionNext" android:hint="@string/register_name_hint" android:textColor="@color/design_ink" android:textColorHint="@color/design_muted" android:textSize="16sp" />
+                        </com.google.android.material.textfield.TextInputLayout>
+                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/design_3" android:textSize="12sp" android:textColor="@color/design_ink" android:labelFor="@id/edt_email" android:layout_marginTop="16dp" />
+                        <com.google.android.material.textfield.TextInputLayout style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" app:hintEnabled="false" app:boxStrokeColor="@color/login_field_outline" app:boxCornerRadiusTopStart="12dp" app:boxCornerRadiusTopEnd="12dp" app:boxCornerRadiusBottomStart="12dp" app:boxCornerRadiusBottomEnd="12dp" app:startIconDrawable="@drawable/ic_email" app:startIconTint="@color/design_muted">
+                            <com.google.android.material.textfield.TextInputEditText android:id="@+id/edt_email" android:layout_width="match_parent" android:layout_height="52dp" android:singleLine="true" android:inputType="textEmailAddress" android:autofillHints="emailAddress" android:imeOptions="actionNext" android:hint="@string/login_email_hint" android:textColor="@color/design_ink" android:textColorHint="@color/design_muted" android:textSize="16sp" />
+                        </com.google.android.material.textfield.TextInputLayout>
+                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp" android:text="@string/design_4" android:textSize="12sp" android:textColor="@color/design_ink" android:labelFor="@id/edt_password" />
+                        <com.google.android.material.textfield.TextInputLayout style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" app:hintEnabled="false" app:boxStrokeColor="@color/login_field_outline" app:boxCornerRadiusTopStart="12dp" app:boxCornerRadiusTopEnd="12dp" app:boxCornerRadiusBottomStart="12dp" app:boxCornerRadiusBottomEnd="12dp" app:startIconDrawable="@drawable/ic_lock" app:startIconTint="@color/design_muted" app:endIconMode="password_toggle" app:endIconTint="@color/design_muted">
+                            <com.google.android.material.textfield.TextInputEditText android:id="@+id/edt_password" android:layout_width="match_parent" android:layout_height="52dp" android:singleLine="true" android:inputType="textPassword" android:autofillHints="newPassword" android:imeOptions="actionDone" android:hint="@string/register_password_hint" android:textColor="@color/design_ink" android:textColorHint="@color/design_muted" android:textSize="16sp" />
+                        </com.google.android.material.textfield.TextInputLayout>
+                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:text="@string/register_password_helper" android:textSize="12sp" android:textColor="@color/design_muted" />
+                        <com.google.android.material.button.MaterialButton android:id="@+id/btn_registrar" android:layout_width="match_parent" android:layout_height="48dp" android:layout_marginTop="16dp" android:insetTop="0dp" android:insetBottom="0dp" android:text="@string/design_14" android:textAllCaps="false" android:textSize="14sp" android:textColor="@color/design_on_primary" app:backgroundTint="@color/design_primary" app:cornerRadius="12dp" />
+                        <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginTop="16dp" android:layout_marginBottom="8dp" android:background="@color/design_outline" />
+                        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+                            <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:text="@string/register_login_question" android:textSize="14sp" android:textColor="@color/design_muted" />
+                            <com.google.android.material.button.MaterialButton android:id="@+id/imgb_back" style="@style/Widget.MaterialComponents.Button.TextButton" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minHeight="48dp" android:minWidth="0dp" android:paddingStart="8dp" android:paddingEnd="8dp" android:text="@string/design_5" android:textAllCaps="false" android:textSize="14sp" android:textColor="@color/design_accent" />
+                        </LinearLayout>
                     </LinearLayout>
-
-                    <View
-                        android:layout_width="match_parent"
-                        android:layout_height="1dp"
-                        android:background="#DFDFDF" />
-
-                    <EditText
-                        android:id="@+id/edt_name"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="25dp"
-                        android:layout_marginTop="30dp"
-                        android:textColorHint="@color/black"
-                        android:layout_marginEnd="25dp"
-                        android:background="@drawable/custom_editext_rounded"
-                        android:drawableStart="@drawable/ic_person"
-                        android:drawablePadding="10dp"
-                        android:fontFamily="@font/monserrat_alternates_medium"
-                        android:hint="@string/nombre"
-                        android:inputType="textPersonName"
-                        android:padding="15dp"
-                        android:textSize="16sp"
-                        tools:ignore="Autofill,TextContrastCheck" />
-
-                    <EditText
-                        android:id="@+id/edt_lastname"
-                        android:layout_width="match_parent"
-                        android:textColorHint="@color/black"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="25dp"
-                        android:layout_marginTop="30dp"
-                        android:layout_marginEnd="25dp"
-                        android:background="@drawable/custom_editext_rounded"
-                        android:drawableStart="@drawable/ic_person"
-                        android:drawablePadding="10dp"
-                        android:fontFamily="@font/monserrat_alternates_medium"
-                        android:hint="@string/apellido"
-                        android:inputType="textPersonName"
-                        android:padding="15dp"
-                        android:textSize="16sp"
-                        tools:ignore="Autofill,TextContrastCheck" />
-
-                    <EditText
-                        android:id="@+id/edt_email"
-                        android:textColorHint="@color/black"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="25dp"
-                        android:layout_marginTop="30dp"
-                        android:layout_marginEnd="25dp"
-                        android:background="@drawable/custom_editext_rounded"
-                        android:drawableStart="@drawable/ic_email"
-                        android:drawablePadding="10dp"
-                        android:fontFamily="@font/monserrat_alternates_medium"
-                        android:hint="@string/correo"
-                        android:inputType="textEmailAddress"
-                        android:padding="15dp"
-                        android:textSize="16sp"
-                        tools:ignore="Autofill" />
-
-                    <EditText
-                        android:id="@+id/edt_password"
-                        android:textColorHint="@color/black"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="25dp"
-                        android:layout_marginTop="20dp"
-                        android:layout_marginEnd="25dp"
-                        android:background="@drawable/custom_editext_rounded"
-                        android:drawableStart="@drawable/ic_lock"
-                        android:drawablePadding="10dp"
-                        android:fontFamily="@font/monserrat_alternates_medium"
-                        android:hint="@string/contrase_a"
-                        android:inputType="textPassword"
-                        android:padding="15dp"
-                        android:textSize="16sp"
-                        tools:ignore="Autofill,TextContrastCheck" />
-
-                    <EditText
-                        android:id="@+id/edt_confirm_password"
-                        android:textColorHint="@color/black"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="25dp"
-                        android:layout_marginTop="20dp"
-                        android:layout_marginEnd="25dp"
-                        android:background="@drawable/custom_editext_rounded"
-                        android:drawableStart="@drawable/ic_lock"
-                        android:drawablePadding="10dp"
-                        android:fontFamily="@font/monserrat_alternates_medium"
-                        android:hint="@string/confirmar_contrase_a"
-                        android:inputType="textPassword"
-                        android:padding="15dp"
-                        android:textSize="16sp"
-                        tools:ignore="Autofill,TextContrastCheck" />
-
-                    <Button
-                        android:id="@+id/btn_registrar"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_gravity="center"
-                        android:layout_margin="20dp"
-                        android:background="@color/light_green_primary"
-                        android:fontFamily="@font/monserrat_alternates_medium"
-                        android:paddingStart="20dp"
-                        android:paddingEnd="20dp"
-                        android:textSize="17sp"
-                        android:text="@string/registrarme"
-                        android:textAllCaps="false"
-                        android:textColor="@color/white"
-                        tools:ignore="TextContrastCheck" />
-
-                    <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_margin="20dp"
-                        android:gravity="start"
-                        android:orientation="horizontal">
-
-                        <Button
-                            android:id="@+id/imgb_back"
-                            android:layout_width="48dp"
-                            android:layout_height="48dp"
-                            android:background="@drawable/ic_arrow"
-                            tools:ignore="TouchTargetSizeCheck,DuplicateSpeakableTextCheck,SpeakableTextPresentCheck" />
-
-                        <TextView
-                            android:layout_width="wrap_content"
-                            android:layout_height="match_parent"
-                            android:layout_marginStart="10dp"
-                            android:fontFamily="@font/monserrat_alternates_medium"
-                            android:gravity="center_vertical"
-                            android:text="@string/ya_posees_una_cuenta"
-                            android:textColor="@color/black" />
-
-
-                    </LinearLayout>
-
-
-                </LinearLayout>
-
-            </androidx.cardview.widget.CardView>
-
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:gravity="bottom"
-                android:orientation="vertical">
-
-                <TextView
-                    android:id="@+id/tvName"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="20dp"
-                    android:background="#424242"
-                    android:fontFamily="@font/monserrat_alternates_medium"
-                    android:padding="20dp"
-                    android:text="@string/realizado_por_paul_guillen"
-                    android:textAlignment="center"
-                    android:textColor="@color/white"
-                    android:textSize="13sp"
-                    android:textStyle="bold" />
-
+                </com.google.android.material.card.MaterialCardView>
             </LinearLayout>
-
-
         </LinearLayout>
-
     </ScrollView>
-
-
-</RelativeLayout>
+    <TextView android:id="@+id/register_author" android:layout_width="match_parent" android:layout_height="wrap_content" android:paddingTop="8dp" android:paddingBottom="24dp" android:paddingStart="16dp" android:paddingEnd="16dp" android:text="@string/design_16" android:textSize="12sp" android:textColor="@color/design_muted" android:gravity="center" />
+</LinearLayout>

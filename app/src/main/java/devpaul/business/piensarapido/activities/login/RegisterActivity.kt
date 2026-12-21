@@ -1,213 +1,152 @@
 package devpaul.business.piensarapido.activities.login
 
-import android.annotation.SuppressLint
-import android.app.ProgressDialog
+import devpaul.business.piensarapido.ui.loading.CompactLoadingDialog
 import android.content.Intent
-import android.content.pm.ActivityInfo
 import android.os.Bundle
-import android.text.TextUtils
+import android.util.Patterns
 import android.util.Log
 import android.widget.Button
 import android.widget.EditText
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatActivity
-import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.ktx.auth
 import com.google.firebase.firestore.ktx.firestore
 import com.google.firebase.ktx.Firebase
 import devpaul.business.piensarapido.Constants
+import devpaul.business.piensarapido.ui.error.AppErrorDialog
+import devpaul.business.piensarapido.ui.error.showAuthError
+import devpaul.business.piensarapido.ui.error.showFieldError
 import devpaul.business.piensarapido.R
 import devpaul.business.piensarapido.activities.MainActivity
 import devpaul.business.piensarapido.model.User
 import java.text.SimpleDateFormat
-import java.util.*
+import java.util.Date
+import java.util.Locale
 
+@Suppress("DEPRECATION")
 class RegisterActivity : AppCompatActivity() {
-
-    var TAG = "RegisterActivity"
-
-    //Vistas Necesarias
-    var edtName: EditText? = null
-    var edtLastname: EditText? = null
-    var edtEmail: EditText? = null
-    var edtPassword: EditText? = null
-    var edtConfirmPassword: EditText? = null
-    var btnRegistrar: Button? = null
-    var viewMain: Button? = null
-
-    //Firebase extensiones
-    private lateinit var auth: FirebaseAuth
+    private val auth = Firebase.auth
     private val db = Firebase.firestore
+    private lateinit var nameInput: EditText
+    private lateinit var emailInput: EditText
+    private lateinit var passwordInput: EditText
+    private lateinit var registerButton: Button
+    private lateinit var progress: CompactLoadingDialog
+    private var pendingProfile: User? = null
+    private val pendingRegistration by lazy { getSharedPreferences("pending_registration", MODE_PRIVATE) }
 
-    @Suppress("DEPRECATION")
-    var progressDialog: ProgressDialog? = null
-
-
-    @SuppressLint("SourceLockedOrientationActivity")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.activity_register)
-
-        requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
-
-        @Suppress("DEPRECATION")
-        progressDialog = ProgressDialog(this)
-
-        auth = Firebase.auth
-        edtName = findViewById(R.id.edt_name)
-        edtEmail = findViewById(R.id.edt_email)
-        edtLastname = findViewById(R.id.edt_lastname)
-        edtPassword = findViewById(R.id.edt_password)
-        edtConfirmPassword = findViewById(R.id.edt_confirm_password)
-        btnRegistrar = findViewById(R.id.btn_registrar)
-        viewMain = findViewById(R.id.imgb_back)
-
-        btnRegistrar?.setOnClickListener {
-            registerUser()
+        nameInput = findViewById(R.id.edt_name)
+        emailInput = findViewById(R.id.edt_email)
+        passwordInput = findViewById(R.id.edt_password)
+        registerButton = findViewById(R.id.btn_registrar)
+        progress = CompactLoadingDialog(this)
+        pendingProfile = savedInstanceState?.getString("pendingUid")?.let { uid ->
+            User(userId = uid, name = savedInstanceState.getString("pendingName"),
+                email = savedInstanceState.getString("pendingEmail"),
+                created = savedInstanceState.getString("pendingCreated"))
         }
-
-        viewMain?.setOnClickListener {
-            val i = Intent(this@RegisterActivity, LoginActivity::class.java)
-            startActivity(i)
-
+        if (pendingProfile == null && pendingRegistration.getString("uid", null) == auth.currentUser?.uid) {
+            pendingProfile = pendingRegistration.getString("uid", null)?.let { uid ->
+                User(userId = uid, name = pendingRegistration.getString("name", ""),
+                    email = pendingRegistration.getString("email", ""),
+                    created = pendingRegistration.getString("created", ""))
+            }
         }
+        pendingProfile?.let {
+            nameInput.setText(it.name)
+            emailInput.setText(it.email)
+            nameInput.isEnabled = false
+            emailInput.isEnabled = false
+            passwordInput.isEnabled = false
+            registerButton.text = "Reintentar guardar perfil"
+        }
+        registerButton.setOnClickListener { registerUser() }
+        findViewById<Button>(R.id.imgb_back).setOnClickListener { finish() }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        pendingProfile?.let {
+            outState.putString("pendingUid", it.userId)
+            outState.putString("pendingName", it.name)
+            outState.putString("pendingEmail", it.email)
+            outState.putString("pendingCreated", it.created)
+        }
+        super.onSaveInstanceState(outState)
     }
 
     private fun registerUser() {
-
-        val name = edtName?.text.toString()
-        val lastname = edtLastname?.text.toString()
-        val email = edtEmail?.text.toString()
-        val password = edtPassword?.text.toString()
-        val confirmPassword = edtConfirmPassword?.text.toString()
-        val rol = "alumno"
-        val date = getCurrentDateTime()
-        val created = date.toString("yyyy/MM/dd")
-
-        if (isValidForm(
-                name = name,
-                lastname = lastname,
-                email = email,
-                password = password,
-                confirmPassword = confirmPassword
-            )
-        ) {
-
-            val user = User(
-                userId = "",
-                name = name,
-                lastname = lastname,
-                rol = rol,
-                email = email,
-                password = password,
-                created = created
-            )
-
-            progressDialog!!.show()
-            progressDialog?.setContentView(R.layout.charge_dialog)
-            Objects.requireNonNull(progressDialog!!.window)?.setBackgroundDrawableResource(android.R.color.transparent)
-
-            auth.createUserWithEmailAndPassword(email, password)
-                .addOnCompleteListener(this) { task ->
-                    if (task.isSuccessful) {
-                        auth.uid?.let { uid ->
-                            db.collection(Constants.PATH_USERS)
-                                .document(uid)
-                                .set(user)
-                                .addOnSuccessListener {
-                                    Toast.makeText(baseContext, "Registro exitoso", Toast.LENGTH_SHORT).show()
-                                    val usesRef = db.collection("Users").document(auth.uid!!)
-                                    usesRef
-                                        .update("userId", auth.uid)
-                                        .addOnSuccessListener { Log.d(TAG, "DocumentSnapshot successfully updated!") }
-                                        .addOnFailureListener { e -> Log.w(TAG, "Error updating document", e) }
-                                    progressDialog?.dismiss()
-                                    goToPrincipalView()
-                                }
-                                .addOnFailureListener { e ->
-                                    progressDialog?.dismiss()
-                                    Log.w(TAG, "Error adding document", e)
-                                }
-
-                        }
-
-                    } else {
-                        Log.w(TAG, "createUserWithEmail:failure", task.exception)
-                        progressDialog?.dismiss()
-                        Toast.makeText(baseContext, "Error en el registro.", Toast.LENGTH_SHORT).show()
-
-                    }
-                }
-
+        pendingProfile?.let {
+            saveProfile(it)
+            return
         }
-
-    }
-
-    private fun String.isEmailValid(): Boolean {
-        return !TextUtils.isEmpty(this) && android.util.Patterns.EMAIL_ADDRESS.matcher(this)
-            .matches()
-    }
-
-    private fun isValidForm(
-        name: String,
-        lastname: String,
-        email: String,
-        password: String,
-        confirmPassword: String
-    ): Boolean {
-
+        val name = nameInput.text.toString().trim()
+        val email = emailInput.text.toString().trim()
+        val password = passwordInput.text.toString()
         if (name.isBlank()) {
-            Toast.makeText(this, "Debes ingresar el nombre", Toast.LENGTH_SHORT).show()
-            return false
+            showFieldError(R.string.error_name_required, R.id.edt_name)
+            return
         }
-
-        if (lastname.isBlank()) {
-            Toast.makeText(this, "Debes ingresar el apellido", Toast.LENGTH_SHORT).show()
-            return false
+        if (!Patterns.EMAIL_ADDRESS.matcher(email).matches()) {
+            showFieldError(R.string.error_invalid_email, R.id.edt_email)
+            return
         }
-
-        if (email.isBlank()) {
-            Toast.makeText(this, "Debes ingresar el email", Toast.LENGTH_SHORT).show()
-            return false
+        if (password.length < 6) {
+            showFieldError(R.string.error_weak_password, R.id.edt_password)
+            return
         }
-
-        if (password.isBlank()) {
-            Toast.makeText(this, "Debes ingresar el contraseña", Toast.LENGTH_SHORT).show()
-            return false
-        }
-
-        if (confirmPassword.isBlank()) {
-            Toast.makeText(this, "Debes ingresar el la confirmacion de contraseña", Toast.LENGTH_SHORT).show()
-            return false
-        }
-
-        if (!email.isEmailValid()) {
-            Toast.makeText(this, "El email no es valido", Toast.LENGTH_SHORT).show()
-            return false
-        }
-
-        if (password != confirmPassword) {
-            Toast.makeText(this, "Las contraseñas no coinciden", Toast.LENGTH_SHORT).show()
-            return false
-        }
-
-        return true
+        setLoading(true)
+        auth.createUserWithEmailAndPassword(email, password)
+            .addOnSuccessListener { result ->
+                val uid = result.user!!.uid
+                val profile = User(userId = uid, name = name, email = email,
+                    created = SimpleDateFormat("yyyy/MM/dd", Locale.ROOT).format(Date()))
+                pendingRegistration.edit().putString("uid", uid).putString("name", name)
+                    .putString("email", email).putString("created", profile.created).apply()
+                pendingProfile = profile
+                passwordInput.text.clear()
+                saveProfile(profile)
+            }
+            .addOnFailureListener { error ->
+                setLoading(false)
+                showAuthError(error, registering = true)
+            }
     }
 
-    private fun goToPrincipalView() {
-        val i = Intent(this, MainActivity::class.java)
-        i.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK // Eliminar el historial de pantallas
-        startActivity(i)
+    private fun saveProfile(profile: User) {
+        setLoading(true)
+        db.collection(Constants.PATH_USERS).document(profile.userId!!).set(profile)
+            .addOnSuccessListener {
+                pendingRegistration.edit().clear().apply()
+                pendingProfile = null
+                setLoading(false)
+                Toast.makeText(this, "Registro exitoso", Toast.LENGTH_SHORT).show()
+                startActivity(Intent(this, MainActivity::class.java).apply {
+                    flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+                })
+                finish()
+            }
+            .addOnFailureListener {
+                setLoading(false)
+                registerButton.text = "Reintentar guardar perfil"
+                nameInput.isEnabled = false
+                emailInput.isEnabled = false
+                passwordInput.isEnabled = false
+                AppErrorDialog.show(this, getString(R.string.error_save_title), getString(R.string.error_profile_pending),
+                    getString(R.string.error_retry), AppErrorDialog.CLICK, R.id.btn_registrar,
+                    secondary = getString(R.string.error_later))
+            }
     }
 
-
-    fun Date.toString(format: String, locale: Locale = Locale.getDefault()): String {
-        val formatter = SimpleDateFormat(format, locale)
-        return formatter.format(this)
+    private fun setLoading(loading: Boolean) {
+        registerButton.isEnabled = !loading
+        if (loading) progress.show() else progress.dismiss()
     }
 
-    private fun getCurrentDateTime(): Date {
-        return Calendar.getInstance().time
+    override fun onDestroy() {
+        progress.dismiss()
+        super.onDestroy()
     }
-
 }

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="login_email_hint">estudiante@ejemplo.com</string>
+    <string name="login_password_hint">Ingresa tu contraseña</string>
+    <string name="login_register_question">¿Aún no te has registrado?</string>
+</resources>
