@@ -1,0 +1,14 @@
+<?xml version='1.0' encoding='utf-8'?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/design_background">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:gravity="center" android:padding="32dp">
+        <ImageView android:layout_width="112dp" android:layout_height="112dp" android:src="@drawable/experto" android:scaleType="fitCenter" android:importantForAccessibility="no" android:layout_gravity="center_horizontal" />
+        <Space android:layout_width="1dp" android:layout_height="24dp" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/challenge_title" android:textSize="28sp" android:textColor="@color/design_ink" android:gravity="center" android:textStyle="bold" />
+        <Space android:layout_width="1dp" android:layout_height="12dp" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/challenge_soon" android:textSize="18sp" android:textColor="@color/design_ink" android:gravity="center" />
+        <Space android:layout_width="1dp" android:layout_height="8dp" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/challenge_description" android:textSize="16sp" android:textColor="@color/design_muted" android:gravity="center" />
+        <Space android:layout_width="1dp" android:layout_height="16dp" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/challenge_practice_hint" android:textSize="14sp" android:textColor="@color/design_ink" android:gravity="center" />
+    </LinearLayout>
+</FrameLayout>

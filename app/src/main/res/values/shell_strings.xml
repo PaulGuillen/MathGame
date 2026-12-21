@@ -1,0 +1,70 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="shell_logout">Cerrar sesión</string>
+    <string name="shell_brand">Piensa Rápido</string>
+    <string name="shell_subtitle">Empieza tu aventura</string>
+    <string name="shell_practice">Operaciones para practicar</string>
+    <string name="shell_sum">Sumar</string>
+    <string name="shell_rest">Restar</string>
+    <string name="shell_mult">Multiplicar</string>
+    <string name="shell_div">Dividir</string>
+    <string name="challenge_title">Reto</string>
+    <string name="challenge_soon">Próximamente</string>
+    <string name="challenge_description">Una ruta de aprendizaje con sumas, restas, multiplicaciones y divisiones. Cada nivel tendrá 10 subniveles.</string>
+    <string name="challenge_practice_hint">Mientras tanto, sigue practicando desde Inicio.</string>
+    <string name="settings_heading">Ajustes</string>
+    <string name="settings_subheading">Tu perfil y preferencias</string>
+    <string name="settings_initials">?</string>
+    <string name="settings_user">Mi cuenta</string>
+    <string name="settings_email" />
+    <string name="settings_edit">Editar</string>
+    <string name="settings_stats">Mis estadísticas</string>
+    <string name="settings_stats_chevron">›</string>
+    <string name="settings_preferences">PREFERENCIAS</string>
+    <string name="settings_language">Idioma</string>
+    <string name="settings_language_subtitle">Idioma de la aplicación</string>
+    <string name="settings_language_value">Español</string>
+    <string name="settings_language_chevron">›</string>
+    <string name="settings_appearance">Apariencia</string>
+    <string name="settings_appearance_subtitle">Elige cómo ver Piensa Rápido</string>
+    <string name="settings_appearance_value">Sistema</string>
+    <string name="settings_appearance_chevron">›</string>
+    <string name="settings_support_heading">SOPORTE</string>
+    <string name="settings_feedback">Sugerencias y comentarios</string>
+    <string name="settings_feedback_subtitle">Valora tu experiencia y déjanos tu opinión</string>
+    <string name="settings_feedback_chevron">›</string>
+    <string name="settings_share">Compartir aplicación</string>
+    <string name="settings_share_chevron">›</string>
+    <string name="settings_terms">Términos y condiciones</string>
+    <string name="settings_terms_chevron">›</string>
+    <string name="settings_privacy">Política de privacidad</string>
+    <string name="settings_privacy_chevron">›</string>
+    <string name="settings_information">Información y soporte</string>
+    <string name="settings_information_chevron">›</string>
+    <string name="settings_info_body">Piensa Rápido te ayuda a practicar matemáticas básicas.
+
+Desarrollado por Paul Guillen.
+Mantenimiento continuo y mejoras de la aplicación.
+
+Envía tus sugerencias desde la opción de comentarios.</string>
+    <string name="settings_logout">Cerrar sesión</string>
+    <string name="settings_version" />
+    <string name="edit_profile_title">Editar perfil</string>
+    <string name="edit_profile_description">Actualiza tu nombre. El correo de tu cuenta se mantiene igual.</string>
+    <string name="edit_name_label">Nombre</string>
+    <string name="edit_email_label">Correo de la cuenta</string>
+    <string name="edit_email" />
+    <string name="edit_save">Guardar cambios</string>
+    <string name="edit_cancel">Cancelar</string>
+    <string name="feedback_title">Sugerencias y comentarios</string>
+    <string name="feedback_question">¿Cómo ha sido tu experiencia con Piensa Rápido?</string>
+    <string name="feedback_comment">Comentario (opcional)</string>
+    <string name="feedback_send">Enviar valoración</string>
+    <string name="feedback_cancel">Cancelar</string>
+    <string name="legal_back">Volver</string>
+    <string name="legal_title" />
+    <string name="nav_home">Inicio</string>
+    <string name="nav_challenge">Reto</string>
+    <string name="nav_news">Noticias</string>
+    <string name="nav_settings">Ajustes</string>
+</resources>

@@ -15,6 +15,7 @@ import com.google.firebase.firestore.Query
 import com.google.firebase.firestore.ktx.firestore
 import com.google.firebase.ktx.Firebase
 import devpaul.business.piensarapido.Constants
+import devpaul.business.piensarapido.ui.error.showAppError
 import devpaul.business.piensarapido.R
 import devpaul.business.piensarapido.adapter.NewsAdapter
 import devpaul.business.piensarapido.model.NewsGame
@@ -63,7 +64,12 @@ class NewsGameActivity : AppCompatActivity() {
         Objects.requireNonNull(progressDialog!!.window)?.setBackgroundDrawableResource(android.R.color.transparent)
         db.collection(Constants.PATH_NEWS).orderBy("fecha", Query.Direction.ASCENDING)
             .addSnapshotListener { value, error ->
-                if (value?.isEmpty!!){
+                    if (error != null || value == null) {
+                        progressDialog?.dismiss()
+                        showAppError(error)
+                        return@addSnapshotListener
+                    }
+                if (value.isEmpty){
                     progressDialog?.dismiss()
                     linearnoData?.visibility = View.VISIBLE
                 }else{
@@ -75,12 +81,6 @@ class NewsGameActivity : AppCompatActivity() {
                         viewAllAdapter?.notifyDataSetChanged()
                         progressDialog?.dismiss()
                     }
-                }
-                if (error != null) {
-                    linearnoData?.visibility = View.VISIBLE
-                    Log.v(TAG,"Error $error")
-                    progressDialog?.dismiss()
-                    return@addSnapshotListener
                 }
             }
     }

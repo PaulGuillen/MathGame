@@ -1,0 +1,13 @@
+<resources>
+    <string name="shell_version">Versión %1$s</string>
+    <string name="shell_spanish">Español</string>
+    <string name="shell_close">Cerrar</string>
+    <string name="shell_share_message">Practica matemáticas con Piensa Rápido: https://play.google.com/store/apps/details?id=%1$s</string>
+    <string name="shell_name_saved">Nombre actualizado</string>
+    <string name="shell_feedback_sent">Gracias por tu valoración</string>
+    <string-array name="shell_appearance_modes">
+        <item>Sistema</item>
+        <item>Claro</item>
+        <item>Oscuro</item>
+    </string-array>
+</resources>

@@ -1,0 +1,54 @@
+<?xml version='1.0' encoding='utf-8'?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/design_background">
+    <ScrollView android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true" android:clipToPadding="false">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="16dp">
+            <com.google.android.material.card.MaterialCardView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="16dp" app:cardCornerRadius="20dp" app:cardBackgroundColor="@color/design_header" app:cardElevation="0dp" app:strokeColor="@color/design_border" app:strokeWidth="1dp">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:padding="16dp">
+                    <ImageView android:layout_width="56dp" android:layout_height="56dp" android:src="@drawable/logo" android:scaleType="fitCenter" android:importantForAccessibility="no" />
+                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:orientation="vertical" android:layout_weight="1" android:layout_marginStart="12dp" android:layout_marginEnd="8dp">
+                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/shell_brand" android:textSize="20sp" android:textColor="@color/design_ink" android:fontFamily="@font/monserrat_alternates_medium" android:textStyle="bold" />
+                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/shell_subtitle" android:textSize="14sp" android:textColor="@color/design_ink" />
+                    </LinearLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+            <Space android:layout_width="1dp" android:layout_height="8dp" />
+            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/shell_practice" android:textSize="18sp" android:textColor="@color/design_ink" android:textStyle="bold" android:fontFamily="@font/monserrat_alternates_medium" />
+            <Space android:layout_width="1dp" android:layout_height="12dp" />
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
+                <com.google.android.material.card.MaterialCardView android:layout_width="0dp" android:layout_height="wrap_content" app:cardCornerRadius="16dp" app:cardBackgroundColor="@color/design_surface" app:cardElevation="2dp" app:strokeColor="@color/design_border" app:strokeWidth="2dp" android:id="@+id/cardview_suma" android:layout_weight="1" android:clickable="true" android:focusable="true" android:foreground="?attr/selectableItemBackground" android:layout_marginEnd="8dp">
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="20dp">
+                        <ImageView android:layout_width="64dp" android:layout_height="64dp" android:src="@drawable/anadir" android:scaleType="fitCenter" android:importantForAccessibility="no" android:layout_gravity="center_horizontal" />
+                        <Space android:layout_width="1dp" android:layout_height="12dp" />
+                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/shell_sum" android:textSize="18sp" android:textColor="@color/design_ink" android:gravity="center" android:fontFamily="@font/monserrat_alternates_medium" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+                <com.google.android.material.card.MaterialCardView android:layout_width="0dp" android:layout_height="wrap_content" app:cardCornerRadius="16dp" app:cardBackgroundColor="@color/design_surface" app:cardElevation="2dp" app:strokeColor="@color/design_border" app:strokeWidth="2dp" android:id="@+id/cardview_resta" android:layout_weight="1" android:clickable="true" android:focusable="true" android:foreground="?attr/selectableItemBackground" android:layout_marginStart="8dp">
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="20dp">
+                        <ImageView android:layout_width="64dp" android:layout_height="64dp" android:src="@drawable/restar" android:scaleType="fitCenter" android:importantForAccessibility="no" android:layout_gravity="center_horizontal" />
+                        <Space android:layout_width="1dp" android:layout_height="12dp" />
+                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/shell_rest" android:textSize="18sp" android:textColor="@color/design_ink" android:gravity="center" android:fontFamily="@font/monserrat_alternates_medium" />
+                    </LinearLayout>
+                </com.google.android.material.card.MaterialCardView>
+            </LinearLayout>
+            <Space android:layout_width="1dp" android:layout_height="16dp" />
+            <com.google.android.material.card.MaterialCardView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="16dp" app:cardCornerRadius="16dp" app:cardBackgroundColor="@color/design_surface" app:cardElevation="2dp" app:strokeColor="@color/design_border" app:strokeWidth="2dp" android:id="@+id/cardview_multiplicacion" android:clickable="true" android:focusable="true" android:foreground="?attr/selectableItemBackground">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:padding="24dp" android:gravity="center" android:minHeight="108dp">
+                    <ImageView android:layout_width="64dp" android:layout_height="64dp" android:src="@drawable/multiplicar" android:scaleType="fitCenter" android:importantForAccessibility="no" android:layout_marginEnd="12dp" />
+                    <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="vertical">
+                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/shell_mult" android:textSize="20sp" android:textColor="@color/design_ink" android:gravity="center" android:fontFamily="@font/monserrat_alternates_medium" />
+                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:gravity="center" android:text="@string/home_operation_levels" android:textSize="14sp" android:textColor="@color/design_muted" />
+                    </LinearLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+            <com.google.android.material.card.MaterialCardView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="16dp" app:cardCornerRadius="16dp" app:cardBackgroundColor="@color/design_surface" app:cardElevation="2dp" app:strokeColor="@color/design_border" app:strokeWidth="2dp" android:id="@+id/cardview_division" android:clickable="true" android:focusable="true" android:foreground="?attr/selectableItemBackground">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:padding="24dp" android:gravity="center" android:minHeight="108dp">
+                    <ImageView android:layout_width="64dp" android:layout_height="64dp" android:src="@drawable/facil" android:scaleType="fitCenter" android:importantForAccessibility="no" android:layout_marginEnd="12dp" />
+                    <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="vertical">
+                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/shell_div" android:textSize="20sp" android:textColor="@color/design_ink" android:gravity="center" android:fontFamily="@font/monserrat_alternates_medium" />
+                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:gravity="center" android:text="@string/home_operation_levels" android:textSize="14sp" android:textColor="@color/design_muted" />
+                    </LinearLayout>
+                </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+        </LinearLayout>
+    </ScrollView>
+</FrameLayout>

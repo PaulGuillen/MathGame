@@ -1,84 +1,62 @@
 package devpaul.business.piensarapido.activities
-
-import android.annotation.SuppressLint
-import android.content.Intent
-import android.content.pm.ActivityInfo
-import androidx.appcompat.app.AppCompatActivity
+import android.os.Build
 import android.os.Bundle
-import androidx.cardview.widget.CardView
+import android.view.WindowManager
+import androidx.core.content.ContextCompat
+import android.content.res.Configuration
+import androidx.core.view.WindowInsetsControllerCompat
+import androidx.core.view.WindowCompat
+import androidx.activity.OnBackPressedCallback
+import androidx.appcompat.app.AppCompatActivity
+import androidx.fragment.app.Fragment
+import com.google.android.material.appbar.MaterialToolbar
+import com.google.android.material.bottomnavigation.BottomNavigationView
 import devpaul.business.piensarapido.R
-import devpaul.business.piensarapido.activities.detaildashboard.news.NewsGameActivity
-import devpaul.business.piensarapido.activities.detaildashboard.game.LevelActivity
-import devpaul.business.piensarapido.activities.detaildashboard.perfil.PerfilActivity
-import devpaul.business.piensarapido.activities.detaildashboard.settings.SettingsActivity
-
+import devpaul.business.piensarapido.ui.shell.HomeFragment
+import devpaul.business.piensarapido.ui.shell.ChallengeFragment
+import devpaul.business.piensarapido.ui.shell.NewsFragment
+import devpaul.business.piensarapido.ui.shell.SettingsFragment
 class MainActivity : AppCompatActivity() {
-
-    var laySuma : CardView? = null
-    var layResta : CardView? = null
-    var layMultiplicar : CardView? = null
-
-    var ibsettings : CardView? = null
-    var cardViewPerfil : CardView? = null
-    var carViewNews : CardView? = null
-
-    @SuppressLint("SourceLockedOrientationActivity")
-    override fun onCreate(savedInstanceState: Bundle?) {
-        super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_main)
-
-        //desactivar rotacion pantalla
-        requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
-
-        cardViewPerfil = findViewById(R.id.cardview_perfil)
-        cardViewPerfil?.setOnClickListener {
-            val callInt = Intent(applicationContext, PerfilActivity::class.java)
-            startActivity(callInt)
-        }
-
-        carViewNews = findViewById(R.id.cardview_noticias)
-        carViewNews?.setOnClickListener {
-            val callInt = Intent(applicationContext, NewsGameActivity::class.java)
-            startActivity(callInt)
-        }
-
-        ibsettings = findViewById(R.id.cardview_ajustes)
-        ibsettings?.setOnClickListener {
-            val callInt = Intent(applicationContext, SettingsActivity::class.java)
-            startActivity(callInt)
-        }
-
-        laySuma = findViewById(R.id.cardview_suma)
-        laySuma?.setOnClickListener {
-            val callInt = Intent(applicationContext, LevelActivity::class.java)
-            callInt.putExtra("sum","+")
-            startActivity(callInt)
-        }
-
-        layResta = findViewById(R.id.cardview_resta)
-        layResta?.setOnClickListener {
-            val callInt = Intent(applicationContext, LevelActivity::class.java)
-            callInt.putExtra("rest","-")
-            startActivity(callInt)
-        }
-
-
-        layMultiplicar = findViewById(R.id.cardview_multiplicacion)
-        layMultiplicar?.setOnClickListener {
-            val callInt = Intent(applicationContext, LevelActivity::class.java)
-            callInt.putExtra("mult","*")
-            startActivity(callInt)
-        }
-
-    }
-
-    override fun onBackPressed() {
-        super.onBackPressed()
-        val a = Intent(Intent.ACTION_MAIN)
-        a.addCategory(Intent.CATEGORY_HOME)
-        a.flags = Intent.FLAG_ACTIVITY_NEW_TASK
-        startActivity(a)
-
-    }
-
+ override fun onCreate(state: Bundle?) {
+  super.onCreate(state)
+  setContentView(R.layout.activity_main)
+  if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+   window.attributes = window.attributes.apply {
+    layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+   }
+  }
+  WindowCompat.setDecorFitsSystemWindows(window,true)
+  window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS)
+  window.clearFlags(WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS or WindowManager.LayoutParams.FLAG_TRANSLUCENT_NAVIGATION)
+  window.statusBarColor = ContextCompat.getColor(this,R.color.design_surface)
+  window.navigationBarColor = ContextCompat.getColor(this,R.color.design_surface)
+  window.decorView.post {
+   WindowInsetsControllerCompat(window,window.decorView).apply {
+    val light = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK != Configuration.UI_MODE_NIGHT_YES
+    isAppearanceLightStatusBars = light
+    isAppearanceLightNavigationBars = light
+   }
+  }
+  val toolbar = findViewById<MaterialToolbar>(R.id.section_toolbar)
+  val nav = findViewById<BottomNavigationView>(R.id.bottom_navigation)
+  nav.setOnItemSelectedListener { item ->
+   toolbar.title = item.title
+   val fragment: Fragment = when(item.itemId) {
+    R.id.nav_challenge -> ChallengeFragment()
+    R.id.nav_news -> NewsFragment()
+    R.id.nav_settings -> SettingsFragment()
+    else -> HomeFragment()
+   }
+   supportFragmentManager.beginTransaction().replace(R.id.shell_content,fragment).commit()
+   true
+  }
+  if (state == null) nav.selectedItemId = intent.getIntExtra("tab",R.id.nav_home)
+  toolbar.title = nav.menu.findItem(nav.selectedItemId).title
+  onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+   override fun handleOnBackPressed() {
+    if(nav.selectedItemId != R.id.nav_home) nav.selectedItemId = R.id.nav_home
+    else if(supportFragmentManager.findFragmentByTag("logout") == null) LogoutDialogFragment().show(supportFragmentManager,"logout")
+   }
+  })
+ }
 }

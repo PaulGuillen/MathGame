@@ -1,0 +1,17 @@
+<?xml version='1.0' encoding='utf-8'?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@android:color/transparent">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="24dp">
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/edit_profile_title" android:textSize="24sp" android:textColor="@color/design_ink" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/edit_profile_description" android:textSize="14sp" android:textColor="@color/design_muted" android:layout_marginTop="12dp" />
+        <Space android:layout_width="1dp" android:layout_height="20dp" />
+        <com.google.android.material.textfield.TextInputLayout android:id="@+id/edit_profile_name_layout" style="@style/Widget.MaterialComponents.TextInputLayout.OutlinedBox" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="@string/edit_name_label" app:startIconDrawable="@drawable/ic_person" app:boxCornerRadiusTopStart="16dp" app:boxCornerRadiusTopEnd="16dp" app:boxCornerRadiusBottomStart="16dp" app:boxCornerRadiusBottomEnd="16dp">
+            <com.google.android.material.textfield.TextInputEditText android:id="@+id/edit_profile_name" android:layout_width="match_parent" android:layout_height="wrap_content" android:inputType="textPersonName" android:maxLength="80" android:singleLine="true" />
+        </com.google.android.material.textfield.TextInputLayout>
+        <Space android:layout_width="1dp" android:layout_height="16dp" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/edit_email_label" android:textSize="12sp" android:textColor="@color/design_ink" />
+        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/edit_email" android:textSize="14sp" android:textColor="@color/design_ink" android:id="@+id/edit_profile_email" />
+        <Space android:layout_width="1dp" android:layout_height="20dp" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/edit_profile_save" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:text="@string/edit_save" android:textAllCaps="false" android:textColor="@color/shell_button_text" app:backgroundTint="@color/shell_button_background" app:cornerRadius="24dp" android:letterSpacing="0" android:elevation="0dp" android:stateListAnimator="@null" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/edit_profile_cancel" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:text="@string/edit_cancel" android:textAllCaps="false" android:textColor="@color/design_accent" app:backgroundTint="@color/design_surface" app:cornerRadius="24dp" app:strokeWidth="1dp" app:strokeColor="@color/design_outline" android:letterSpacing="0" android:elevation="0dp" android:stateListAnimator="@null" />
+    </LinearLayout>
+</FrameLayout>
