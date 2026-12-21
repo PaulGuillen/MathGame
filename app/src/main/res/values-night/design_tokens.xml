@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="design_background">#11150C</color>
+    <color name="design_surface">#1D2118</color>
+    <color name="design_header">#384D20</color>
+    <color name="design_border">#689F38</color>
+    <color name="design_ink">#E1E4D6</color>
+    <color name="design_muted">#C2C9B4</color>
+    <color name="design_outline">#424939</color>
+    <color name="design_container">#384D20</color>
+    <color name="design_accent">#A5DF63</color>
+    <color name="design_primary">#A5DF63</color>
+    <color name="design_on_primary">#1E3700</color>
+    <color name="design_secondary">#B5CF95</color>
+    <color name="design_on_secondary">#22360B</color>
+    <color name="design_on_container">#A4BD85</color>
+    <color name="design_surface_min">#0C0F08</color>
+    <color name="design_surface_low">#191D14</color>
+    <color name="design_modal">#282B22</color>
+    <color name="design_surface_highest">#32362C</color>
+    <color name="design_outline_strong">#8C9380</color>
+    <color name="design_error">#FFB4AB</color>
+    <color name="design_error_container">#930009</color>
+    <color name="design_success">#6CD87E</color>
+    <color name="design_success_container">#124F20</color>
+    <color name="design_secondary_button">#191D14</color>
+    <color name="design_disabled_background">#32362C</color>
+    <color name="design_disabled_text">#8C9380</color>
+    <color name="design_loading_track">#424939</color>
+    <color name="design_loading_start">#00A5DF63</color>
+    <color name="design_loading_middle">#668BC34A</color>
+    <color name="design_option_c_text">#1E1500</color>
+</resources>

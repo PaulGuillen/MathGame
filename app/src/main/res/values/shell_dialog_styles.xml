@@ -1,0 +1,10 @@
+<resources>
+    <style name="ShellDialog" parent="ThemeOverlay.MaterialComponents.MaterialAlertDialog">
+        <item name="shapeAppearanceOverlay">@style/ShellDialogShape</item>
+        <item name="colorSurface">@color/design_modal</item>
+    </style>
+    <style name="ShellDialogShape">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">28dp</item>
+    </style>
+</resources>
