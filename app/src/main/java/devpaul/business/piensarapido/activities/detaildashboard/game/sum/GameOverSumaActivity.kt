@@ -12,10 +12,12 @@ import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.ktx.auth
+import com.google.firebase.firestore.FirebaseFirestoreException
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ktx.firestore
 import com.google.firebase.ktx.Firebase
 import devpaul.business.piensarapido.Constants
+import devpaul.business.piensarapido.ui.error.showAppError
 import devpaul.business.piensarapido.R
 import devpaul.business.piensarapido.activities.MainActivity
 import java.text.SimpleDateFormat
@@ -27,7 +29,6 @@ import com.google.firebase.firestore.QuerySnapshot
 import androidx.annotation.NonNull
 
 import com.google.android.gms.tasks.OnCompleteListener
-import com.google.firebase.database.ktx.database
 import devpaul.business.piensarapido.activities.detaildashboard.game.LevelActivity
 import devpaul.business.piensarapido.model.Points
 import java.util.logging.Level
@@ -48,8 +49,6 @@ class GameOverSumaActivity : AppCompatActivity() {
     private lateinit var auth: FirebaseAuth
     private val db = Firebase.firestore
 
-    private val database = Firebase.database
-    private val myref = database.getReference("Users")
 
 
     @SuppressLint("SourceLockedOrientationActivity")
@@ -92,19 +91,25 @@ class GameOverSumaActivity : AppCompatActivity() {
     private fun getUserData() : Boolean {
         val user = FirebaseFirestore.getInstance()
         val uid = auth.currentUser?.uid
+        if (uid == null) {
+            showAppError(FirebaseFirestoreException("session", FirebaseFirestoreException.Code.UNAUTHENTICATED))
+            return false
+        }
         val usersRef = user.collection(Constants.PATH_USERS)
-        usersRef.document(uid!!).get().addOnCompleteListener { task ->
+        usersRef.document(uid).get().addOnCompleteListener { task ->
             if (task.isSuccessful) {
                 val document = task.result
                 if (document.exists()) {
                     val name = document.getString("name")
-                    val lastname = document.getString("lastname")
+                    val lastname = document.getString("lastname").orEmpty()
                     tvName?.text = name
                     tvLastname?.text = lastname
                     sendData()
 
                 }
 
+            } else {
+                showAppError(task.exception)
             }
         }
 
@@ -147,11 +152,12 @@ class GameOverSumaActivity : AppCompatActivity() {
             db.collection(Constants.PATH_POINTS_SUM).document(uiduser.toString())
                 .set(dataPoints)
                 .addOnSuccessListener {
-                    db.collection("AllResultsSum").document(randomUUID).set(dataPoints);
-                    myref.child("AllResultsSum").child(randomUUID).setValue(dataPoints)
+                    db.collection("AllResultsSum").document(randomUUID).set(dataPoints).addOnFailureListener { error -> showAppError(error, R.string.error_save_title) }
+
                     Log.v(TAG, "Success : $it")
                 }
                 .addOnFailureListener { e ->
+                    showAppError(e, R.string.error_save_title)
                     Log.v(TAG, "Error : $e")
                 }
 

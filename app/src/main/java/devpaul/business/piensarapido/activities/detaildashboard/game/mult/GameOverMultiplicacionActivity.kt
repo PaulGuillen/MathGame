@@ -12,11 +12,12 @@ import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.ktx.auth
-import com.google.firebase.database.ktx.database
+import com.google.firebase.firestore.FirebaseFirestoreException
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ktx.firestore
 import com.google.firebase.ktx.Firebase
 import devpaul.business.piensarapido.Constants
+import devpaul.business.piensarapido.ui.error.showAppError
 import devpaul.business.piensarapido.R
 import devpaul.business.piensarapido.activities.MainActivity
 import devpaul.business.piensarapido.activities.detaildashboard.game.LevelActivity
@@ -27,6 +28,9 @@ import java.util.*
 class GameOverMultiplicacionActivity : AppCompatActivity() {
 
 
+    private val division get() = intent.getStringExtra("operation") == "div"
+    private val pointsPath get() = if(division) Constants.PATH_POINTS_DIV else Constants.PATH_POINTS_MUL
+    private val historyPath get() = if(division) "AllResultsDiv" else "AllResultsMul"
     var TAG = "GameOverMultip"
 
     var tvPoints: TextView? = null
@@ -40,8 +44,6 @@ class GameOverMultiplicacionActivity : AppCompatActivity() {
     private lateinit var auth: FirebaseAuth
     private val db = Firebase.firestore
 
-    private val database = Firebase.database
-    private val myref = database.getReference("Users")
 
     @SuppressLint("SourceLockedOrientationActivity")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -61,7 +63,7 @@ class GameOverMultiplicacionActivity : AppCompatActivity() {
         tvName = findViewById(R.id.nombre)
         tvLastname = findViewById(R.id.apellido)
 
-        sharedPreferences = getSharedPreferences("prefmult", 0)
+        sharedPreferences = getSharedPreferences(if(division) "prefdiv" else "prefmult", 0)
         var pointsSP = sharedPreferences?.getInt("pointsSP", 0)
         val editor = sharedPreferences?.edit()
         if (points > pointsSP!!) {
@@ -82,19 +84,25 @@ class GameOverMultiplicacionActivity : AppCompatActivity() {
     private fun getUserData() : Boolean {
         val user = FirebaseFirestore.getInstance()
         val uid = auth.currentUser?.uid
+        if (uid == null) {
+            showAppError(FirebaseFirestoreException("session", FirebaseFirestoreException.Code.UNAUTHENTICATED))
+            return false
+        }
         val usersRef = user.collection(Constants.PATH_USERS)
-        usersRef.document(uid!!).get().addOnCompleteListener { task ->
+        usersRef.document(uid).get().addOnCompleteListener { task ->
             if (task.isSuccessful) {
                 val document = task.result
                 if (document.exists()) {
                     val name = document.getString("name")
-                    val lastname = document.getString("lastname")
+                    val lastname = document.getString("lastname").orEmpty()
                     tvName?.text = name
                     tvLastname?.text = lastname
                     sendData()
 
                 }
 
+            } else {
+                showAppError(task.exception)
             }
         }
 
@@ -123,7 +131,7 @@ class GameOverMultiplicacionActivity : AppCompatActivity() {
             val randomUUID = UUID.randomUUID().toString()
 
             val timePlayed = 30
-            val type = "Multiplicacion"
+            val type = if(division) "Division" else "Multiplicacion"
 
             val level = intent.getStringExtra("level")
 
@@ -134,14 +142,15 @@ class GameOverMultiplicacionActivity : AppCompatActivity() {
             val dataPoints = Points(uiduser.toString(), name, lastname, bestPoints, lastTry, dateInString, lastTimeAccess, incorrectAnswers
                 ,numberofQuestions, correctAnswers,timePlayed, type, level)
 
-            db.collection(Constants.PATH_POINTS_MUL).document(uiduser.toString())
+            db.collection(pointsPath).document(uiduser.toString())
                 .set(dataPoints)
                 .addOnSuccessListener {
-                    db.collection("AllResultsMul").document(randomUUID).set(dataPoints);
-                    myref.child("AllResultsMul").child(randomUUID).setValue(dataPoints)
+                    db.collection(historyPath).document(randomUUID).set(dataPoints).addOnFailureListener { error -> showAppError(error, R.string.error_save_title) }
+
                     Log.v(TAG, "Success : $it")
                 }
                 .addOnFailureListener { e ->
+                    showAppError(e, R.string.error_save_title)
                     Log.v(TAG, "Error : $e")
                 }
 
@@ -162,7 +171,7 @@ class GameOverMultiplicacionActivity : AppCompatActivity() {
     fun restart(view: View?) {
         val callInt = Intent(applicationContext, LevelActivity::class.java)
         intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK // Eliminar el historial de pantallas
-        callInt.putExtra("mult","*")
+        if(division) callInt.putExtra("div","/") else callInt.putExtra("mult","*")
         startActivity(callInt)
         finish()
     }

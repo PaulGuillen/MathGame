@@ -12,11 +12,12 @@ import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.ktx.auth
-import com.google.firebase.database.ktx.database
+import com.google.firebase.firestore.FirebaseFirestoreException
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ktx.firestore
 import com.google.firebase.ktx.Firebase
 import devpaul.business.piensarapido.Constants
+import devpaul.business.piensarapido.ui.error.showAppError
 import devpaul.business.piensarapido.R
 import devpaul.business.piensarapido.activities.MainActivity
 import devpaul.business.piensarapido.activities.detaildashboard.game.LevelActivity
@@ -38,8 +39,6 @@ class GameOverRestActivity : AppCompatActivity() {
     private lateinit var auth: FirebaseAuth
     private val db = Firebase.firestore
 
-    private val database = Firebase.database
-    private val myref = database.getReference("Users")
 
     @SuppressLint("SourceLockedOrientationActivity")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -80,19 +79,25 @@ class GameOverRestActivity : AppCompatActivity() {
     private fun getUserData() : Boolean {
         val user = FirebaseFirestore.getInstance()
         val uid = auth.currentUser?.uid
+        if (uid == null) {
+            showAppError(FirebaseFirestoreException("session", FirebaseFirestoreException.Code.UNAUTHENTICATED))
+            return false
+        }
         val usersRef = user.collection(Constants.PATH_USERS)
-        usersRef.document(uid!!).get().addOnCompleteListener { task ->
+        usersRef.document(uid).get().addOnCompleteListener { task ->
             if (task.isSuccessful) {
                 val document = task.result
                 if (document.exists()) {
                     val name = document.getString("name")
-                    val lastname = document.getString("lastname")
+                    val lastname = document.getString("lastname").orEmpty()
                     tvName?.text = name
                     tvLastname?.text = lastname
                     sendData()
 
                 }
 
+            } else {
+                showAppError(task.exception)
             }
         }
 
@@ -134,11 +139,12 @@ class GameOverRestActivity : AppCompatActivity() {
             db.collection(Constants.PATH_POINTS_RES).document(uiduser.toString())
                 .set(dataPoints)
                 .addOnSuccessListener {
-                    db.collection("AllResultsRest").document(randomUUID).set(dataPoints);
-                    myref.child("AllResultsRest").child(randomUUID).setValue(dataPoints)
+                    db.collection("AllResultsRest").document(randomUUID).set(dataPoints).addOnFailureListener { error -> showAppError(error, R.string.error_save_title) }
+
                     Log.v(TAG, "Success : $it")
                 }
                 .addOnFailureListener { e ->
+                    showAppError(e, R.string.error_save_title)
                     Log.v(TAG, "Error : $e")
                 }
 

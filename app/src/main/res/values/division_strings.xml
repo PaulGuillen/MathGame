@@ -1,0 +1,8 @@
+<resources>
+    <string name="division_title">División</string>
+    <string name="division_stats">Estadísticas · División</string>
+    <string name="division_question">%1$d ÷ %2$d = ?</string>
+    <string name="practice_correct">¡Correcto!</string>
+    <string name="practice_incorrect">Incorrecto</string>
+    <string name="practice_seconds">%1$d s</string>
+</resources>
