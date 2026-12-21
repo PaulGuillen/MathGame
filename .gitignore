@@ -1,15 +1,41 @@
-*.iml
-.gradle
-/local.properties
-/.idea/caches
-/.idea/libraries
-/.idea/modules.xml
-/.idea/workspace.xml
-/.idea/navEditor.xml
-/.idea/assetWizardSettings.xml
-.DS_Store
-/build
-/captures
-.externalNativeBuild
-.cxx
+# Gradle and generated build output (all modules)
+.gradle/
+.kotlin/
+**/build/
+*.apk
+*.aab
+*.ap_
+*.hprof
+
+# Android SDK paths and local configuration
 local.properties
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Android Studio / IntelliJ local state; keep shared code styles and VCS settings
+*.iml
+/.idea/*
+!/.idea/.gitignore
+!/.idea/codeStyles/
+!/.idea/vcs.xml
+
+# Signing credentials and local environment files
+*.jks
+*.keystore
+keystore.properties
+key.properties
+.env
+.env.*
+!.env.example
+!.env.sample
+
+# Logs, temporary files, and operating system metadata
+*.log
+*.tmp
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+Desktop.ini
