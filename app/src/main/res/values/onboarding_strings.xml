@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="onboarding_title_one">Matemáticas Básicas</string>
+    <string name="onboarding_body_one">Practica con sumas, restas y multiplicaciones en niveles diseñados para ejercitar tu mente cada día.</string>
+    <string name="onboarding_title_two">Niveles Selectivos</string>
+    <string name="onboarding_body_two">Elige el nivel que prefieras y responde contra reloj para lograr la mayor cantidad de aciertos posibles.</string>
+    <string name="onboarding_title_three">Mente Activa</string>
+    <string name="onboarding_body_three">Mantén tu mente ágil con retos de rapidez mental y supera tu propio récord. Piensa rápido.</string>
+    <string name="onboarding_back">Atrás</string>
+    <string name="onboarding_start">Empezar</string>
+</resources>

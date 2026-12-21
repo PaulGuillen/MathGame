@@ -1,139 +1,105 @@
 package devpaul.business.piensarapido
 
 import android.annotation.SuppressLint
-import android.content.Context
 import android.content.Intent
-import android.content.SharedPreferences
+import android.content.res.Configuration
 import android.content.pm.ActivityInfo
-import android.graphics.Color
-import android.os.Build
 import android.os.Bundle
 import android.view.View
-import android.view.WindowManager
+import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.viewpager.widget.ViewPager
-import com.google.android.material.tabs.TabLayout
+import com.google.android.material.button.MaterialButton
 import devpaul.business.piensarapido.activities.login.LoginActivity
 import devpaul.business.piensarapido.adapter.OnBoardingViewPagerAdapter
 import devpaul.business.piensarapido.model.OnBoardingData
-import java.util.ArrayList
 
 class OnBoardingActivity : AppCompatActivity() {
-
-    var onBoardingViewPagerAdapter : OnBoardingViewPagerAdapter? = null
-    var tabLayout : TabLayout? = null
-    var onBoardingViewPager : ViewPager? = null
-    var next : TextView? = null
-    var position = 0
-    var sharedPreferences : SharedPreferences? = null
+    private lateinit var pager: ViewPager
+    private lateinit var step: TextView
+    private lateinit var skip: TextView
+    private lateinit var next: MaterialButton
+    private lateinit var indicators: LinearLayout
 
     @SuppressLint("SourceLockedOrientationActivity")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (getSharedPreferences("pref", MODE_PRIVATE).getBoolean("isFirstTImeRun", false)) {
+            openLogin()
+            return
+        }
         setContentView(R.layout.activity_on_boarding)
-
-        //desactivar rotacion pantalla
         requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
-
-
-        if(restorePrefData()){
-            val i = Intent(applicationContext, LoginActivity::class.java)
-            i.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-            startActivity(i)
+        WindowCompat.setDecorFitsSystemWindows(window, true)
+        window.statusBarColor = ContextCompat.getColor(this, R.color.design_background)
+        window.navigationBarColor = ContextCompat.getColor(this, R.color.design_background)
+        WindowInsetsControllerCompat(window, window.decorView).apply {
+            isAppearanceLightStatusBars = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK != Configuration.UI_MODE_NIGHT_YES
+            isAppearanceLightNavigationBars = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK != Configuration.UI_MODE_NIGHT_YES
         }
 
-        tabLayout = findViewById(R.id.tab_indicator)
+        step = findViewById(R.id.onboarding_step)
+        skip = findViewById(R.id.onboarding_skip)
         next = findViewById(R.id.next)
-
-        if (Build.VERSION.SDK_INT >= 19 && Build.VERSION.SDK_INT < 21) {
-            setWindowFlag(WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS, true)
-        }
-        if (Build.VERSION.SDK_INT >= 19) {
-            window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LAYOUT_STABLE or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
-        }
-        if (Build.VERSION.SDK_INT >= 21) {
-            setWindowFlag(WindowManager.LayoutParams.FLAG_TRANSLUCENT_STATUS, false)
-            window.statusBarColor = Color.TRANSPARENT
-        }
-
-        //Data
-        val onBoardingData:  MutableList<OnBoardingData> = ArrayList()
-        onBoardingData.add(OnBoardingData("Matemáticas Básicas","Permanecerás cautivo con esta aplicación que ofrece niveles básicos, que servirán para ejercitar tu mente",R.drawable.first_view))
-        onBoardingData.add(OnBoardingData("Niveles Selectivos","Selección del nivel que desees, además de contar con tiempo limitado para resolver la mayor cantidad de operaciones.",R.drawable.second_view))
-        onBoardingData.add(OnBoardingData("Mente Activa","Mantén tu mente ocupada con estas pruebas de rapidez mental, piensa rápido.",R.drawable.third_view))
-
-        setOnBoardingViewPagerAdapter(onBoardingData)
-
-        position = onBoardingViewPager!!.currentItem
-
-        next?.setOnClickListener {
-            if (position < onBoardingData.size){
-                position++
-                onBoardingViewPager!!.currentItem = position
-            }
-            if (position == onBoardingData.size){
-                savePrefData()
-                val i = Intent(applicationContext, LoginActivity::class.java)
-                i.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
-                startActivity(i)
-            }
-
-        }
-
-        tabLayout!!.addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener{
-            override fun onTabSelected(tab: TabLayout.Tab?) {
-
-                position = tab!!.position
-                if (tab.position == onBoardingData.size - 1){
-                    next!!.text = "Empezar"
-                }else{
-                    next!!.text = "Siguiente"
-                }
-            }
-
-            override fun onTabUnselected(tab: TabLayout.Tab?) {
-
-            }
-
-            override fun onTabReselected(tab: TabLayout.Tab?) {
-
-            }
-
+        indicators = findViewById(R.id.tab_indicator)
+        pager = findViewById(R.id.screenViewPager)
+        val pages = listOf(
+            OnBoardingData(getString(R.string.onboarding_title_one), getString(R.string.onboarding_body_one), R.drawable.first_view),
+            OnBoardingData(getString(R.string.onboarding_title_two), getString(R.string.onboarding_body_two), R.drawable.second_view),
+            OnBoardingData(getString(R.string.onboarding_title_three), getString(R.string.onboarding_body_three), R.drawable.third_view)
+        )
+        pager.adapter = OnBoardingViewPagerAdapter(this, pages)
+        pager.addOnPageChangeListener(object : ViewPager.SimpleOnPageChangeListener() {
+            override fun onPageSelected(position: Int) = updatePage(position)
         })
-
-    }
-
-    private fun setWindowFlag(bits: Int, on: Boolean) {
-        val win = window
-        val winParams = win.attributes
-        if (on) {
-            winParams.flags = winParams.flags or bits
-        } else {
-            winParams.flags = winParams.flags and bits.inv()
+        next.setOnClickListener {
+            if (pager.currentItem == pages.lastIndex) completeOnboarding()
+            else pager.currentItem += 1
         }
-        win.attributes = winParams
+        skip.setOnClickListener {
+            if (pager.currentItem == pages.lastIndex) pager.currentItem -= 1
+            else completeOnboarding()
+        }
+        pager.currentItem = savedInstanceState?.getInt("page", 0) ?: 0
+        updatePage(pager.currentItem)
     }
 
-    private fun setOnBoardingViewPagerAdapter(onBoardingData: List<OnBoardingData>){
-
-        onBoardingViewPager = findViewById(R.id.screenViewPager);
-        onBoardingViewPagerAdapter = OnBoardingViewPagerAdapter(this, onBoardingData)
-        onBoardingViewPager!!.adapter = onBoardingViewPagerAdapter
-        tabLayout?.setupWithViewPager(onBoardingViewPager)
-
+    private fun updatePage(position: Int) {
+        step.text = getString(R.string.design_step, position + 1)
+        skip.setText(if (position == 2) R.string.onboarding_back else R.string.design_skip)
+        next.setText(if (position == 2) R.string.onboarding_start else R.string.siguiente)
+        next.setIconResource(if (position == 2) R.drawable.ic_onboarding_check else R.drawable.ic_onboarding_forward)
+        indicators.removeAllViews()
+        val density = resources.displayMetrics.density
+        repeat(3) { index ->
+            indicators.addView(View(this).apply {
+                layoutParams = LinearLayout.LayoutParams(
+                    ((if (index == position) 24 else 10) * density).toInt(), (10 * density).toInt()
+                ).apply { if (index > 0) marginStart = (8 * density).toInt() }
+                setBackgroundResource(if (index == position) R.drawable.onboarding_dot_active else R.drawable.onboarding_dot_inactive)
+                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            })
+        }
     }
 
-    private  fun savePrefData(){
-        sharedPreferences = applicationContext.getSharedPreferences("pref", Context.MODE_PRIVATE)
-        val editor = sharedPreferences!!.edit()
-        editor.putBoolean("isFirstTImeRun", true)
-        editor.apply()
+    override fun onSaveInstanceState(outState: Bundle) {
+        if (::pager.isInitialized) outState.putInt("page", pager.currentItem)
+        super.onSaveInstanceState(outState)
     }
 
-    private fun restorePrefData() : Boolean{
-        sharedPreferences = applicationContext.getSharedPreferences("pref", Context.MODE_PRIVATE)
-        return sharedPreferences!!.getBoolean("isFirstTImeRun",false)
+    private fun completeOnboarding() {
+        getSharedPreferences("pref", MODE_PRIVATE).edit().putBoolean("isFirstTImeRun", true).apply()
+        openLogin()
     }
 
+    private fun openLogin() {
+        startActivity(Intent(this, LoginActivity::class.java).apply {
+            flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+        })
+        finish()
+    }
 }

@@ -1,50 +1,14 @@
-<?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:tools="http://schemas.android.com/tools"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    tools:context=".OnBoardingActivity">
-
-    <androidx.viewpager.widget.ViewPager
-        android:id="@+id/screenViewPager"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        tools:ignore="SpeakableTextPresentCheck"
-        tools:layout_editor_absoluteX="1dp"
-        tools:layout_editor_absoluteY="1dp" />
-
-    <androidx.constraintlayout.widget.ConstraintLayout
-        android:layout_width="match_parent"
-        android:layout_alignParentBottom="true"
-        android:layout_height="?actionBarSize">
-
-        <com.google.android.material.tabs.TabLayout
-            android:id="@+id/tab_indicator"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="32dp"
-            app:tabBackground="@drawable/indicator_selector"
-            android:layout_marginBottom="8dp"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
-            app:tabIndicatorHeight="0dp"
-            tools:ignore="SpeakableTextPresentCheck" />
-
-        <TextView
-            android:id="@+id/next"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/siguiente"
-            android:textSize="16sp"
-            android:textColor="@color/black"
-            android:fontFamily="@font/monserrat_alternates_medium"
-            app:layout_constraintTop_toTopOf="parent"
-            android:layout_marginEnd="32dp"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent" />
-
-    </androidx.constraintlayout.widget.ConstraintLayout>
-
-</RelativeLayout>
+<?xml version='1.0' encoding='utf-8'?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:background="@color/design_background" android:paddingStart="16dp" android:paddingEnd="16dp" android:paddingTop="24dp" android:paddingBottom="24dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="48dp" android:orientation="horizontal" android:gravity="center_vertical">
+        <TextView android:id="@+id/onboarding_step" android:layout_width="wrap_content" android:layout_height="wrap_content" android:background="@drawable/onboarding_step_background" android:paddingStart="16dp" android:paddingEnd="16dp" android:paddingTop="4dp" android:paddingBottom="4dp" android:textSize="12sp" android:textStyle="bold" android:textColor="@color/design_accent" />
+        <Space android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
+        <TextView android:id="@+id/onboarding_skip" android:layout_width="wrap_content" android:layout_height="48dp" android:paddingStart="8dp" android:paddingEnd="8dp" android:gravity="center" android:text="@string/design_skip" android:textSize="14sp" android:textColor="@color/design_muted" android:background="?attr/selectableItemBackgroundBorderless" android:clickable="true" android:focusable="true" />
+    </LinearLayout>
+    <androidx.viewpager.widget.ViewPager android:id="@+id/screenViewPager" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="64dp" android:orientation="horizontal" android:gravity="center_vertical">
+        <LinearLayout android:id="@+id/tab_indicator" android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal" />
+        <Space android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
+        <com.google.android.material.button.MaterialButton android:id="@+id/next" android:layout_width="wrap_content" android:layout_height="48dp" android:minWidth="148dp" android:insetTop="0dp" android:insetBottom="0dp" android:paddingStart="24dp" android:paddingEnd="24dp" android:text="@string/siguiente" android:textSize="14sp" android:textAllCaps="false" android:textColor="@color/design_on_primary" app:backgroundTint="@color/design_primary" app:cornerRadius="12dp" app:icon="@drawable/ic_onboarding_forward" app:iconGravity="textEnd" app:iconPadding="8dp" app:iconSize="20dp" app:iconTint="@color/design_on_primary" />
+    </LinearLayout>
+</LinearLayout>
