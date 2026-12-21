@@ -1,3 +1,29 @@
 {
- You can get it from your own project in firebase.
+  "project_info": {
+    "project_number": "560145261806",
+    "project_id": "math-game-7ab2a",
+    "storage_bucket": "math-game-7ab2a.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:560145261806:android:7daf6e2b5fc8afad033fff",
+        "android_client_info": {
+          "package_name": "devpaul.business.piensarapido"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDNhUCrQ9uvGysA9GLnc-vMKfP3Y8RIEB4"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
 }
