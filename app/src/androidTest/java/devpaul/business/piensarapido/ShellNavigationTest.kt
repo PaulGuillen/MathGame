@@ -31,12 +31,12 @@ import kotlin.random.Random
 
 @RunWith(AndroidJUnit4::class)
 class ShellNavigationTest {
- @Test fun navigationLogoutAccordionAndNameEditor() {
+ @Test fun navigationLogoutAndNameEditor() {
   val instrumentation=InstrumentationRegistry.getInstrumentation()
   lateinit var editorHost: MainActivity
   ActivityScenario.launch(MainActivity::class.java).use { scenario ->
    var statusBackground = 0
-   scenario.onActivity { statusBackground = ContextCompat.getColor(it, R.color.design_background) }
+   scenario.onActivity { statusBackground = ContextCompat.getColor(it, R.color.design_surface) }
    SystemClock.sleep(500);capture("home", statusBackground)
    scenario.onActivity {
     assertEquals(it.getString(R.string.nav_home),it.findViewById<MaterialToolbar>(R.id.section_toolbar).title)
@@ -63,12 +63,6 @@ class ShellNavigationTest {
    SystemClock.sleep(500);capture("ajustes")
    scenario.onActivity { activity ->
     assertEquals(activity.getString(R.string.nav_settings),activity.findViewById<MaterialToolbar>(R.id.section_toolbar).title)
-    val info=activity.findViewById<View>(R.id.settings_information_body)
-    assertEquals(View.GONE,info.visibility)
-    activity.findViewById<View>(R.id.settings_information).performClick()
-    assertEquals(View.VISIBLE,info.visibility)
-    activity.findViewById<View>(R.id.settings_information).performClick()
-    assertEquals(View.GONE,info.visibility)
     editorHost = activity
     EditNameDialog.create("Ana","ana@example.com").showNow(activity.supportFragmentManager,"test_edit")
    }

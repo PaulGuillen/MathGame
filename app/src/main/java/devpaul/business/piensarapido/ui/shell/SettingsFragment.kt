@@ -24,10 +24,7 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
  private var profileListener: ListenerRegistration? = null
  private var name = ""
  private var email = ""
- private var expanded = false
  override fun onViewCreated(view: View,state: Bundle?) {
-  expanded = state?.getBoolean("expanded") ?: false
-  setExpanded(view)
   view.findViewById<TextView>(R.id.settings_version).text = getString(R.string.shell_version,BuildConfig.VERSION_NAME)
   view.findViewById<View>(R.id.settings_edit).setOnClickListener {
    if(Firebase.auth.currentUser == null) { requireLogin(); return@setOnClickListener }
@@ -52,7 +49,6 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
   }
   view.findViewById<View>(R.id.settings_terms).setOnClickListener { legal(false) }
   view.findViewById<View>(R.id.settings_privacy).setOnClickListener { legal(true) }
-  view.findViewById<View>(R.id.settings_information).setOnClickListener { expanded = !expanded; setExpanded(view) }
   view.findViewById<View>(R.id.settings_logout).setOnClickListener {
    if(parentFragmentManager.findFragmentByTag("logout") == null) LogoutDialogFragment().show(parentFragmentManager,"logout")
   }
@@ -77,10 +73,6 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
   view.findViewById<TextView>(R.id.settings_email).text = email
   view.findViewById<TextView>(R.id.settings_initials).text = name.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }.take(2).joinToString("") { it.take(1).uppercase() }.ifBlank { "?" }
  }
- private fun setExpanded(view: View) {
-  view.findViewById<View>(R.id.settings_information_body).visibility = if(expanded) View.VISIBLE else View.GONE
-  view.findViewById<View>(R.id.settings_information_chevron).rotation = if(expanded) 90f else 0f
- }
  private fun appearanceDialog() {
   val preferences = requireContext().getSharedPreferences("appearance",0)
   val modes = intArrayOf(AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM,AppCompatDelegate.MODE_NIGHT_NO,AppCompatDelegate.MODE_NIGHT_YES)
@@ -102,6 +94,5 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
  private fun requireLogin() {
   AppErrorDialog.show(requireActivity() as AppCompatActivity,getString(R.string.error_review_title),getString(R.string.error_session),getString(R.string.error_go_login),AppErrorDialog.REAUTH)
  }
- override fun onSaveInstanceState(out: Bundle) { out.putBoolean("expanded",expanded); super.onSaveInstanceState(out) }
  override fun onStop() { profileListener?.remove(); profileListener = null; super.onStop() }
 }
