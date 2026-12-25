@@ -18,6 +18,7 @@ import com.google.firebase.auth.ktx.auth
 import com.google.firebase.firestore.ListenerRegistration
 import com.google.firebase.firestore.ktx.firestore
 import com.google.firebase.ktx.Firebase
+import devpaul.business.piensarapido.model.bestRecordedScore
 import devpaul.business.piensarapido.Constants
 import devpaul.business.piensarapido.R
 import devpaul.business.piensarapido.activities.detaildashboard.perfil.operations.StatsOperation
@@ -84,7 +85,7 @@ class LaderboardActivity : AppCompatActivity() {
         listeners += Firebase.firestore.collection(operation.pointsPath).document(user.uid)
             .addSnapshotListener { document, _ ->
                 if (!active) return@addSnapshotListener
-                bestScore = (document?.get("bestPoints") as? Number)?.toLong() ?: 0
+                bestScore = bestRecordedScore(document?.data)
                 text(
                     R.id.summary_best,
                     getString(R.string.stats_points, maxOf(bestScore, summary.best))

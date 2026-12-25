@@ -12,27 +12,21 @@ import android.widget.TextView
 import androidx.appcompat.app.AppCompatActivity
 import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.auth.ktx.auth
-import com.google.firebase.firestore.FirebaseFirestoreException
 import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.FirebaseFirestoreException
 import com.google.firebase.firestore.ktx.firestore
 import com.google.firebase.ktx.Firebase
 import devpaul.business.piensarapido.Constants
-import devpaul.business.piensarapido.ui.error.showAppError
 import devpaul.business.piensarapido.R
 import devpaul.business.piensarapido.activities.MainActivity
-import java.text.SimpleDateFormat
-import java.util.*
-import com.google.firebase.firestore.DocumentSnapshot
-
-import com.google.firebase.firestore.QuerySnapshot
-
-import androidx.annotation.NonNull
-
-import com.google.android.gms.tasks.OnCompleteListener
 import devpaul.business.piensarapido.activities.detaildashboard.game.LevelActivity
+import devpaul.business.piensarapido.data.GameResultStore
 import devpaul.business.piensarapido.model.Points
-import java.util.logging.Level
-
+import devpaul.business.piensarapido.ui.error.showAppError
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Date
+import java.util.Locale
 
 class GameOverSumaActivity : AppCompatActivity() {
 
@@ -69,11 +63,11 @@ class GameOverSumaActivity : AppCompatActivity() {
 
         sharedPreferences = getSharedPreferences("prefsuma", 0)
         val points = intent.extras!!.getInt("points")
-        var pointsSP = sharedPreferences?.getInt("pointsSP", 0)
+        var pointsSP = sharedPreferences?.getInt(scorePreferenceKey(), 0)
         val editor = sharedPreferences?.edit()
         if (points > pointsSP!!) {
             pointsSP = points
-            editor?.putInt("pointsSP", pointsSP)
+            editor?.putInt(scorePreferenceKey(), pointsSP)
             editor?.apply()
             ivHighScore?.visibility = View.VISIBLE
         }
@@ -81,10 +75,12 @@ class GameOverSumaActivity : AppCompatActivity() {
         tvHighScore?.text = "" + pointsSP
 
 
-        getUserData()
+        if (savedInstanceState == null) getUserData()
 
     }
 
+
+    private fun scorePreferenceKey() = "pointsSP_${auth.currentUser?.uid ?: "guest"}"
 
     private fun getUserData(): Boolean {
         val user = FirebaseFirestore.getInstance()
@@ -138,7 +134,6 @@ class GameOverSumaActivity : AppCompatActivity() {
             val date = getCurrentDateTime()
             val dateInString = date.toString("yyyy/MM/dd")
 
-            val randomUUID = UUID.randomUUID().toString()
 
             val timePlayed = 30
             val type = "Suma"
@@ -165,22 +160,20 @@ class GameOverSumaActivity : AppCompatActivity() {
                 level
             )
 
-            db.collection(Constants.PATH_POINTS_SUM).document(uiduser.toString())
-                .set(dataPoints)
-                .addOnSuccessListener {
-                    db.collection("AllResultsSum").document(randomUUID).set(dataPoints)
-                        .addOnFailureListener { error ->
-                            showAppError(
-                                error,
-                                R.string.error_save_title
-                            )
-                        }
-
-                    Log.v(TAG, "Success : $it")
+            GameResultStore.save(db, Constants.PATH_POINTS_SUM, "AllResultsSum", dataPoints)
+                .addOnSuccessListener { saved ->
+                    tvHighScore?.text = saved.best.toString()
+                    ivHighScore?.visibility = if (saved.isNewRecord) View.VISIBLE else View.GONE
+                    sharedPreferences?.edit()
+                        ?.putInt(
+                            "pointsSP_$uiduser",
+                            saved.best.coerceAtMost(Int.MAX_VALUE.toLong()).toInt()
+                        )
+                        ?.apply()
                 }
-                .addOnFailureListener { e ->
-                    showAppError(e, R.string.error_save_title)
-                    Log.v(TAG, "Error : $e")
+                .addOnFailureListener { error ->
+                    showAppError(error, R.string.error_save_title)
+                    Log.v(TAG, "Error saving game result", error)
                 }
 
         }

@@ -1,6 +1,7 @@
 package devpaul.business.piensarapido.activities.detaildashboard.perfil.operations
 
 import devpaul.business.piensarapido.Constants
+import devpaul.business.piensarapido.model.bestRecordedScore
 import devpaul.business.piensarapido.R
 
 enum class StatsOperation(
@@ -41,7 +42,7 @@ data class StatsSummary(
                 correct = results.sumOf { it.count("correctAnswers") },
                 incorrect = results.sumOf { it.count("incorrectAnswers") },
                 seconds = results.sumOf { it.count("timePlayed") },
-                best = results.maxOfOrNull { it.count("bestPoints") } ?: 0
+                best = results.maxOfOrNull { bestRecordedScore(it) } ?: 0
             )
         }
     }
