@@ -1,33 +1,54 @@
-<?xml version="1.0" encoding="utf-8"?>
-<FrameLayout android:id="@+id/quest_stage" xmlns:android="http://schemas.android.com/apk/res/android"
- android:layout_width="match_parent" android:layout_height="match_parent" android:background="#F8FAEE">
- <ImageView android:id="@+id/challenge_boss" android:layout_width="match_parent"
-  android:layout_height="match_parent" android:layout_gravity="top" android:scaleType="centerCrop"
-  android:importantForAccessibility="no" android:visibility="gone" />
- <ScrollView android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true">
- <LinearLayout android:id="@+id/challenge_content" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="14dp">
-  <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
-   <TextView android:id="@+id/challenge_back" android:layout_width="48dp" android:layout_height="48dp" android:contentDescription="@string/reto_map" android:text="×" android:gravity="center" android:textSize="27sp" android:textColor="#20251A" />
-   <TextView android:id="@+id/quest_lives" android:layout_width="0dp" android:layout_weight="1" android:layout_marginStart="12dp" android:layout_marginEnd="12dp" android:layout_height="wrap_content" android:gravity="center" android:padding="8dp" android:textSize="18sp" android:textColor="#BE2034" />
-   <TextView android:id="@+id/quest_clock" android:layout_width="wrap_content" android:layout_height="wrap_content" android:padding="12dp" android:textStyle="bold" android:textColor="#20251A" />
+﻿<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+ android:id="@+id/quest_stage" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/challenge_map_paper">
+ <ImageView android:id="@+id/challenge_boss" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" android:importantForAccessibility="no" android:visibility="gone" />
+ <ScrollView android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true" android:clipToPadding="false" android:scrollbars="none">
+  <LinearLayout android:id="@+id/challenge_content" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="16dp">
+   <LinearLayout android:layout_width="match_parent" android:layout_height="48dp" android:gravity="center_vertical">
+    <TextView android:id="@+id/challenge_back" android:layout_width="48dp" android:layout_height="48dp" android:background="@drawable/challenge_game_pill" android:contentDescription="@string/reto_map" android:text="×" android:gravity="center" android:textSize="27sp" android:textColor="@color/challenge_map_ink" />
+    <Space android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
+    <LinearLayout android:id="@+id/quest_lives" android:layout_width="wrap_content" android:layout_height="40dp" android:minWidth="104dp" android:orientation="horizontal" android:gravity="center" android:paddingLeft="12dp" android:paddingRight="12dp" />
+    <Space android:layout_width="0dp" android:layout_height="1dp" android:layout_weight="1" />
+    <LinearLayout android:id="@+id/quest_combo" android:layout_width="wrap_content" android:layout_height="40dp" android:minWidth="72dp" android:gravity="center" android:paddingLeft="12dp" android:paddingRight="12dp">
+     <FrameLayout android:id="@+id/quest_combo_icon" android:layout_width="18dp" android:layout_height="18dp" android:importantForAccessibility="no" />
+     <TextView android:id="@+id/quest_clock" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="4dp" android:textSize="14sp" android:textColor="#191D14" android:fontFamily="@font/challenge_bold" />
+    </LinearLayout>
+   </LinearLayout>
+   <LinearLayout android:id="@+id/quest_banner" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:padding="16dp" android:orientation="vertical" android:background="@drawable/challenge_game_surface">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
+     <TextView android:id="@+id/quest_level_badge" android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingLeft="4dp" android:paddingRight="4dp" android:paddingTop="2dp" android:paddingBottom="2dp" android:textSize="12sp" android:fontFamily="@font/challenge_bold" />
+     <TextView android:id="@+id/challenge_heading" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:layout_marginStart="4dp" android:textSize="16sp" android:textColor="@color/challenge_map_ink" android:fontFamily="@font/challenge_title" />
+     <TextView android:id="@+id/quest_round_progress" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:textSize="12sp" android:textColor="@color/design_accent" android:fontFamily="@font/challenge_bold" />
+    </LinearLayout>
+    <ProgressBar android:id="@+id/challenge_progress" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="10dp" android:layout_marginTop="8dp" />
+   </LinearLayout>
+   <Space android:id="@+id/quest_space" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" />
+   <LinearLayout android:id="@+id/quest_play_section" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+    <ImageView android:id="@+id/quest_prize" android:layout_width="170dp" android:layout_height="170dp" android:layout_gravity="center_horizontal" android:src="@drawable/quest_victory" android:visibility="gone" android:importantForAccessibility="no" />
+    <com.google.android.material.card.MaterialCardView android:id="@+id/quest_question_card" android:layout_width="match_parent" android:layout_height="wrap_content" app:cardCornerRadius="24dp" app:cardBackgroundColor="@color/challenge_map_surface" app:strokeColor="@color/challenge_map_outline" app:strokeWidth="2dp" app:cardElevation="3dp" app:cardUseCompatPadding="false">
+     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="24dp" android:gravity="center_horizontal">
+      <TextView android:id="@+id/challenge_status" android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center" android:paddingLeft="8dp" android:paddingRight="8dp" android:paddingTop="3dp" android:paddingBottom="3dp" android:textSize="12sp" android:fontFamily="@font/challenge_bold" />
+      <TextView android:id="@+id/challenge_question" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="80dp" android:layout_marginTop="8dp" android:gravity="center" android:textSize="36sp" android:textColor="@color/challenge_map_ink" android:fontFamily="@font/challenge_title" />
+      <LinearLayout android:id="@+id/quest_timer_group" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:layout_marginTop="12dp">
+       <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
+        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/challenge_play_timer" android:textSize="12sp" android:textColor="@color/challenge_sheet_muted" android:fontFamily="@font/challenge_bold" />
+        <TextView android:id="@+id/quest_timer_value" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="12sp" android:fontFamily="@font/challenge_bold" />
+       </LinearLayout>
+       <ProgressBar android:id="@+id/quest_timer_progress" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="8dp" android:layout_marginTop="4dp" />
+      </LinearLayout>
+     </LinearLayout>
+    </com.google.android.material.card.MaterialCardView>
+    <TextView android:id="@+id/challenge_feedback" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:padding="12dp" android:gravity="center" android:textSize="14sp" android:textColor="@color/challenge_map_ink" android:fontFamily="@font/challenge_body" android:accessibilityLiveRegion="polite" />
+    <EditText android:id="@+id/challenge_input" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:minHeight="56dp" android:inputType="number" android:imeOptions="actionDone" android:hint="@string/reto_answer" android:textColor="@color/challenge_map_ink" android:textColorHint="@color/challenge_sheet_muted" android:fontFamily="@font/challenge_body" />
+    <LinearLayout android:id="@+id/challenge_options" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:orientation="vertical" />
+    <com.google.android.material.button.MaterialButton android:id="@+id/challenge_submit" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="56dp" android:text="@string/reto_submit" />
+    <com.google.android.material.button.MaterialButton android:id="@+id/challenge_next" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="56dp" android:text="@string/reto_next" />
+    <com.google.android.material.button.MaterialButton android:id="@+id/challenge_retry" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="56dp" android:text="@string/reto_retry" />
+    <com.google.android.material.button.MaterialButton android:id="@+id/challenge_continue" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="56dp" android:text="@string/reto_continue" />
+    <com.google.android.material.button.MaterialButton android:id="@+id/challenge_practice" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="56dp" android:text="@string/reto_practice" />
+   </LinearLayout>
+   <Space android:id="@+id/quest_bottom" android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" />
+   <TextView android:id="@+id/quest_hint" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:paddingTop="12dp" android:textSize="12sp" android:textColor="@color/challenge_sheet_muted" android:fontFamily="@font/challenge_body" />
   </LinearLayout>
-  <LinearLayout android:id="@+id/quest_banner" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:padding="10dp" android:orientation="vertical">
-   <TextView android:id="@+id/challenge_heading" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="16sp" android:textStyle="bold" android:textColor="#20251A" android:fontFamily="@font/monserrat_alternates_medium" />
-   <ProgressBar android:id="@+id/challenge_progress" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="16dp" />
-  </LinearLayout>
-  <Space android:id="@+id/quest_space" android:layout_width="match_parent" android:layout_height="12dp" android:layout_weight="1" />
-  <ImageView android:id="@+id/quest_prize" android:layout_width="170dp" android:layout_height="170dp" android:layout_gravity="center_horizontal" android:src="@drawable/quest_victory" android:visibility="gone" android:importantForAccessibility="no" />
-  <TextView android:id="@+id/challenge_status" android:layout_width="wrap_content" android:layout_gravity="center" android:gravity="center" android:layout_height="wrap_content" android:padding="8dp" android:textSize="14sp" android:textStyle="bold" android:textColor="#20251A" />
-  <TextView android:id="@+id/challenge_question" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:layout_marginBottom="8dp" android:minHeight="100dp" android:padding="10dp" android:gravity="center" android:textStyle="bold" android:textSize="32sp" android:textColor="#20251A" />
-  <TextView android:id="@+id/challenge_feedback" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:padding="10dp" android:textSize="16sp" android:textColor="#20251A" android:accessibilityLiveRegion="polite" />
-  <EditText android:id="@+id/challenge_input" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="56dp" android:inputType="number" android:imeOptions="actionDone" android:hint="@string/reto_answer" android:textColor="#20251A" android:textColorHint="#566450" android:backgroundTint="#396600" />
-  <LinearLayout android:id="@+id/challenge_options" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
-  <com.google.android.material.button.MaterialButton android:id="@+id/challenge_submit" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="56dp" android:text="@string/reto_submit" />
-  <com.google.android.material.button.MaterialButton android:id="@+id/challenge_next" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="56dp" android:text="@string/reto_next" />
-  <com.google.android.material.button.MaterialButton android:id="@+id/challenge_retry" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="56dp" android:text="@string/reto_retry" />
-  <com.google.android.material.button.MaterialButton android:id="@+id/challenge_continue" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="56dp" android:text="@string/reto_continue" />
-  <com.google.android.material.button.MaterialButton android:id="@+id/challenge_practice" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="56dp" android:text="@string/reto_practice" />
-  <Space android:id="@+id/quest_bottom" android:layout_width="match_parent" android:layout_height="8dp" android:layout_weight="1" />
- </LinearLayout>
-</ScrollView>
+ </ScrollView>
 </FrameLayout>
