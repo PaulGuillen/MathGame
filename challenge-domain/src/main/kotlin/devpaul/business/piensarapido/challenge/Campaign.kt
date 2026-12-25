@@ -6,13 +6,16 @@ enum class Operation(val symbol: String) { SUM("+"), REST("−"), MULT("×"), DI
 enum class Mode { BEGINNER, INTERMEDIATE, ADVANCED, EXPERT, SPRINT, MEMORY, HIDDEN, SURVIVAL, FRENZY, BOSS }
 data class World(val name: String, val boss: String, val operation: Operation)
 data class Level(val id: Int, val world: Int, val number: Int, val mode: Mode, val questions: Int, val seconds: Int) {
+    val maxHp get() = when (world) { 1 -> 1200; 2 -> 1500; 3 -> 1800; else -> 1000 }
+    val hit get() = when (world) { 1 -> 75; 2 -> 90; 3 -> 110; else -> 60 }
+    val critical get() = when (world) { 1 -> 120; 2 -> 150; 3 -> 180; else -> 100 }
     val globalTimer get() = mode == Mode.SPRINT || mode == Mode.BOSS
     fun difficulty(index: Int, hp: Int = 1000) = when (mode) {
         Mode.BEGINNER -> 0
         Mode.ADVANCED, Mode.SURVIVAL -> 2
         Mode.EXPERT -> 3
         Mode.FRENZY -> (index / 5).coerceAtMost(3)
-        Mode.BOSS -> if (hp <= 500) 3 else 2
+        Mode.BOSS -> if (hp <= maxHp / 2) 3 else 2
         else -> 1
     }
     fun questionMillis(index: Int): Long = (if (mode == Mode.FRENZY) listOf(12, 10, 8, 6)[index / 5] else seconds) * 1000L

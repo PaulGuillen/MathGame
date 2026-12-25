@@ -1,7 +1,12 @@
 ﻿package devpaul.business.piensarapido.ui.shell
 
 import android.content.Intent
-import android.content.res.ColorStateList
+import android.graphics.Color
+import android.widget.ImageView
+import android.widget.FrameLayout
+import com.google.android.material.bottomsheet.BottomSheetDialog
+import devpaul.business.piensarapido.challenge.QuestArt
+import devpaul.business.piensarapido.challenge.panel
 import android.os.Bundle
 import android.view.Gravity
 import android.view.View
@@ -11,7 +16,6 @@ import android.widget.TextView
 import androidx.core.content.ContextCompat
 import androidx.fragment.app.Fragment
 import com.google.android.material.button.MaterialButton
-import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.firebase.auth.FirebaseAuth
 import devpaul.business.piensarapido.R
 import devpaul.business.piensarapido.challenge.Campaign
@@ -27,61 +31,247 @@ class ChallengeFragment : Fragment(R.layout.fragment_challenge) {
         store = ChallengeStore(requireContext(), FirebaseAuth.getInstance().currentUser?.uid ?: "guest")
         render()
     }
+
+    private var selected = -1
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        selected = savedInstanceState?.getInt("questWorld", -1) ?: -1
+    }
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        outState.putInt("questWorld", selected)
+    }
+    private var sheet: BottomSheetDialog? = null
+    private val operations = listOf("Suma", "Resta", "Multiplicación", "División", "Operaciones mixtas", "Combinadas", "Todas las operaciones")
+    private val titles = Campaign.worlds.map { it.name } + listOf("Tormenta numérica", "Reino del caos", "Olimpo matemático")
+
+    private fun label(value: String, size: Int = 14, tint: Int = QuestArt.ink) =
+        TextView(requireContext()).apply {
+            text = value
+            textSize = size.toFloat()
+            setTextColor(tint)
+            gravity = Gravity.CENTER
+            setTypeface(typeface, android.graphics.Typeface.BOLD)
+            setPadding(dp(5), dp(6), dp(5), dp(6))
+        }
+
+    private fun column() = LinearLayout(requireContext()).apply {
+        orientation = LinearLayout.VERTICAL
+        gravity = Gravity.CENTER_HORIZONTAL
+    }
+
+    private fun strip(vararg values: String) = LinearLayout(requireContext()).apply {
+        values.forEach { value ->
+            addView(label(value, 13).apply {
+                panel(Color.WHITE)
+                minHeight = dp(44)
+            }, LinearLayout.LayoutParams(0, -2, 1f).apply { setMargins(dp(2), dp(4), dp(2), dp(4)) })
+        }
+    }
+
+    private fun card(index: Int, progress: Progress, compact: Boolean): View {
+        val world = Campaign.worlds.getOrNull(index)
+        val locked = world == null || progress.missing(Campaign.levels[index * 10]) != null
+        val count = progress.best.count { it.key / 10 == index && it.value.stars > 0 }
+        val status = when {
+            world == null -> "Próximamente"
+            locked -> "🔒 Vence a " + Campaign.worlds[index - 1].boss
+            else -> "$count/10 niveles     ★ ${progress.worldStars(index)}/30     " + if (compact) "Cambiar  ›" else "Continuar  ›"
+        }
+        return FrameLayout(requireContext()).apply {
+            background = android.graphics.drawable.GradientDrawable().apply {
+                cornerRadius = dp(20).toFloat()
+                setColor(Color.BLACK)
+            }
+            clipToOutline = true
+            addView(ImageView(context).apply {
+                setImageResource(QuestArt.worlds[index])
+                scaleType = ImageView.ScaleType.CENTER_CROP
+                alpha = if (locked) .35f else .56f
+            }, FrameLayout.LayoutParams(-1, -1))
+            addView(column().apply {
+                setPadding(dp(10), dp(6), dp(10), dp(6))
+                if (index == 0) setBackgroundColor(0x793c6b00)
+                addView(label("MUNDO ${index + 1}  ·  ${operations[index]}", 12, Color.WHITE))
+                addView(label(titles[index], 19, Color.WHITE))
+                addView(label(status, 14, Color.WHITE))
+                if (!locked) addView(android.widget.ProgressBar(context, null, android.R.attr.progressBarStyleHorizontal).apply {
+                    max = 10
+                    progressTintList = android.content.res.ColorStateList.valueOf(0xffbde98c.toInt())
+                    setProgress(count)
+                }, LinearLayout.LayoutParams(-1, dp(10)))
+            }, FrameLayout.LayoutParams(-1, -2))
+            if (!locked) setOnClickListener {
+                if (compact) explore(progress) else {
+                    selected = index
+                    store?.scroll = -1
+                    sheet?.dismiss()
+                    render()
+                }
+            }
+        }
+    }
+
     private fun render() {
         val root = view?.findViewById<LinearLayout>(R.id.challenge_map) ?: return
         val scroll = requireView().findViewById<ScrollView>(R.id.challenge_scroll)
-        root.removeAllViews()
         val progress = store!!.load()
-        fun label(text: String, size: Float = 18f): TextView = TextView(requireContext()).apply {
-            this.text = text; textSize = size; setTextColor(ContextCompat.getColor(context, R.color.design_ink))
-            setPadding(dp(8), dp(16), dp(8), dp(16)); root.addView(this)
+        val next = Campaign.levels.firstOrNull { progress.missing(it) == null && (progress.best[it.id]?.stars ?: 0) == 0 }
+        if (selected !in 0..3 || progress.missing(Campaign.levels[selected * 10]) != null) {
+            selected = next?.world ?: Campaign.levels.last { progress.missing(it) == null }.world
         }
-        label("Tu aventura · ${progress.xp} XP · ${progress.gems} gemas", 22f)
-        label("${if (FirebaseAuth.getInstance().currentUser == null) "Invitado" else "Tu campaña"} · Disponible sin conexión")
-        if ((progress.best[39]?.stars ?: 0) > 0) label("¡Campaña completada! ${progress.best.values.sumOf { it.stars }} / 120 estrellas. Repite niveles para mejorar tus récords.")
+        root.removeAllViews()
+        scroll.setBackgroundColor(QuestArt.paper)
+        root.addView(strip("★ ${progress.best.values.sumOf { it.stars }}/120", "💎 ${progress.gems}", "⚡ ${progress.xp} XP"))
+        root.addView(card(selected, progress, true))
+        if ((progress.best[39]?.stars ?: 0) > 0) root.addView(label("¡Campaña completada!", 18))
+        if (next?.world == selected) {
+            root.addView(label("¡Vamos por el siguiente reto!", 14, QuestArt.green).apply {
+                val guide = ContextCompat.getDrawable(context, R.drawable.quest_map2)
+                guide?.setBounds(0, 0, dp(42), dp(42))
+                setCompoundDrawables(guide, null, null, null)
+                compoundDrawablePadding = dp(8)
+            }, LinearLayout.LayoutParams(-2, -2).apply { gravity = Gravity.CENTER_HORIZONTAL })
+        }
+        val stops = listOf(Gravity.START, Gravity.CENTER_HORIZONTAL, Gravity.END, Gravity.START, Gravity.END,
+            Gravity.CENTER_HORIZONTAL, Gravity.START, Gravity.CENTER_HORIZONTAL, Gravity.END, Gravity.CENTER_HORIZONTAL)
         var current: View? = null
-        val nextId = Campaign.levels.firstOrNull { progress.missing(it) == null && (progress.best[it.id]?.stars ?: 0) == 0 }?.id
-        Campaign.worlds.forEachIndexed { world, data ->
-            label("${world + 1}. ${data.name}\n${data.operation.symbol} · ${progress.worldStars(world)} / 30 estrellas · ${progress.best.filterKeys { it / 10 == world }.count { it.value.stars > 0 }} / 10 niveles", 22f)
-            Campaign.levels.filter { it.world == world }.forEach { level ->
-                val stars = progress.best[level.id]?.stars ?: 0
-                val blocked = progress.missing(level)
-                val button = MaterialButton(requireContext()).apply {
-                    text = "${level.number}. ${if (level.number == 10) data.boss else names[level.number - 1]}\n${if (stars > 0) "✓ Completado · ${"★".repeat(stars)}" else if (blocked == null) "▷ Disponible" else "▣ Bloqueado"}"
-                    isAllCaps = false; minHeight = dp(72); cornerRadius = dp(36); tag = level.world
-                    icon = ContextCompat.getDrawable(context, if (stars > 0) R.drawable.ic_result_check_circle else if (blocked != null) R.drawable.ic_challenge_lock else R.drawable.ic_challenge)
-                    if (blocked != null) {
-                        backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(context, R.color.design_container))
-                        setTextColor(ContextCompat.getColor(context, R.color.design_ink))
-                        iconTint = ColorStateList.valueOf(ContextCompat.getColor(context, R.color.design_ink))
+        Campaign.levels.filter { it.world == selected }.forEach { level ->
+            val stars = progress.best[level.id]?.stars ?: 0
+            val blocked = progress.missing(level) != null
+            val active = level == next
+            val boss = level.number == 10
+            val name = if (boss) Campaign.worlds[selected].boss else names[level.number - 1]
+            val node = column().apply {
+                tag = selected
+                val shade = when {
+                    blocked -> 0xffdadfcf.toInt()
+                    boss -> Color.RED
+                    stars > 0 -> 0xff197338.toInt()
+                    else -> 0xff91c849.toInt()
+                }
+                if (active) addView(label("▶ JUGAR", 12, Color.WHITE).apply { panel(QuestArt.green) })
+                val badge = FrameLayout(context).apply {
+                    panel(shade, 60)
+                    elevation = dp(5).toFloat()
+                    clipToOutline = true
+                    if (boss) addView(ImageView(context).apply {
+                        setImageResource(if (selected == 0) R.drawable.quest_map3 else QuestArt.enemy(selected, false))
+                        scaleType = ImageView.ScaleType.CENTER_CROP
+                        if (blocked) alpha = .42f
+                    }, FrameLayout.LayoutParams(-1, -1))
+                    val icon = when {
+                        blocked -> "🔒"
+                        boss -> ""
+                        else -> listOf("①","②","③","④","⏱","◉","?","♥","ϟ")[level.number - 1]
                     }
-                    layoutParams = LinearLayout.LayoutParams(dp(260), LinearLayout.LayoutParams.WRAP_CONTENT).apply { gravity = if (level.number % 2 == 0) Gravity.END else Gravity.START }
-                    setOnClickListener { detail(level) }
+                    addView(label(icon, 28, if (stars > 0) Color.WHITE else QuestArt.ink), FrameLayout.LayoutParams(-1,-1))
                 }
-                root.addView(button)
-                if (level.id == nextId) current = button
-                if (Progress.chestReward(level.id) > 0) {
-                    root.addView(MaterialButton(requireContext()).apply {
-                        text = if (level.id in progress.chests) "Cofre reclamado" else "Abrir cofre · ${Progress.chestReward(level.id)} gemas"
-                        isAllCaps = false; minHeight = dp(48)
-                        isEnabled = stars > 0 && level.id !in progress.chests
-                        setOnClickListener { store!!.scroll = scroll.scrollY; store!!.claim(level.id); render() }
-                    })
+                val side = dp(if (boss) 94 else if (active) 80 else 68)
+                addView(badge, LinearLayout.LayoutParams(side, side))
+                if (stars > 0) addView(label("★".repeat(stars) + "☆".repeat(3 - stars), 16, 0xffad6200.toInt()))
+                addView(label("${level.number}. $name", 13).apply { panel(QuestArt.paper) })
+                contentDescription = "Nivel ${level.number}, $name, " + when {
+                    blocked -> "Bloqueado"
+                    stars > 0 -> "Completado, $stars estrellas"
+                    else -> "Disponible"
                 }
-                root.addView(View(requireContext()), LinearLayout.LayoutParams(1, dp(32)))
+                isFocusable = true
+                setOnClickListener { detail(level) }
+            }
+            root.addView(node, LinearLayout.LayoutParams(dp(128), -2).apply {
+                gravity = stops[level.number - 1]
+                topMargin = dp(18)
+            })
+            if (active) current = node
+            val reward = Progress.chestReward(level.id)
+            if (reward > 0) {
+                val claimed = level.id in progress.chests
+                root.addView(label(if (claimed) "✓ Cofre abierto" else "🎁  Cofre · $reward gemas").apply {
+                    panel(Color.WHITE)
+                    minHeight = dp(48)
+                    if (!claimed && stars > 0) setOnClickListener {
+                        store!!.scroll = scroll.scrollY
+                        runCatching { store!!.claim(level.id) }.onFailure {
+                            android.widget.Toast.makeText(context, "No se pudo guardar el cofre", android.widget.Toast.LENGTH_SHORT).show()
+                        }
+                        render()
+                    }
+                }, LinearLayout.LayoutParams(-2, -2).apply { gravity = Gravity.END })
             }
         }
-        scroll.post { scroll.scrollTo(0, if (store!!.scroll >= 0) store!!.scroll else ((current?.top ?: 0) - scroll.height / 2).coerceAtLeast(0)) }
+        val saved = store!!.scroll
+        scroll.post { scroll.scrollTo(0, if (saved >= 0) saved else ((current?.top ?: 0) - scroll.height / 2).coerceAtLeast(0)) }
     }
+
+    private fun showSheet(body: LinearLayout) {
+        sheet?.dismiss()
+        body.setPadding(dp(16), dp(16), dp(16), dp(24))
+        body.panel(QuestArt.paper)
+        sheet = BottomSheetDialog(requireContext()).apply {
+            setContentView(ScrollView(context).apply { addView(body) })
+            show()
+            behavior.state = com.google.android.material.bottomsheet.BottomSheetBehavior.STATE_EXPANDED
+        }
+    }
+
+    private fun explore(progress: Progress) {
+        val body = column()
+        body.addView(label("Explorar mundos   ★ ${progress.best.values.sumOf { it.stars }}/120", 20))
+        titles.indices.forEach { i ->
+            body.addView(card(i, progress, false), LinearLayout.LayoutParams(-1,-2).apply { topMargin = dp(10) })
+        }
+        showSheet(body)
+    }
+
     private fun detail(level: Level) {
         val progress = store!!.load()
+        val best = progress.best[level.id]
+        val stars = best?.stars ?: 0
         val missing = progress.missing(level)
-        val message = "${objectives[level.number - 1]}\n\n${if (level.number == 1) "Sin reloj" else if (level.globalTimer) "${level.seconds} s en total" else if (level.number == 6) "3 s para memorizar y 10 s para responder" else if (level.number == 9) "12 / 10 / 8 / 6 s por bloque" else "${level.seconds} s por pregunta"}\n25 XP por estrella nueva.\nRécord: ${progress.best[level.id]?.score ?: 0} puntos.\n${missing ?: "Una estrella basta para aprobar. Reintentos ilimitados."}"
-        val dialog = MaterialAlertDialogBuilder(requireContext()).setTitle("Nivel ${level.number} · ${Campaign.worlds[level.world].name}").setMessage(message).setNegativeButton("Volver", null)
-        if (missing == null) dialog.setPositiveButton(if ((progress.best[level.id]?.stars ?: 0) > 0) "Reintentar" else "Jugar") { _, _ ->
-            startActivity(Intent(requireContext(), ChallengeActivity::class.java).putExtra("level", level.id))
+        val body = column()
+        val title = if (level.number == 10) Campaign.worlds[selected].boss else names[level.number - 1]
+        body.addView(label("NIVEL ${level.number}  ·  ${operations[selected]}", 13, QuestArt.green))
+        body.addView(label(title, 25))
+        body.addView(label(objectives[level.number - 1].replace("1000", level.maxHp.toString())
+            .replace("60 de daño", "${level.hit} de daño").replace("100 antes", "${level.critical} antes")))
+        val clock = when (level.number) {
+            1 -> "Sin reloj"
+            6 -> "3 + 10 s"
+            9 -> "12 → 6 s"
+            else -> "${level.seconds} s" + if (level.globalTimer) " total" else " c/u"
         }
-        dialog.show()
+        body.addView(strip(clock, if (level.number == 5) "∞ preguntas" else "${level.questions} preguntas", "Récord\n${best?.score ?: 0} pts"))
+        body.addView(label("Objetivos de estrellas   ·   $stars/3", 16))
+        val targets = when (level.number) {
+            5 -> listOf("8 netos","12 netos","16 netos")
+            8 -> listOf("8 seguidos","12 seguidos","15 seguidos")
+            10 -> listOf("1 ♥","2 ♥","3 ♥")
+            else -> listOf("70 %","85 %","100 %")
+        }
+        body.addView(strip(*targets.mapIndexed { i, goal -> (if (i < stars) "★" else "☆").repeat(i + 1) + "\n$goal" }.toTypedArray()))
+        val gems = if (level.id in progress.chests) 0 else Progress.chestReward(level.id)
+        body.addView(label("⚡ +${25 * (3 - stars)} XP posibles" + if (gems > 0) "   🎁 $gems gemas" else "", 16, QuestArt.green))
+        if (missing != null) body.addView(label(missing)) else body.addView(MaterialButton(requireContext()).apply {
+            text = if (stars > 0) "Reintentar" else "Comenzar reto"
+            isAllCaps = false
+            cornerRadius = dp(32)
+            minHeight = dp(60)
+            backgroundTintList = android.content.res.ColorStateList.valueOf(QuestArt.green)
+            setTextColor(Color.WHITE)
+            setOnClickListener {
+                sheet?.dismiss()
+                startActivity(Intent(requireContext(), ChallengeActivity::class.java).putExtra("level", level.id))
+            }
+        }, LinearLayout.LayoutParams(-1,-2))
+        body.addView(label("Volver al mapa").apply { minHeight = dp(48); setOnClickListener { sheet?.dismiss() } }, LinearLayout.LayoutParams(-1,-2))
+        showSheet(body)
+    }
+
+    override fun onDestroyView() {
+        sheet?.dismiss()
+        sheet = null
+        super.onDestroyView()
     }
     override fun onPause() { view?.findViewById<ScrollView>(R.id.challenge_scroll)?.let { store?.scroll = it.scrollY }; super.onPause() }
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()

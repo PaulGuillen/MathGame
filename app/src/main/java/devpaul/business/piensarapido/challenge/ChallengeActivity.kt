@@ -34,6 +34,29 @@ class ChallengeActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         setContentView(R.layout.activity_challenge)
+        listOf(R.id.challenge_back, R.id.quest_lives, R.id.quest_clock, R.id.quest_banner,
+            R.id.challenge_question, R.id.challenge_feedback).forEach {
+            findViewById<View>(it).panel(android.graphics.Color.WHITE)
+        }
+        text(R.id.challenge_status).panel(0xffffb521.toInt())
+        listOf(R.id.challenge_next, R.id.challenge_retry, R.id.challenge_submit, R.id.challenge_continue, R.id.challenge_practice).forEach {
+            findViewById<MaterialButton>(it).apply {
+                cornerRadius = dp(28)
+                isAllCaps = false
+                backgroundTintList = android.content.res.ColorStateList.valueOf(QuestArt.green)
+                setTextColor(android.graphics.Color.WHITE)
+            }
+        }
+        // Frame the illustration between the HUD and the answers, even on tall screens.
+        val scene = findViewById<ImageView>(R.id.challenge_boss)
+        text(R.id.challenge_question).addOnLayoutChangeListener { _, _, top, _, _, _, _, _, _ ->
+            if (scene.visibility == View.VISIBLE && top > 0) {
+                val height = top + dp(24)
+                if (scene.layoutParams.height != height) {
+                    scene.layoutParams = scene.layoutParams.apply { this.height = height }
+                }
+            }
+        }
         identity = savedInstanceState?.getString("identity") ?: (FirebaseAuth.getInstance().currentUser?.uid ?: "guest")
         model = ViewModelProvider(this).get(ChallengeViewModel::class.java)
         model.start(intent.getIntExtra("level", 0), identity)
@@ -62,34 +85,80 @@ class ChallengeActivity : AppCompatActivity() {
         if (answer == null) { input.error = "Escribe un número válido"; return }
         model.answer(answer, state.token)
     }
+    private fun dp(n: Int) = (n * resources.displayMetrics.density).toInt()
+    private var shownArt = 0
     private fun render(state: RoundState) {
         val finished = state.phase == Phase.FINISHED
         if (finished) pulse?.cancel()
         val visible = !state.paused && !exitDialog
         val answering = visible && state.phase == Phase.QUESTION
-        text(R.id.challenge_heading).text = "${Campaign.worlds[state.level.world].name}\n${ChallengeFragment.names[state.level.number - 1]}"
-        val time = if (state.level.seconds == 0) "Sin reloj" else "${(state.remaining + 999) / 1000} s"
-        text(R.id.challenge_status).text = "Pregunta ${state.index + 1}${if (state.level.mode == Mode.SPRINT) "" else " / ${state.level.questions}"} · $time\n${state.score} puntos · Récord ${model.record}${if (state.level.mode == Mode.SPRINT) "\nAciertos netos: ${state.netCorrect} · Metas 8 / 12 / 16" else ""}\nCombo ${state.combo} · ×${Campaign.multiplier(state.combo)} · Próxima meta: ${Campaign.nextCombo(state.combo) ?: "máxima"}" + if (state.level.mode == Mode.BOSS) "\n${Campaign.worlds[state.level.world].boss}: ${state.hp} PV · ${state.hearts} corazones · ${if (state.hp <= 500) "¡Furia! Experto" else "Avanzado"}" else ""
+        val level = state.level
+        val combat = level.mode == Mode.BOSS
+        val survival = level.mode == Mode.SURVIVAL
+        val world = Campaign.worlds[level.world]
+        val enraged = combat && state.hp <= level.maxHp / 2
+        val seconds = (state.remaining + 999) / 1000
+        text(R.id.quest_clock).apply {
+            text = if (level.seconds == 0) "Sin reloj" else "%02d:%02d".format(seconds / 60, seconds % 60)
+            setTextColor(if (level.seconds > 0 && seconds <= 5) 0xffbd2035.toInt() else QuestArt.ink)
+        }
+        text(R.id.quest_lives).text = when {
+            combat -> "♥ ".repeat(state.hearts) + "♡ ".repeat(3 - state.hearts)
+            survival -> "♥  Última vida"
+            else -> "${state.score} pts"
+        }
+        text(R.id.challenge_heading).text = when {
+            finished -> if (state.stars > 0) "Reto superado  ·  ${world.name}" else "${world.name}  ·  Resultado"
+            combat -> (if (enraged) "FASE 2" else "JEFE") + "  ${world.boss}      ${state.hp} / ${level.maxHp} HP"
+            level.mode == Mode.SPRINT -> "Contrarreloj   ·   ${state.netCorrect} netos   ·   8 / 12 / 16"
+            else -> "${level.number}. ${ChallengeFragment.names[level.number - 1]}     ${state.index + 1} / ${level.questions}"
+        }
+        text(R.id.challenge_status).text = when {
+            finished -> "+${model.rewardXp} XP   ·   ${state.score} puntos"
+            combat -> "🔥 Combo ×${state.combo}   ·   ${state.score} pts"
+            survival -> "Sin margen de error   ·   ${state.correct} seguidas"
+            else -> "Combo ${state.combo}   ×${Campaign.multiplier(state.combo)}   ·   Récord ${model.record}"
+        }
         findViewById<ProgressBar>(R.id.challenge_progress).apply {
-            max = if (state.level.mode == Mode.BOSS) 1000 else if (state.level.mode == Mode.SPRINT) 60 else state.level.questions
-            progress = if (state.level.mode == Mode.BOSS) state.hp else if (state.level.mode == Mode.SPRINT) (state.remaining / 1000).toInt() else state.correct + state.errors.size
+            max = if (combat) level.maxHp else if (level.mode == Mode.SPRINT) 60 else level.questions
+            progress = if (combat) state.hp else if (level.mode == Mode.SPRINT) seconds.toInt() else state.correct + state.errors.size
             contentDescription = "Progreso $progress de $max"
+            if (renderedPhase != state.phase) progressTintList = android.content.res.ColorStateList.valueOf(if (combat) 0xffca262b.toInt() else QuestArt.green)
         }
         val boss = findViewById<ImageView>(R.id.challenge_boss)
-        boss.visibility = if (state.level.mode == Mode.BOSS && !finished && visible) View.VISIBLE else View.GONE
-        if (bossPhase != (state.hp <= 500)) { bossPhase = state.hp <= 500; startBossAnimation(boss) }
+        val fighting = combat && !finished && visible
+        if ((boss.visibility == View.VISIBLE) != fighting) {
+            findViewById<View>(R.id.quest_stage).setBackgroundColor(if (fighting) 0xff10141a.toInt() else QuestArt.paper)
+        }
+        boss.visibility = if (fighting) View.VISIBLE else View.GONE
+        findViewById<View>(R.id.quest_bottom).visibility = if (combat && !finished) View.GONE else View.INVISIBLE
+        findViewById<View>(R.id.quest_prize).visibility = if (finished && state.stars > 0) View.VISIBLE else View.GONE
+        if (renderedPhase != state.phase) {
+            findViewById<View>(R.id.quest_space).minimumHeight = if (combat && !finished) dp(128) else 0
+            text(R.id.challenge_question).textSize = if (finished || state.question.text.length > 16) 23f else 32f
+        }
+        if (fighting) {
+            val art = QuestArt.enemy(level.world, enraged)
+            if (shownArt != art) {
+                shownArt = art
+                boss.setImageResource(art)
+                bossPhase = enraged
+                startBossAnimation(boss)
+            }
+        }
         text(R.id.challenge_question).text = when {
-            finished -> "${"★".repeat(state.stars)}${"☆".repeat(3 - state.stars)}\n${if (state.stars > 0) "¡Nivel aprobado!" else "Sigue intentándolo"}"
+            finished -> "${"★".repeat(state.stars)}${"☆".repeat(3 - state.stars)}\n${if (state.won) "¡${world.boss} derrotado!" else if (state.stars > 0) "¡Nivel aprobado!" else "Sigue intentándolo"}"
             !visible -> "Partida en pausa"
             state.phase == Phase.MEMORY -> state.question.text + "\nMemoriza"
             state.level.mode == Mode.MEMORY && state.phase == Phase.QUESTION -> "¿Cuál era el resultado?"
-            else -> state.question.text
+            else -> state.question.text.removeSuffix(" = ?")
         }
         text(R.id.challenge_feedback).text = if (finished) {
             val total = state.correct + state.errors.size
             "${state.feedback}\n${state.correct} aciertos · ${state.errors.size} errores\nPrecisión: ${if (total == 0) 0 else state.correct * 100 / total} % · Tiempo: ${state.elapsed / 1000} s\n${state.score} puntos · Récord: ${model.record}\n+${model.rewardXp} XP · Cofres disponibles en el mapa\n${model.saveError ?: "Resultado guardado"}" + if (state.level.id == 39 && state.stars > 0) "\n¡Campaña completada! Vuelve al mapa para mejorar tus récords." else ""
         } else if (visible && state.phase == Phase.FEEDBACK) state.feedback else ""
-        val alternatives = state.level.number <= 2 || state.question.boolean
+        text(R.id.challenge_feedback).visibility = if (text(R.id.challenge_feedback).text.isEmpty()) View.GONE else View.VISIBLE
+        val alternatives = level.number <= 2 || state.question.boolean || combat || survival
         findViewById<View>(R.id.challenge_input).visibility = if (answering && !alternatives) View.VISIBLE else View.GONE
         findViewById<View>(R.id.challenge_submit).visibility = if (answering && !alternatives) View.VISIBLE else View.GONE
         val options = findViewById<LinearLayout>(R.id.challenge_options)
@@ -98,11 +167,24 @@ class ChallengeActivity : AppCompatActivity() {
             findViewById<EditText>(R.id.challenge_input).text.clear()
             options.removeAllViews()
             val token = state.token
-            state.question.options.forEach { value -> options.addView(MaterialButton(this).apply {
-                text = if (state.question.boolean) { if (value == 1) "Verdadero" else "Falso" } else value.toString()
-                minHeight = (56 * resources.displayMetrics.density).toInt()
-                setOnClickListener { model.answer(value, token) }
-            }) }
+            val colors = intArrayOf(0xff3c56d9.toInt(), 0xffc62657.toInt(), 0xffffac00.toInt(), 0xff6735cc.toInt())
+            if (alternatives) state.question.options.chunked(2).forEachIndexed { rowIndex, values ->
+                val row = LinearLayout(this)
+                values.forEachIndexed { col, value ->
+                    val i = rowIndex * 2 + col
+                    row.addView(MaterialButton(this).apply {
+                        text = if (state.question.boolean) { if (value == 1) "Verdadero" else "Falso" } else value.toString()
+                        isAllCaps = false
+                        textSize = if (state.question.boolean) 16f else 22f
+                        cornerRadius = dp(16)
+                        minHeight = dp(72)
+                        backgroundTintList = android.content.res.ColorStateList.valueOf(colors[i])
+                        setTextColor(if (i == 2) QuestArt.ink else android.graphics.Color.WHITE)
+                        setOnClickListener { model.answer(value, token) }
+                    }, LinearLayout.LayoutParams(0, -2, 1f).apply { setMargins(dp(3), 0, dp(3), 0) })
+                }
+                options.addView(row, LinearLayout.LayoutParams(-1, -2))
+            }
             renderedToken = state.token; renderedPhase = state.phase
         }
         findViewById<View>(R.id.challenge_next).visibility = if (visible && state.phase == Phase.FEEDBACK) View.VISIBLE else View.GONE
@@ -138,8 +220,8 @@ class ChallengeActivity : AppCompatActivity() {
         if (model.state.value?.phase == Phase.FINISHED) return
         if (Settings.Global.getFloat(contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f) return
         if (Build.VERSION.SDK_INT >= 26 && !ValueAnimator.areAnimatorsEnabled()) return
-        pulse = ValueAnimator.ofFloat(1f, if (bossPhase) 1.12f else 1.04f).apply {
-            duration = if (bossPhase) 350 else 800; repeatCount = ValueAnimator.INFINITE; repeatMode = ValueAnimator.REVERSE
+        pulse = ValueAnimator.ofFloat(1f, if (bossPhase) 1.045f else 1.02f).apply {
+            duration = if (bossPhase) 850 else 1400; repeatCount = ValueAnimator.INFINITE; repeatMode = ValueAnimator.REVERSE
             addUpdateListener { boss.scaleX = it.animatedValue as Float; boss.scaleY = it.animatedValue as Float }; start()
         }
     }

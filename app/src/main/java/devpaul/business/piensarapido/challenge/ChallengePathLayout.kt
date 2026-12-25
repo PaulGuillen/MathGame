@@ -26,6 +26,13 @@ class ChallengePathLayout(context: Context, attrs: AttributeSet?) : LinearLayout
             val x = (node.left + node.right) / 2f; val y = (node.top + node.bottom) / 2f
             if (world == previousWorld) {
                 val path = Path().apply { moveTo(previousX, previousY); cubicTo(previousX, (previousY + y) / 2, x, (previousY + y) / 2, x, y) }
+                paint.pathEffect = null
+                paint.color = 0xffcceba3.toInt()
+                paint.strokeWidth = 18f * resources.displayMetrics.density
+                canvas.drawPath(path, paint)
+                paint.color = 0xff80b746.toInt()
+                paint.strokeWidth /= 6f
+                paint.pathEffect = android.graphics.DashPathEffect(floatArrayOf(paint.strokeWidth * 2, paint.strokeWidth * 3), 0f)
                 canvas.drawPath(path, paint)
             }
             previousX = x; previousY = y; previousWorld = world
