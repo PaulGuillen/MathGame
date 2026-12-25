@@ -118,6 +118,7 @@ class ShellNavigationTest {
    SystemClock.sleep(500)
    scenario.onActivity { it.findViewById<View>(R.id.cardview_division).performClick() }
    val level=instrumentation.waitForMonitorWithTimeout(levels,5000) as LevelActivity
+   capture("niveles")
    instrumentation.runOnMainSync { level.findViewById<View>(R.id.cardview_facil).performClick() }
    val game=instrumentation.waitForMonitorWithTimeout(games,5000) as DivisionActivity
    SystemClock.sleep(500);capture("division")

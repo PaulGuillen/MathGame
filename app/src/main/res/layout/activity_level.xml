@@ -1,54 +1,52 @@
-<?xml version='1.0' encoding='utf-8'?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/design_background">
-    <ScrollView android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true">
+﻿<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:background="@color/design_background">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:background="@color/design_surface" android:elevation="4dp">
+        <com.google.android.material.appbar.MaterialToolbar android:id="@+id/level_toolbar" android:layout_width="match_parent" android:layout_height="48dp" android:background="@color/design_surface" app:navigationIcon="@drawable/ic_back" app:navigationIconTint="@color/design_ink" app:navigationContentDescription="@string/legal_back" app:title="@string/design_28" app:titleTextColor="@color/design_ink" app:titleTextAppearance="@style/SectionToolbarTitle" />
+        <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/design_outline" android:importantForAccessibility="no" />
+    </LinearLayout>
+    <ScrollView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:fillViewport="true" android:clipToPadding="false">
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="16dp">
-            <com.google.android.material.button.MaterialButton android:id="@+id/btn_volver_dashboard" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:text="@string/design_27" android:textAllCaps="false" android:textSize="14sp" android:textColor="@color/design_accent" app:backgroundTint="@color/design_surface" app:cornerRadius="12dp" app:strokeWidth="1dp" app:strokeColor="@color/design_outline" />
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/design_28" android:textSize="24sp" android:textColor="@color/design_ink" android:paddingTop="4dp" android:paddingBottom="4dp" />
-            <Space android:layout_width="1dp" android:layout_height="12dp" />
-            <androidx.cardview.widget.CardView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="12dp" app:cardCornerRadius="16dp" app:cardElevation="0dp" app:cardBackgroundColor="@color/design_surface" android:id="@+id/cardview_facil" android:clickable="true" android:focusable="true" android:foreground="?attr/selectableItemBackground">
-                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="16dp">
-                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
-                        <ImageView android:layout_width="56dp" android:layout_height="56dp" android:src="@drawable/facil" android:scaleType="fitCenter" android:importantForAccessibility="no" />
-                        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:orientation="vertical" android:layout_weight="1" android:layout_marginStart="16dp">
-                            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/design_29" android:textSize="18sp" android:textColor="@color/design_ink" android:paddingTop="4dp" android:paddingBottom="4dp" />
-                            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/design_30" android:textSize="12sp" android:textColor="@color/design_ink" android:paddingTop="4dp" android:paddingBottom="4dp" />
-                        </LinearLayout>
+            <TextView android:id="@+id/level_operation" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="16dp" android:textSize="16sp" android:textStyle="bold" android:textColor="@color/design_accent" android:accessibilityHeading="true" />
+            <com.google.android.material.card.MaterialCardView android:id="@+id/cardview_facil" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="16dp" app:cardCornerRadius="16dp" app:cardElevation="1dp" app:cardBackgroundColor="@color/design_surface" app:strokeColor="@color/design_outline" app:strokeWidth="1dp" android:clickable="true" android:focusable="true" android:foreground="?attr/selectableItemBackground">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="104dp" android:orientation="horizontal" android:gravity="center_vertical" android:padding="16dp">
+                    <ImageView android:layout_width="64dp" android:layout_height="64dp" android:src="@drawable/facil" android:scaleType="fitCenter" android:importantForAccessibility="no" />
+                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="16dp" android:layout_marginEnd="12dp" android:orientation="vertical">
+                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/design_29" android:textSize="18sp" android:textStyle="bold" android:fontFamily="@font/monserrat_alternates_medium" android:textColor="@color/design_ink" />
+                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="@string/design_30" android:textSize="14sp" android:lineSpacingExtra="3dp" android:textColor="@color/design_muted" />
                     </LinearLayout>
+                    <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_level_chevron" app:tint="@color/design_accent" android:importantForAccessibility="no" />
                 </LinearLayout>
-            </androidx.cardview.widget.CardView>
-            <androidx.cardview.widget.CardView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="12dp" app:cardCornerRadius="16dp" app:cardElevation="0dp" app:cardBackgroundColor="@color/design_surface" android:id="@+id/cardview_intermedio" android:clickable="true" android:focusable="true" android:foreground="?attr/selectableItemBackground">
-                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="16dp">
-                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
-                        <ImageView android:layout_width="56dp" android:layout_height="56dp" android:src="@drawable/intermedio" android:scaleType="fitCenter" android:importantForAccessibility="no" />
-                        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:orientation="vertical" android:layout_weight="1" android:layout_marginStart="16dp">
-                            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/design_31" android:textSize="18sp" android:textColor="@color/design_ink" android:paddingTop="4dp" android:paddingBottom="4dp" />
-                            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/design_32" android:textSize="12sp" android:textColor="@color/design_ink" android:paddingTop="4dp" android:paddingBottom="4dp" />
-                        </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+            <com.google.android.material.card.MaterialCardView android:id="@+id/cardview_intermedio" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="16dp" app:cardCornerRadius="16dp" app:cardElevation="1dp" app:cardBackgroundColor="@color/design_surface" app:strokeColor="@color/design_outline" app:strokeWidth="1dp" android:clickable="true" android:focusable="true" android:foreground="?attr/selectableItemBackground">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="104dp" android:orientation="horizontal" android:gravity="center_vertical" android:padding="16dp">
+                    <ImageView android:layout_width="64dp" android:layout_height="64dp" android:src="@drawable/intermedio" android:scaleType="fitCenter" android:importantForAccessibility="no" />
+                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="16dp" android:layout_marginEnd="12dp" android:orientation="vertical">
+                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/design_31" android:textSize="18sp" android:textStyle="bold" android:fontFamily="@font/monserrat_alternates_medium" android:textColor="@color/design_ink" />
+                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="@string/design_32" android:textSize="14sp" android:lineSpacingExtra="3dp" android:textColor="@color/design_muted" />
                     </LinearLayout>
+                    <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_level_chevron" app:tint="@color/design_accent" android:importantForAccessibility="no" />
                 </LinearLayout>
-            </androidx.cardview.widget.CardView>
-            <androidx.cardview.widget.CardView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="12dp" app:cardCornerRadius="16dp" app:cardElevation="0dp" app:cardBackgroundColor="@color/design_surface" android:id="@+id/cardview_avanzado" android:clickable="true" android:focusable="true" android:foreground="?attr/selectableItemBackground">
-                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="16dp">
-                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
-                        <ImageView android:layout_width="56dp" android:layout_height="56dp" android:src="@drawable/avanzado" android:scaleType="fitCenter" android:importantForAccessibility="no" />
-                        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:orientation="vertical" android:layout_weight="1" android:layout_marginStart="16dp">
-                            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/design_33" android:textSize="18sp" android:textColor="@color/design_ink" android:paddingTop="4dp" android:paddingBottom="4dp" />
-                            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/design_34" android:textSize="12sp" android:textColor="@color/design_ink" android:paddingTop="4dp" android:paddingBottom="4dp" />
-                        </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+            <com.google.android.material.card.MaterialCardView android:id="@+id/cardview_avanzado" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="16dp" app:cardCornerRadius="16dp" app:cardElevation="1dp" app:cardBackgroundColor="@color/design_surface" app:strokeColor="@color/design_outline" app:strokeWidth="1dp" android:clickable="true" android:focusable="true" android:foreground="?attr/selectableItemBackground">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="104dp" android:orientation="horizontal" android:gravity="center_vertical" android:padding="16dp">
+                    <ImageView android:layout_width="64dp" android:layout_height="64dp" android:src="@drawable/avanzado" android:scaleType="fitCenter" android:importantForAccessibility="no" />
+                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="16dp" android:layout_marginEnd="12dp" android:orientation="vertical">
+                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/design_33" android:textSize="18sp" android:textStyle="bold" android:fontFamily="@font/monserrat_alternates_medium" android:textColor="@color/design_ink" />
+                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="@string/design_34" android:textSize="14sp" android:lineSpacingExtra="3dp" android:textColor="@color/design_muted" />
                     </LinearLayout>
+                    <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_level_chevron" app:tint="@color/design_accent" android:importantForAccessibility="no" />
                 </LinearLayout>
-            </androidx.cardview.widget.CardView>
-            <androidx.cardview.widget.CardView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="12dp" app:cardCornerRadius="16dp" app:cardElevation="0dp" app:cardBackgroundColor="@color/design_surface" android:id="@+id/cardview_experto" android:clickable="true" android:focusable="true" android:foreground="?attr/selectableItemBackground">
-                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="16dp">
-                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical">
-                        <ImageView android:layout_width="56dp" android:layout_height="56dp" android:src="@drawable/experto" android:scaleType="fitCenter" android:importantForAccessibility="no" />
-                        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:orientation="vertical" android:layout_weight="1" android:layout_marginStart="16dp">
-                            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/design_35" android:textSize="18sp" android:textColor="@color/design_ink" android:paddingTop="4dp" android:paddingBottom="4dp" />
-                            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/design_36" android:textSize="12sp" android:textColor="@color/design_ink" android:paddingTop="4dp" android:paddingBottom="4dp" />
-                        </LinearLayout>
+            </com.google.android.material.card.MaterialCardView>
+            <com.google.android.material.card.MaterialCardView android:id="@+id/cardview_experto" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="16dp" app:cardCornerRadius="16dp" app:cardElevation="1dp" app:cardBackgroundColor="@color/design_surface" app:strokeColor="@color/design_outline" app:strokeWidth="1dp" android:clickable="true" android:focusable="true" android:foreground="?attr/selectableItemBackground">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="104dp" android:orientation="horizontal" android:gravity="center_vertical" android:padding="16dp">
+                    <ImageView android:layout_width="64dp" android:layout_height="64dp" android:src="@drawable/experto" android:scaleType="fitCenter" android:importantForAccessibility="no" />
+                    <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="16dp" android:layout_marginEnd="12dp" android:orientation="vertical">
+                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/design_35" android:textSize="18sp" android:textStyle="bold" android:fontFamily="@font/monserrat_alternates_medium" android:textColor="@color/design_ink" />
+                        <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6dp" android:text="@string/design_36" android:textSize="14sp" android:lineSpacingExtra="3dp" android:textColor="@color/design_muted" />
                     </LinearLayout>
+                    <ImageView android:layout_width="24dp" android:layout_height="24dp" android:src="@drawable/ic_level_chevron" app:tint="@color/design_accent" android:importantForAccessibility="no" />
                 </LinearLayout>
-            </androidx.cardview.widget.CardView>
+            </com.google.android.material.card.MaterialCardView>
         </LinearLayout>
     </ScrollView>
-</FrameLayout>
+</LinearLayout>

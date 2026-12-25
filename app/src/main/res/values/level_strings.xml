@@ -1,0 +1,7 @@
+<resources>
+    <string name="level_operation">Operación: %1$s</string>
+    <string name="level_sum">Suma</string>
+    <string name="level_rest">Resta</string>
+    <string name="level_mult">Multiplicación</string>
+    <string name="level_div">División</string>
+</resources>
