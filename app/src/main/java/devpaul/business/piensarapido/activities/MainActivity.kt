@@ -3,6 +3,7 @@ package devpaul.business.piensarapido.activities
 import android.os.Build
 import android.os.Bundle
 import android.view.WindowManager
+import android.view.View
 import androidx.core.content.ContextCompat
 import android.content.res.Configuration
 import androidx.core.view.WindowInsetsControllerCompat
@@ -43,7 +44,12 @@ class MainActivity : AppCompatActivity() {
         }
         val toolbar = findViewById<MaterialToolbar>(R.id.section_toolbar)
         val nav = findViewById<BottomNavigationView>(R.id.bottom_navigation)
+        val defaultNavBackground = nav.itemBackground
         nav.setOnItemSelectedListener { item ->
+            val challenge = item.itemId == R.id.nav_challenge
+            (toolbar.parent as View).visibility = if (challenge) View.GONE else View.VISIBLE
+            nav.itemBackground = if (challenge) ContextCompat.getDrawable(this, R.drawable.challenge_nav_item) else defaultNavBackground
+            window.statusBarColor = ContextCompat.getColor(this, if (challenge) R.color.challenge_map_paper else R.color.design_surface)
             toolbar.title =
                 if (item.itemId == R.id.nav_stats) getString(R.string.stats_title) else item.title
             val fragment: Fragment = when (item.itemId) {

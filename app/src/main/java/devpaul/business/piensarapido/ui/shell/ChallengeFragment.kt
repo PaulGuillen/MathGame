@@ -1,28 +1,30 @@
-﻿package devpaul.business.piensarapido.ui.shell
+package devpaul.business.piensarapido.ui.shell
 
 import android.content.Intent
 import android.graphics.Color
-import android.widget.ImageView
-import android.widget.FrameLayout
-import com.google.android.material.bottomsheet.BottomSheetDialog
-import devpaul.business.piensarapido.challenge.QuestArt
-import devpaul.business.piensarapido.challenge.panel
 import android.os.Bundle
 import android.view.Gravity
 import android.view.View
+import android.widget.FrameLayout
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
-import androidx.core.content.ContextCompat
+import android.widget.Toast
 import androidx.fragment.app.Fragment
+import com.google.android.material.bottomsheet.BottomSheetDialog
 import com.google.android.material.button.MaterialButton
 import com.google.firebase.auth.FirebaseAuth
-import devpaul.business.piensarapido.R
 import devpaul.business.piensarapido.challenge.Campaign
 import devpaul.business.piensarapido.challenge.ChallengeActivity
+import devpaul.business.piensarapido.challenge.ChallengeMapHeader
+import devpaul.business.piensarapido.challenge.ChallengeMapView
 import devpaul.business.piensarapido.challenge.ChallengeStore
 import devpaul.business.piensarapido.challenge.Level
+import devpaul.business.piensarapido.challenge.panel
 import devpaul.business.piensarapido.challenge.Progress
+import devpaul.business.piensarapido.challenge.QuestArt
+import devpaul.business.piensarapido.R
 
 class ChallengeFragment : Fragment(R.layout.fragment_challenge) {
     private var store: ChallengeStore? = null
@@ -30,6 +32,13 @@ class ChallengeFragment : Fragment(R.layout.fragment_challenge) {
         super.onResume()
         store = ChallengeStore(requireContext(), FirebaseAuth.getInstance().currentUser?.uid ?: "guest")
         render()
+        view?.findViewById<ChallengeMapView>(R.id.challenge_map)?.setPulseActive(parentFragmentManager.findFragmentByTag(LevelDetailSheet.TAG) == null)
+    }
+    override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+        super.onViewCreated(view, savedInstanceState)
+        parentFragmentManager.setFragmentResultListener(LevelDetailSheet.CLOSED, viewLifecycleOwner) { _, _ ->
+            this.view?.findViewById<ChallengeMapView>(R.id.challenge_map)?.setPulseActive(isResumed)
+        }
     }
 
     private var selected = -1
@@ -125,97 +134,33 @@ class ChallengeFragment : Fragment(R.layout.fragment_challenge) {
     }
 
     private fun render() {
-        val root = view?.findViewById<LinearLayout>(R.id.challenge_map) ?: return
-        val scroll = requireView().findViewById<ScrollView>(R.id.challenge_scroll)
+        val content = view ?: return
+        val map = content.findViewById<ChallengeMapView>(R.id.challenge_map)
+        val scroll = content.findViewById<ScrollView>(R.id.challenge_scroll)
         val progress = store!!.load()
         val next = Campaign.levels.firstOrNull { progress.missing(it) == null && (progress.best[it.id]?.stars ?: 0) == 0 }
         if (selected !in Campaign.worlds.indices || progress.missing(Campaign.levels[selected * 10]) != null) {
             selected = next?.world ?: Campaign.levels.last { progress.missing(it) == null }.world
         }
-        root.removeAllViews()
-        scroll.setBackgroundColor(QuestArt.paper)
-        root.addView(strip("★ ${progress.best.values.sumOf { it.stars }}/${Campaign.levels.size * 3}", "💎 ${progress.gems}", "⚡ ${progress.xp} XP"))
-        root.addView(card(selected, progress, true))
-        if ((progress.best[Campaign.levels.lastIndex]?.stars ?: 0) > 0) root.addView(label("¡Campaña completada!", 18))
-        if (next?.world == selected) {
-            root.addView(label("¡Vamos por el siguiente reto!", 14, QuestArt.green).apply {
-                val guide = ContextCompat.getDrawable(context, R.drawable.quest_map2)
-                guide?.setBounds(0, 0, dp(42), dp(42))
-                setCompoundDrawables(guide, null, null, null)
-                compoundDrawablePadding = dp(8)
-            }, LinearLayout.LayoutParams(-2, -2).apply { gravity = Gravity.CENTER_HORIZONTAL })
-        }
-        val stops = listOf(Gravity.START, Gravity.CENTER_HORIZONTAL, Gravity.END, Gravity.START, Gravity.END,
-            Gravity.CENTER_HORIZONTAL, Gravity.START, Gravity.CENTER_HORIZONTAL, Gravity.END, Gravity.CENTER_HORIZONTAL)
-        var current: View? = null
-        Campaign.levels.filter { it.world == selected }.forEach { level ->
-            val stars = progress.best[level.id]?.stars ?: 0
-            val blocked = progress.missing(level) != null
-            val active = level == next
-            val boss = level.number == 10
-            val name = if (boss) Campaign.worlds[selected].boss else names[level.number - 1]
-            val node = column().apply {
-                tag = selected
-                val shade = when {
-                    blocked -> 0xffdadfcf.toInt()
-                    boss -> Color.RED
-                    stars > 0 -> 0xff197338.toInt()
-                    else -> 0xff91c849.toInt()
-                }
-                if (active) addView(label("▶ JUGAR", 12, Color.WHITE).apply { panel(QuestArt.green) })
-                val badge = FrameLayout(context).apply {
-                    panel(shade, 60)
-                    elevation = dp(5).toFloat()
-                    clipToOutline = true
-                    if (boss) addView(ImageView(context).apply {
-                        setImageResource(QuestArt.enemy(selected, false))
-                        scaleType = ImageView.ScaleType.CENTER_CROP
-                        if (blocked) alpha = .42f
-                    }, FrameLayout.LayoutParams(-1, -1))
-                    val icon = when {
-                        blocked -> "🔒"
-                        boss -> ""
-                        else -> listOf("①","②","③","④","⏱","◉","?","♥","ϟ")[level.number - 1]
+        content.findViewById<ChallengeMapHeader>(R.id.challenge_map_header).bind(selected, progress) { explore(progress) }
+        map.bind(selected, progress, { detail(it) }) { level ->
+            when {
+                level.id in progress.chests -> Toast.makeText(requireContext(), "Este cofre ya está abierto", Toast.LENGTH_SHORT).show()
+                (progress.best[level.id]?.stars ?: 0) == 0 -> Toast.makeText(requireContext(), "Aprueba el nivel ${level.number} para abrir este cofre", Toast.LENGTH_LONG).show()
+                else -> {
+                    store!!.scroll = scroll.scrollY
+                    runCatching { store!!.claim(level.id) }.onFailure {
+                        Toast.makeText(requireContext(), "No se pudo guardar el cofre", Toast.LENGTH_SHORT).show()
                     }
-                    addView(label(icon, 28, if (stars > 0) Color.WHITE else QuestArt.ink), FrameLayout.LayoutParams(-1,-1))
+                    render()
                 }
-                val side = dp(if (boss) 94 else if (active) 80 else 68)
-                addView(badge, LinearLayout.LayoutParams(side, side))
-                if (stars > 0) addView(label("★".repeat(stars) + "☆".repeat(3 - stars), 16, 0xffad6200.toInt()))
-                addView(label("${level.number}. $name", 13).apply { panel(QuestArt.paper) })
-                contentDescription = "Nivel ${level.number}, $name, " + when {
-                    blocked -> "Bloqueado"
-                    stars > 0 -> "Completado, $stars estrellas"
-                    else -> "Disponible"
-                }
-                isFocusable = true
-                setOnClickListener { detail(level) }
-            }
-            root.addView(node, LinearLayout.LayoutParams(dp(128), -2).apply {
-                gravity = stops[level.number - 1]
-                topMargin = dp(18)
-            })
-            if (active) current = node
-            val reward = Progress.chestReward(level.id)
-            if (reward > 0) {
-                val claimed = level.id in progress.chests
-                root.addView(label(if (claimed) "✓ Cofre abierto" else "🎁  Cofre · $reward gemas").apply {
-                    panel(Color.WHITE)
-                    minHeight = dp(48)
-                    if (!claimed && stars > 0) setOnClickListener {
-                        store!!.scroll = scroll.scrollY
-                        runCatching { store!!.claim(level.id) }.onFailure {
-                            android.widget.Toast.makeText(context, "No se pudo guardar el cofre", android.widget.Toast.LENGTH_SHORT).show()
-                        }
-                        render()
-                    }
-                }, LinearLayout.LayoutParams(-2, -2).apply { gravity = Gravity.END })
             }
         }
         val saved = store!!.scroll
-        scroll.post { scroll.scrollTo(0, if (saved >= 0) saved else ((current?.top ?: 0) - scroll.height / 2).coerceAtLeast(0)) }
+        scroll.post {
+            if (view === content) scroll.scrollTo(0, if (saved >= 0) saved else (map.currentTop() - scroll.height / 2).coerceAtLeast(0))
+        }
     }
-
     private fun showSheet(body: LinearLayout) {
         sheet?.dismiss()
         body.setPadding(dp(16), dp(16), dp(16), dp(24))
@@ -237,55 +182,20 @@ class ChallengeFragment : Fragment(R.layout.fragment_challenge) {
     }
 
     private fun detail(level: Level) {
-        val progress = store!!.load()
-        val best = progress.best[level.id]
-        val stars = best?.stars ?: 0
-        val missing = progress.missing(level)
-        val body = column()
-        val title = if (level.number == 10) Campaign.worlds[selected].boss else names[level.number - 1]
-        body.addView(label("NIVEL ${level.number}  ·  ${operations[selected]}", 13, QuestArt.green))
-        body.addView(label(title, 25))
-        body.addView(label(objectives[level.number - 1].replace("1000", level.maxHp.toString())
-            .replace("60 de daño", "${level.hit} de daño").replace("100 antes", "${level.critical} antes")))
-        val clock = when (level.number) {
-            1 -> "Sin reloj"
-            6 -> "3 + 10 s"
-            9 -> "12 → 6 s"
-            else -> "${level.seconds} s" + if (level.globalTimer) " total" else " c/u"
-        }
-        body.addView(strip(clock, if (level.number == 5) "∞ preguntas" else "${level.questions} preguntas", "Récord\n${best?.score ?: 0} pts"))
-        body.addView(label("Objetivos de estrellas   ·   $stars/3", 16))
-        val targets = when (level.number) {
-            5 -> listOf("8 netos","12 netos","16 netos")
-            8 -> listOf("8 seguidos","12 seguidos","15 seguidos")
-            10 -> listOf("1 ♥","2 ♥","3 ♥")
-            else -> listOf("70 %","85 %","100 %")
-        }
-        body.addView(strip(*targets.mapIndexed { i, goal -> (if (i < stars) "★" else "☆").repeat(i + 1) + "\n$goal" }.toTypedArray()))
-        val gems = if (level.id in progress.chests) 0 else Progress.chestReward(level.id)
-        body.addView(label("⚡ +${25 * (3 - stars)} XP posibles" + if (gems > 0) "   🎁 $gems gemas" else "", 16, QuestArt.green))
-        if (missing != null) body.addView(label(missing)) else body.addView(MaterialButton(requireContext()).apply {
-            text = if (stars > 0) "Reintentar" else "Comenzar reto"
-            isAllCaps = false
-            cornerRadius = dp(32)
-            minHeight = dp(60)
-            backgroundTintList = android.content.res.ColorStateList.valueOf(QuestArt.green)
-            setTextColor(Color.WHITE)
-            setOnClickListener {
-                sheet?.dismiss()
-                startActivity(Intent(requireContext(), ChallengeActivity::class.java).putExtra("level", level.id))
-            }
-        }, LinearLayout.LayoutParams(-1,-2))
-        body.addView(label("Volver al mapa").apply { minHeight = dp(48); setOnClickListener { sheet?.dismiss() } }, LinearLayout.LayoutParams(-1,-2))
-        showSheet(body)
+        if (parentFragmentManager.findFragmentByTag(LevelDetailSheet.TAG) != null) return
+        view?.findViewById<ChallengeMapView>(R.id.challenge_map)?.setPulseActive(false)
+        LevelDetailSheet.create(level.id).show(parentFragmentManager, LevelDetailSheet.TAG)
     }
-
     override fun onDestroyView() {
         sheet?.dismiss()
         sheet = null
         super.onDestroyView()
     }
-    override fun onPause() { view?.findViewById<ScrollView>(R.id.challenge_scroll)?.let { store?.scroll = it.scrollY }; super.onPause() }
+    override fun onPause() {
+        view?.findViewById<ChallengeMapView>(R.id.challenge_map)?.setPulseActive(false)
+        view?.findViewById<ScrollView>(R.id.challenge_scroll)?.let { store?.scroll = it.scrollY }
+        super.onPause()
+    }
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
     companion object {
         val names = listOf("Principiante", "Intermedio", "Avanzado", "Experto", "Contrarreloj", "Memoria", "Número oculto", "Supervivencia", "Frenesí", "Jefe")
