@@ -33,7 +33,12 @@ class RegisterActivity : AppCompatActivity() {
     private lateinit var registerButton: Button
     private lateinit var progress: CompactLoadingDialog
     private var pendingProfile: User? = null
-    private val pendingRegistration by lazy { getSharedPreferences("pending_registration", MODE_PRIVATE) }
+    private val pendingRegistration by lazy {
+        getSharedPreferences(
+            "pending_registration",
+            MODE_PRIVATE
+        )
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -44,15 +49,23 @@ class RegisterActivity : AppCompatActivity() {
         registerButton = findViewById(R.id.btn_registrar)
         progress = CompactLoadingDialog(this)
         pendingProfile = savedInstanceState?.getString("pendingUid")?.let { uid ->
-            User(userId = uid, name = savedInstanceState.getString("pendingName"),
+            User(
+                userId = uid, name = savedInstanceState.getString("pendingName"),
                 email = savedInstanceState.getString("pendingEmail"),
-                created = savedInstanceState.getString("pendingCreated"))
+                created = savedInstanceState.getString("pendingCreated")
+            )
         }
-        if (pendingProfile == null && pendingRegistration.getString("uid", null) == auth.currentUser?.uid) {
+        if (pendingProfile == null && pendingRegistration.getString(
+                "uid",
+                null
+            ) == auth.currentUser?.uid
+        ) {
             pendingProfile = pendingRegistration.getString("uid", null)?.let { uid ->
-                User(userId = uid, name = pendingRegistration.getString("name", ""),
+                User(
+                    userId = uid, name = pendingRegistration.getString("name", ""),
                     email = pendingRegistration.getString("email", ""),
-                    created = pendingRegistration.getString("created", ""))
+                    created = pendingRegistration.getString("created", "")
+                )
             }
         }
         pendingProfile?.let {
@@ -101,8 +114,10 @@ class RegisterActivity : AppCompatActivity() {
         auth.createUserWithEmailAndPassword(email, password)
             .addOnSuccessListener { result ->
                 val uid = result.user!!.uid
-                val profile = User(userId = uid, name = name, email = email,
-                    created = SimpleDateFormat("yyyy/MM/dd", Locale.ROOT).format(Date()))
+                val profile = User(
+                    userId = uid, name = name, email = email,
+                    created = SimpleDateFormat("yyyy/MM/dd", Locale.ROOT).format(Date())
+                )
                 pendingRegistration.edit().putString("uid", uid).putString("name", name)
                     .putString("email", email).putString("created", profile.created).apply()
                 pendingProfile = profile
@@ -134,9 +149,15 @@ class RegisterActivity : AppCompatActivity() {
                 nameInput.isEnabled = false
                 emailInput.isEnabled = false
                 passwordInput.isEnabled = false
-                AppErrorDialog.show(this, getString(R.string.error_save_title), getString(R.string.error_profile_pending),
-                    getString(R.string.error_retry), AppErrorDialog.CLICK, R.id.btn_registrar,
-                    secondary = getString(R.string.error_later))
+                AppErrorDialog.show(
+                    this,
+                    getString(R.string.error_save_title),
+                    getString(R.string.error_profile_pending),
+                    getString(R.string.error_retry),
+                    AppErrorDialog.CLICK,
+                    R.id.btn_registrar,
+                    secondary = getString(R.string.error_later)
+                )
             }
     }
 

@@ -50,7 +50,6 @@ class GameOverSumaActivity : AppCompatActivity() {
     private val db = Firebase.firestore
 
 
-
     @SuppressLint("SourceLockedOrientationActivity")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -87,12 +86,16 @@ class GameOverSumaActivity : AppCompatActivity() {
     }
 
 
-
-    private fun getUserData() : Boolean {
+    private fun getUserData(): Boolean {
         val user = FirebaseFirestore.getInstance()
         val uid = auth.currentUser?.uid
         if (uid == null) {
-            showAppError(FirebaseFirestoreException("session", FirebaseFirestoreException.Code.UNAUTHENTICATED))
+            showAppError(
+                FirebaseFirestoreException(
+                    "session",
+                    FirebaseFirestoreException.Code.UNAUTHENTICATED
+                )
+            )
             return false
         }
         val usersRef = user.collection(Constants.PATH_USERS)
@@ -146,13 +149,32 @@ class GameOverSumaActivity : AppCompatActivity() {
             val correctAnswers = intent.extras!!.getInt("points")
             val numberofQuestions = intent.extras!!.getInt("numberQuestions")
 
-            val dataPoints = Points(uiduser.toString(), name, lastname, bestPoints, lastTry, dateInString, lastTimeAccess, incorrectAnswers
-                ,numberofQuestions, correctAnswers,timePlayed, type, level)
+            val dataPoints = Points(
+                uiduser.toString(),
+                name,
+                lastname,
+                bestPoints,
+                lastTry,
+                dateInString,
+                lastTimeAccess,
+                incorrectAnswers,
+                numberofQuestions,
+                correctAnswers,
+                timePlayed,
+                type,
+                level
+            )
 
             db.collection(Constants.PATH_POINTS_SUM).document(uiduser.toString())
                 .set(dataPoints)
                 .addOnSuccessListener {
-                    db.collection("AllResultsSum").document(randomUUID).set(dataPoints).addOnFailureListener { error -> showAppError(error, R.string.error_save_title) }
+                    db.collection("AllResultsSum").document(randomUUID).set(dataPoints)
+                        .addOnFailureListener { error ->
+                            showAppError(
+                                error,
+                                R.string.error_save_title
+                            )
+                        }
 
                     Log.v(TAG, "Success : $it")
                 }
@@ -177,15 +199,17 @@ class GameOverSumaActivity : AppCompatActivity() {
 
     fun restart(view: View?) {
         val callInt = Intent(applicationContext, LevelActivity::class.java)
-        callInt.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK // Eliminar el historial de pantallas
-        callInt.putExtra("sum","+")
+        callInt.flags =
+            Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK // Eliminar el historial de pantallas
+        callInt.putExtra("sum", "+")
         startActivity(callInt)
         finish()
     }
 
     fun exit(view: View?) {
         val intent = Intent(this@GameOverSumaActivity, MainActivity::class.java)
-        intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK // Eliminar el historial de pantallas
+        intent.flags =
+            Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK // Eliminar el historial de pantallas
         startActivity(intent)
         finish()
     }

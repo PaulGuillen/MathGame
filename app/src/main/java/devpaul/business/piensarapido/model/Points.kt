@@ -12,7 +12,7 @@ class Points(
     var numberofQuestions: Int? = null,
     var correctAnswers: Int? = null,
     var timePlayed: Int? = null,
-    var type : String? = null,
-    var level : String? = null
+    var type: String? = null,
+    var level: String? = null
 
 )

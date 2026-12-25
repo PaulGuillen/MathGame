@@ -10,7 +10,7 @@ import androidx.recyclerview.widget.RecyclerView
 import devpaul.business.piensarapido.R
 import devpaul.business.piensarapido.model.PointsDetailed
 
-class PointsDetailedAdapter  (val context: Context, val operationsList: ArrayList<PointsDetailed>) :
+class PointsDetailedAdapter(val context: Context, val operationsList: ArrayList<PointsDetailed>) :
     RecyclerView.Adapter<PointsDetailedAdapter.MyViewHolder>() {
 
 
@@ -26,9 +26,12 @@ class PointsDetailedAdapter  (val context: Context, val operationsList: ArrayLis
         holder.textNombre.text = operationsList[position].name
         holder.textApellido.text = operationsList[position].lastname
         holder.TextAcertado.text = operationsList[position].lastTry
-        holder.textIncorrecto.text = operationsList[position].incorrectAnswers.toString() + "\r"+ "incorrectos"
-        holder.textTotalQuestion.text = operationsList[position].numberofQuestions.toString()+ "\r" + "preguntas"
-        holder.TextTimePlayed.text = operationsList[position].timePlayed.toString() + "\r" + "Segundos"
+        holder.textIncorrecto.text =
+            operationsList[position].incorrectAnswers.toString() + "\r" + "incorrectos"
+        holder.textTotalQuestion.text =
+            operationsList[position].numberofQuestions.toString() + "\r" + "preguntas"
+        holder.TextTimePlayed.text =
+            operationsList[position].timePlayed.toString() + "\r" + "Segundos"
         holder.TextTipo.text = operationsList[position].type
         holder.TextLevel.text = operationsList[position].level
 

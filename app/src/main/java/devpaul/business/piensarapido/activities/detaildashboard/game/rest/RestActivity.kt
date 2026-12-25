@@ -35,11 +35,11 @@ class RestActivity : AppCompatActivity() {
     var correctAnswerPosition = 0
     var incorrectAnswers: ArrayList<Int>? = null
 
-    var points =0
+    var points = 0
     var numberofQuestions = 0
     var random: Random = Random
 
-    var textlevel : TextView? =null
+    var textlevel: TextView? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -67,15 +67,15 @@ class RestActivity : AppCompatActivity() {
         incorrectAnswers = ArrayList()
 
         val level = intent.getStringExtra("level")
-        if (level == "facil"){
+        if (level == "facil") {
             easylevelgame()
             textlevel?.text = "Nivel Fácil"
         }
-        if (level == "intermedio"){
+        if (level == "intermedio") {
             intermediateLevel()
             textlevel?.text = "Nivel Intermedio"
         }
-        if (level == "avanzado"){
+        if (level == "avanzado") {
             advancedlevel()
             textlevel?.text = "Nivel Avanzado"
         }
@@ -120,16 +120,16 @@ class RestActivity : AppCompatActivity() {
     @SuppressLint("SetTextI18n")
     private fun generateQuestionEasy() {
         numberofQuestions++
-        op1 = random.nextInt(20,45)
-        op2 = random.nextInt(5,19)
+        op1 = random.nextInt(20, 45)
+        op2 = random.nextInt(5, 19)
         rest = op1!! - op2!!
         tvRest?.text = "$op1 - $op2 = "
         correctAnswerPosition = random.nextInt(4)
         (findViewById<View>(btnIds[correctAnswerPosition]) as Button).text = "" + rest
         while (true) {
             if (incorrectAnswers!!.size > 3) break
-            op1 = random.nextInt(20,45)
-            op2 = random.nextInt(5,19)
+            op1 = random.nextInt(20, 45)
+            op2 = random.nextInt(5, 19)
             restOther = op1!! - op2!!
             if (restOther == rest) {
                 continue
@@ -138,7 +138,7 @@ class RestActivity : AppCompatActivity() {
         }
 
         for (i in 0..3) {
-            if (i == correctAnswerPosition){
+            if (i == correctAnswerPosition) {
                 continue
             }
             (findViewById<View>(btnIds[i]) as Button).text = "" + incorrectAnswers!![i]
@@ -156,19 +156,19 @@ class RestActivity : AppCompatActivity() {
         }
         tvPoints!!.text = "$points/$numberofQuestions"
         val level = intent.getStringExtra("level")
-        if (level == "facil"){
+        if (level == "facil") {
             generateQuestionEasy()
         }
 
-        if (level == "intermedio"){
+        if (level == "intermedio") {
             generateQuestionIntermediate()
         }
 
-        if (level == "avanzado"){
+        if (level == "avanzado") {
             generateQuestionAdvanced()
         }
 
-        if (level == "experto"){
+        if (level == "experto") {
             generateQuestionExpert()
         }
 
@@ -207,16 +207,16 @@ class RestActivity : AppCompatActivity() {
     @SuppressLint("SetTextI18n")
     private fun generateQuestionIntermediate() {
         numberofQuestions++
-        op1 = random.nextInt(50,99)
-        op2 = random.nextInt(12,49)
+        op1 = random.nextInt(50, 99)
+        op2 = random.nextInt(12, 49)
         rest = op1!! - op2!!
         tvRest?.text = "$op1 - $op2 = "
         correctAnswerPosition = random.nextInt(4)
         (findViewById<View>(btnIds[correctAnswerPosition]) as Button).text = "" + rest
         while (true) {
             if (incorrectAnswers!!.size > 3) break
-            op1 = random.nextInt(50,99)
-            op2 = random.nextInt(12,49)
+            op1 = random.nextInt(50, 99)
+            op2 = random.nextInt(12, 49)
             restOther = op1!! - op2!!
             if (restOther == rest) {
                 continue
@@ -225,7 +225,7 @@ class RestActivity : AppCompatActivity() {
         }
 
         for (i in 0..3) {
-            if (i == correctAnswerPosition){
+            if (i == correctAnswerPosition) {
                 continue
             }
             (findViewById<View>(btnIds[i]) as Button).text = "" + incorrectAnswers!![i]
@@ -267,16 +267,16 @@ class RestActivity : AppCompatActivity() {
     @SuppressLint("SetTextI18n")
     private fun generateQuestionAdvanced() {
         numberofQuestions++
-        op1 = random.nextInt(105,180)
-        op2 = random.nextInt(30,104)
+        op1 = random.nextInt(105, 180)
+        op2 = random.nextInt(30, 104)
         rest = op1!! - op2!!
         tvRest?.text = "$op1 - $op2 = "
         correctAnswerPosition = random.nextInt(4)
         (findViewById<View>(btnIds[correctAnswerPosition]) as Button).text = "" + rest
         while (true) {
             if (incorrectAnswers!!.size > 4) break
-            op1 = random.nextInt(105,180)
-            op2 = random.nextInt(30,104)
+            op1 = random.nextInt(105, 180)
+            op2 = random.nextInt(30, 104)
             restOther = op1!! - op2!!
             if (restOther == rest) {
                 continue
@@ -285,7 +285,7 @@ class RestActivity : AppCompatActivity() {
         }
 
         for (i in 0..3) {
-            if (i == correctAnswerPosition){
+            if (i == correctAnswerPosition) {
                 continue
             }
             (findViewById<View>(btnIds[i]) as Button).text = "" + incorrectAnswers!![i]
@@ -327,16 +327,16 @@ class RestActivity : AppCompatActivity() {
     @SuppressLint("SetTextI18n")
     private fun generateQuestionExpert() {
         numberofQuestions++
-        op1 = random.nextInt(199,310)
-        op2 = random.nextInt(55,190)
+        op1 = random.nextInt(199, 310)
+        op2 = random.nextInt(55, 190)
         rest = op1!! - op2!!
         tvRest?.text = "$op1 - $op2 = "
         correctAnswerPosition = random.nextInt(4)
         (findViewById<View>(btnIds[correctAnswerPosition]) as Button).text = "" + rest
         while (true) {
             if (incorrectAnswers!!.size > 4) break
-            op1 = random.nextInt(199,310)
-            op2 = random.nextInt(55,190)
+            op1 = random.nextInt(199, 310)
+            op2 = random.nextInt(55, 190)
             restOther = op1!! - op2!!
             if (restOther == rest) {
                 continue
@@ -345,7 +345,7 @@ class RestActivity : AppCompatActivity() {
         }
 
         for (i in 0..3) {
-            if (i == correctAnswerPosition){
+            if (i == correctAnswerPosition) {
                 continue
             }
             (findViewById<View>(btnIds[i]) as Button).text = "" + incorrectAnswers!![i]

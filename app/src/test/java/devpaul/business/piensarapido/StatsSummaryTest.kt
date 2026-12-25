@@ -7,21 +7,41 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class StatsSummaryTest {
-    @Test fun summaryTotalsAllAttemptsAndKeepsTheHighestScore() {
-        val summary = StatsSummary.fromResults(listOf(
-            mapOf("numberofQuestions" to 10L, "correctAnswers" to 8L, "incorrectAnswers" to 2L, "timePlayed" to 30L, "bestPoints" to 12L),
-            mapOf("numberofQuestions" to 10L, "correctAnswers" to 4L, "incorrectAnswers" to 6L, "timePlayed" to 30L, "bestPoints" to 9L)
-        ))
+    @Test
+    fun summaryTotalsAllAttemptsAndKeepsTheHighestScore() {
+        val summary = StatsSummary.fromResults(
+            listOf(
+                mapOf(
+                    "numberofQuestions" to 10L,
+                    "correctAnswers" to 8L,
+                    "incorrectAnswers" to 2L,
+                    "timePlayed" to 30L,
+                    "bestPoints" to 12L
+                ),
+                mapOf(
+                    "numberofQuestions" to 10L,
+                    "correctAnswers" to 4L,
+                    "incorrectAnswers" to 6L,
+                    "timePlayed" to 30L,
+                    "bestPoints" to 9L
+                )
+            )
+        )
         assertEquals(StatsSummary(20, 12, 8, 60, 12), summary)
         assertEquals(60, summary.accuracy)
     }
 
-    @Test fun emptyAndLegacyResultsAreSafe() {
+    @Test
+    fun emptyAndLegacyResultsAreSafe() {
         assertEquals(0, StatsSummary.fromResults(emptyList()).accuracy)
-        val summary = StatsSummary.fromResults(listOf(mapOf(
-            "correctAnswers" to "8", "incorrectAnswers" to "2", "timePlayed" to -1,
-            "numberofQuestions" to "invalid"
-        )))
+        val summary = StatsSummary.fromResults(
+            listOf(
+                mapOf(
+                    "correctAnswers" to "8", "incorrectAnswers" to "2", "timePlayed" to -1,
+                    "numberofQuestions" to "invalid"
+                )
+            )
+        )
         assertEquals(80, summary.accuracy)
         assertEquals(0L, summary.seconds)
         assertEquals(0L, summary.questions)
@@ -29,7 +49,8 @@ class StatsSummaryTest {
         assertEquals("0", scoreText(null))
     }
 
-    @Test fun divisionAndOtherSelectionsUseTheirOwnCollections() {
+    @Test
+    fun divisionAndOtherSelectionsUseTheirOwnCollections() {
         assertEquals(StatsOperation.DIV, StatsOperation.fromType("Division"))
         assertEquals(Constants.PATH_POINTS_DIV, StatsOperation.DIV.pointsPath)
         assertEquals("AllResultsDiv", StatsOperation.DIV.resultsPath)

@@ -1,7 +1,7 @@
 package devpaul.business.piensarapido.model
 
-class OnBoardingData (
-    var tittle: String ? = null,
+class OnBoardingData(
+    var tittle: String? = null,
     var desc: String? = null,
-    var imageUrl : Int
+    var imageUrl: Int
 )

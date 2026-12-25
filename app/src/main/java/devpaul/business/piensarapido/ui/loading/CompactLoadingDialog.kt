@@ -21,7 +21,12 @@ class CompactLoadingDialog(context: Context) : Dialog(context) {
         super.onStart()
         val density = context.resources.displayMetrics.density
         window?.apply {
-            setLayout(minOf((160 * density).toInt(), context.resources.displayMetrics.widthPixels - (32 * density).toInt()), ViewGroup.LayoutParams.WRAP_CONTENT)
+            setLayout(
+                minOf(
+                    (160 * density).toInt(),
+                    context.resources.displayMetrics.widthPixels - (32 * density).toInt()
+                ), ViewGroup.LayoutParams.WRAP_CONTENT
+            )
             setDimAmount(0.3f)
         }
     }

@@ -29,8 +29,8 @@ class GameOverMultiplicacionActivity : AppCompatActivity() {
 
 
     private val division get() = intent.getStringExtra("operation") == "div"
-    private val pointsPath get() = if(division) Constants.PATH_POINTS_DIV else Constants.PATH_POINTS_MUL
-    private val historyPath get() = if(division) "AllResultsDiv" else "AllResultsMul"
+    private val pointsPath get() = if (division) Constants.PATH_POINTS_DIV else Constants.PATH_POINTS_MUL
+    private val historyPath get() = if (division) "AllResultsDiv" else "AllResultsMul"
     var TAG = "GameOverMultip"
 
     var tvPoints: TextView? = null
@@ -38,8 +38,8 @@ class GameOverMultiplicacionActivity : AppCompatActivity() {
     var ivHighScore: ImageView? = null
     var tvHighScore: TextView? = null
 
-    var tvName : TextView? = null
-    var tvLastname : TextView? = null
+    var tvName: TextView? = null
+    var tvLastname: TextView? = null
 
     private lateinit var auth: FirebaseAuth
     private val db = Firebase.firestore
@@ -63,7 +63,7 @@ class GameOverMultiplicacionActivity : AppCompatActivity() {
         tvName = findViewById(R.id.nombre)
         tvLastname = findViewById(R.id.apellido)
 
-        sharedPreferences = getSharedPreferences(if(division) "prefdiv" else "prefmult", 0)
+        sharedPreferences = getSharedPreferences(if (division) "prefdiv" else "prefmult", 0)
         var pointsSP = sharedPreferences?.getInt("pointsSP", 0)
         val editor = sharedPreferences?.edit()
         if (points > pointsSP!!) {
@@ -80,12 +80,16 @@ class GameOverMultiplicacionActivity : AppCompatActivity() {
     }
 
 
-
-    private fun getUserData() : Boolean {
+    private fun getUserData(): Boolean {
         val user = FirebaseFirestore.getInstance()
         val uid = auth.currentUser?.uid
         if (uid == null) {
-            showAppError(FirebaseFirestoreException("session", FirebaseFirestoreException.Code.UNAUTHENTICATED))
+            showAppError(
+                FirebaseFirestoreException(
+                    "session",
+                    FirebaseFirestoreException.Code.UNAUTHENTICATED
+                )
+            )
             return false
         }
         val usersRef = user.collection(Constants.PATH_USERS)
@@ -131,7 +135,7 @@ class GameOverMultiplicacionActivity : AppCompatActivity() {
             val randomUUID = UUID.randomUUID().toString()
 
             val timePlayed = 30
-            val type = if(division) "Division" else "Multiplicacion"
+            val type = if (division) "Division" else "Multiplicacion"
 
             val level = intent.getStringExtra("level")
 
@@ -139,13 +143,32 @@ class GameOverMultiplicacionActivity : AppCompatActivity() {
             val correctAnswers = intent.extras!!.getInt("points")
             val numberofQuestions = intent.extras!!.getInt("numberQuestions")
 
-            val dataPoints = Points(uiduser.toString(), name, lastname, bestPoints, lastTry, dateInString, lastTimeAccess, incorrectAnswers
-                ,numberofQuestions, correctAnswers,timePlayed, type, level)
+            val dataPoints = Points(
+                uiduser.toString(),
+                name,
+                lastname,
+                bestPoints,
+                lastTry,
+                dateInString,
+                lastTimeAccess,
+                incorrectAnswers,
+                numberofQuestions,
+                correctAnswers,
+                timePlayed,
+                type,
+                level
+            )
 
             db.collection(pointsPath).document(uiduser.toString())
                 .set(dataPoints)
                 .addOnSuccessListener {
-                    db.collection(historyPath).document(randomUUID).set(dataPoints).addOnFailureListener { error -> showAppError(error, R.string.error_save_title) }
+                    db.collection(historyPath).document(randomUUID).set(dataPoints)
+                        .addOnFailureListener { error ->
+                            showAppError(
+                                error,
+                                R.string.error_save_title
+                            )
+                        }
 
                     Log.v(TAG, "Success : $it")
                 }
@@ -170,15 +193,17 @@ class GameOverMultiplicacionActivity : AppCompatActivity() {
 
     fun restart(view: View?) {
         val callInt = Intent(applicationContext, LevelActivity::class.java)
-        intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK // Eliminar el historial de pantallas
-        if(division) callInt.putExtra("div","/") else callInt.putExtra("mult","*")
+        intent.flags =
+            Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK // Eliminar el historial de pantallas
+        if (division) callInt.putExtra("div", "/") else callInt.putExtra("mult", "*")
         startActivity(callInt)
         finish()
     }
 
     fun exit(view: View?) {
         val intent = Intent(this@GameOverMultiplicacionActivity, MainActivity::class.java)
-        intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK // Eliminar el historial de pantallas
+        intent.flags =
+            Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK // Eliminar el historial de pantallas
         startActivity(intent)
         finish()
     }

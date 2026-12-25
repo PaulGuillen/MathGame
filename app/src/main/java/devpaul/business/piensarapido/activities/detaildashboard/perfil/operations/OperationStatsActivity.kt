@@ -36,7 +36,8 @@ open class OperationStatsActivity : AppCompatActivity() {
     protected open val statsLayout = R.layout.activity_operation_stats
     protected open val toolbarId = R.id.operation_toolbar
     protected open val segmentedOperations = false
-    protected open val operationCardIds = listOf(R.id.stats_sum, R.id.stats_rest, R.id.stats_mult, R.id.stats_div)
+    protected open val operationCardIds =
+        listOf(R.id.stats_sum, R.id.stats_rest, R.id.stats_mult, R.id.stats_div)
     private lateinit var operation: StatsOperation
     private val listeners = mutableListOf<ListenerRegistration>()
     private val ranking = RankingAdapter()
@@ -49,7 +50,10 @@ open class OperationStatsActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(statsLayout)
-        operation = StatsOperation.fromType(savedInstanceState?.getString("operation") ?: intent.getStringExtra("type"), defaultOperation)
+        operation = StatsOperation.fromType(
+            savedInstanceState?.getString("operation") ?: intent.getStringExtra("type"),
+            defaultOperation
+        )
         findViewById<MaterialToolbar>(toolbarId).setNavigationOnClickListener { finish() }
         findViewById<RecyclerView>(R.id.stats_ranking).apply {
             layoutManager = LinearLayoutManager(this@OperationStatsActivity)
@@ -108,10 +112,18 @@ open class OperationStatsActivity : AppCompatActivity() {
                     if (selected) R.color.design_primary else R.color.design_secondary_button
                 } else if (selected) R.color.design_container else R.color.design_surface
                 setCardBackgroundColor(ContextCompat.getColor(context, background))
-                strokeColor = ContextCompat.getColor(context, if (selected) R.color.design_primary else R.color.design_outline)
-                strokeWidth = if (segmentedOperations) 0 else ((if (selected) 2 else 1) * resources.displayMetrics.density).toInt()
-                findViewWithTag<TextView>("operation_label")?.setTextColor(ContextCompat.getColor(context,
-                    if (selected) R.color.design_on_primary else R.color.design_muted))
+                strokeColor = ContextCompat.getColor(
+                    context,
+                    if (selected) R.color.design_primary else R.color.design_outline
+                )
+                strokeWidth =
+                    if (segmentedOperations) 0 else ((if (selected) 2 else 1) * resources.displayMetrics.density).toInt()
+                findViewWithTag<TextView>("operation_label")?.setTextColor(
+                    ContextCompat.getColor(
+                        context,
+                        if (selected) R.color.design_on_primary else R.color.design_muted
+                    )
+                )
                 findViewWithTag<ImageView>("operation_indicator")?.setImageResource(
                     if (selected) R.drawable.ic_stats_selected else R.drawable.ic_level_chevron
                 )
@@ -131,7 +143,8 @@ open class OperationStatsActivity : AppCompatActivity() {
         text(R.id.stats_best, "—")
         showDate(null)
         text(R.id.stats_own_state, getString(R.string.stats_scores_loading))
-        findViewById<View>(R.id.stats_own_state).visibility = if (segmentedOperations) View.GONE else View.VISIBLE
+        findViewById<View>(R.id.stats_own_state).visibility =
+            if (segmentedOperations) View.GONE else View.VISIBLE
         ranking.submit(emptyList(), user?.uid)
         setRankingLoading(true)
         showRankingMessage(false, R.string.stats_ranking_empty)
@@ -145,9 +158,12 @@ open class OperationStatsActivity : AppCompatActivity() {
         listeners += Firebase.firestore.collection(Constants.PATH_USERS).document(user.uid)
             .addSnapshotListener { document, _ ->
                 if (!started || selected != operation) return@addSnapshotListener
-                val fullName = listOfNotNull(document?.getString("name"), document?.getString("lastname"))
-                    .filter { it.isNotBlank() }.joinToString(" ")
-                if (fullName.isNotBlank()) { profileName = fullName; showPlayerName() }
+                val fullName =
+                    listOfNotNull(document?.getString("name"), document?.getString("lastname"))
+                        .filter { it.isNotBlank() }.joinToString(" ")
+                if (fullName.isNotBlank()) {
+                    profileName = fullName; showPlayerName()
+                }
             }
         listeners += Firebase.firestore.collection(selected.pointsPath).document(user.uid)
             .addSnapshotListener { document, error ->
@@ -158,38 +174,53 @@ open class OperationStatsActivity : AppCompatActivity() {
                     showAppError(error)
                 } else {
                     val exists = document?.exists() == true
-                    findViewById<View>(R.id.stats_own_state).visibility = if (exists || !segmentedOperations) View.VISIBLE else View.GONE
-                    text(R.id.stats_own_state, getString(if (exists) R.string.stats_last_attempt else R.string.stats_no_attempts))
+                    findViewById<View>(R.id.stats_own_state).visibility =
+                        if (exists || !segmentedOperations) View.VISIBLE else View.GONE
+                    text(
+                        R.id.stats_own_state,
+                        getString(if (exists) R.string.stats_last_attempt else R.string.stats_no_attempts)
+                    )
                     text(R.id.stats_last, scoreText(document?.get("lastTry")))
                     text(R.id.stats_best, document?.get("bestPoints")?.toString() ?: "0")
                     showDate(document?.getString("lastTimePlayed"))
                 }
             }
-        listeners += Firebase.firestore.collection(selected.pointsPath).orderBy("bestPoints", Query.Direction.DESCENDING)
+        listeners += Firebase.firestore.collection(selected.pointsPath)
+            .orderBy("bestPoints", Query.Direction.DESCENDING)
             .addSnapshotListener { result, error ->
                 if (!started || selected != operation) return@addSnapshotListener
                 setRankingLoading(false)
                 val documents = result?.documents.orEmpty()
                 ranking.submit(documents, user.uid)
-                showRankingMessage(documents.isEmpty(), if (error != null) R.string.stats_scores_error else R.string.stats_ranking_empty)
+                showRankingMessage(
+                    documents.isEmpty(),
+                    if (error != null) R.string.stats_scores_error else R.string.stats_ranking_empty
+                )
                 if (error != null) showAppError(error)
             }
     }
 
-    private fun text(id: Int, value: String) { findViewById<TextView>(id).text = value }
+    private fun text(id: Int, value: String) {
+        findViewById<TextView>(id).text = value
+    }
 
     private fun checkHistory() {
         if (historyLoading?.isShowing == true) return
         val user = Firebase.auth.currentUser
         if (user == null) {
-            AppErrorDialog.show(this, getString(R.string.stats_history_title), getString(R.string.stats_sign_in))
+            AppErrorDialog.show(
+                this,
+                getString(R.string.stats_history_title),
+                getString(R.string.stats_sign_in)
+            )
             return
         }
         val selected = operation
         val request = ++historyRequest
         findViewById<View>(R.id.view_history).isEnabled = false
         historyLoading = CompactLoadingDialog(this).also { it.show() }
-        Firebase.firestore.collection(selected.resultsPath).whereEqualTo("userId", user.uid).limit(1)
+        Firebase.firestore.collection(selected.resultsPath).whereEqualTo("userId", user.uid)
+            .limit(1)
             .get(Source.SERVER).addOnCompleteListener(this) { task ->
                 if (!started || request != historyRequest) return@addOnCompleteListener
                 resetHistoryButton()
@@ -204,11 +235,18 @@ open class OperationStatsActivity : AppCompatActivity() {
 
     internal fun showHistoryResult(hasRecords: Boolean) {
         if (hasRecords) {
-            startActivity(Intent(this, LaderboardActivity::class.java).putExtra("type", operation.type))
+            startActivity(
+                Intent(this, LaderboardActivity::class.java).putExtra(
+                    "type",
+                    operation.type
+                )
+            )
         } else {
-            AppErrorDialog.show(this,
+            AppErrorDialog.show(
+                this,
                 getString(R.string.stats_history_empty_title),
-                getString(R.string.stats_history_empty_message, getString(operation.title)))
+                getString(R.string.stats_history_empty_message, getString(operation.title))
+            )
         }
     }
 
@@ -222,17 +260,22 @@ open class OperationStatsActivity : AppCompatActivity() {
 
     private fun showRankingMessage(visible: Boolean, message: Int) {
         val container = findViewById<View>(R.id.stats_empty_state)
-        (container ?: findViewById<View>(R.id.stats_empty)).visibility = if (visible) View.VISIBLE else View.GONE
+        (container ?: findViewById<View>(R.id.stats_empty)).visibility =
+            if (visible) View.VISIBLE else View.GONE
         val empty = message == R.string.stats_ranking_empty
         findViewById<TextView>(R.id.stats_empty_title)?.setText(
             if (empty) R.string.stats_no_scores_title else R.string.stats_scores_unavailable_title
         )
-        text(R.id.stats_empty, getString(if (container != null && empty) R.string.stats_no_scores_body else message))
+        text(
+            R.id.stats_empty,
+            getString(if (container != null && empty) R.string.stats_no_scores_body else message)
+        )
     }
 
     private fun setRankingLoading(loading: Boolean) {
         findViewById<StatsSkeletonLayout>(R.id.stats_ranking_skeleton)?.setLoading(loading)
-        findViewById<View>(R.id.stats_loading)?.visibility = if (loading) View.VISIBLE else View.GONE
+        findViewById<View>(R.id.stats_loading)?.visibility =
+            if (loading) View.VISIBLE else View.GONE
     }
 
     private fun showDate(raw: String?) {
@@ -244,7 +287,10 @@ open class OperationStatsActivity : AppCompatActivity() {
         val parts = raw.orEmpty().split('/', '-')
         if (parts.size == 3 && parts.all { it.toIntOrNull() != null }) {
             val yearFirst = parts[0].length == 4
-            text(R.id.stats_date, if (yearFirst) "${parts[2]}/${parts[1]}" else "${parts[0]}/${parts[1]}")
+            text(
+                R.id.stats_date,
+                if (yearFirst) "${parts[2]}/${parts[1]}" else "${parts[0]}/${parts[1]}"
+            )
             yearView.text = if (yearFirst) parts[0] else parts[2]
         } else {
             text(R.id.stats_date, raw?.takeIf { it.isNotBlank() } ?: "—")
@@ -262,7 +308,8 @@ internal fun AppCompatActivity.applyStatsSystemBars() {
     window.statusBarColor = ContextCompat.getColor(this, R.color.design_surface)
     window.navigationBarColor = ContextCompat.getColor(this, R.color.design_background)
     window.decorView.post {
-        val light = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK != Configuration.UI_MODE_NIGHT_YES
+        val light =
+            resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK != Configuration.UI_MODE_NIGHT_YES
         WindowInsetsControllerCompat(window, window.decorView).apply {
             isAppearanceLightStatusBars = light
             isAppearanceLightNavigationBars = light
@@ -278,28 +325,48 @@ private class RankingAdapter : RecyclerView.Adapter<RankingAdapter.Holder>() {
         uid = userId
         notifyDataSetChanged()
     }
+
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) = Holder(
         LayoutInflater.from(parent.context).inflate(R.layout.item_stats_ranking, parent, false)
     )
+
     override fun getItemCount() = documents.size
     override fun onBindViewHolder(holder: Holder, position: Int) {
         val document = documents[position]
         val context = holder.itemView.context
         val own = uid != null && (document.id == uid || document.getString("userId") == uid)
         holder.itemView.findViewById<MaterialCardView>(R.id.ranking_card).apply {
-            setCardBackgroundColor(ContextCompat.getColor(context, if (own) R.color.design_header else R.color.design_surface))
-            strokeColor = ContextCompat.getColor(context, if (own) R.color.design_border else R.color.design_outline)
+            setCardBackgroundColor(
+                ContextCompat.getColor(
+                    context,
+                    if (own) R.color.design_header else R.color.design_surface
+                )
+            )
+            strokeColor = ContextCompat.getColor(
+                context,
+                if (own) R.color.design_border else R.color.design_outline
+            )
             strokeWidth = ((if (own) 2 else 1) * resources.displayMetrics.density).toInt()
         }
         holder.itemView.findViewById<TextView>(R.id.ranking_position).apply {
             text = (position + 1).toString()
-            backgroundTintList = ColorStateList.valueOf(ContextCompat.getColor(context,
-                if (own) R.color.light_green_primary else if (position == 0) R.color.design_container else R.color.design_secondary_button))
-            setTextColor(ContextCompat.getColor(context, if (own) R.color.stats_on_brand else R.color.design_on_container))
+            backgroundTintList = ColorStateList.valueOf(
+                ContextCompat.getColor(
+                    context,
+                    if (own) R.color.light_green_primary else if (position == 0) R.color.design_container else R.color.design_secondary_button
+                )
+            )
+            setTextColor(
+                ContextCompat.getColor(
+                    context,
+                    if (own) R.color.stats_on_brand else R.color.design_on_container
+                )
+            )
         }
         val name =
             listOfNotNull(document.getString("name"), document.getString("lastname"))
-                .filter { it.isNotBlank() }.joinToString(" ").ifBlank { context.getString(R.string.settings_user) }
+                .filter { it.isNotBlank() }.joinToString(" ")
+                .ifBlank { context.getString(R.string.settings_user) }
         holder.itemView.findViewById<TextView>(R.id.ranking_name).text =
             if (own) context.getString(R.string.stats_ranking_you, name) else name
         holder.itemView.findViewById<TextView>(R.id.ranking_latest).text = context.getString(
@@ -308,8 +375,14 @@ private class RankingAdapter : RecyclerView.Adapter<RankingAdapter.Holder>() {
         )
         holder.itemView.findViewById<TextView>(R.id.ranking_points).apply {
             text = document.get("bestPoints")?.toString() ?: "0"
-            setTextColor(ContextCompat.getColor(context, if (own || position == 0) R.color.design_primary else R.color.design_ink))
+            setTextColor(
+                ContextCompat.getColor(
+                    context,
+                    if (own || position == 0) R.color.design_primary else R.color.design_ink
+                )
+            )
         }
     }
+
     class Holder(view: View) : RecyclerView.ViewHolder(view)
 }

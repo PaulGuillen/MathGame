@@ -32,7 +32,8 @@ import java.util.Collections
 @RunWith(AndroidJUnit4::class)
 @SdkSuppress(minSdkVersion = 24)
 class UiPerformanceTest {
-    @Test fun measureStatsRendering() {
+    @Test
+    fun measureStatsRendering() {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val label = InstrumentationRegistry.getArguments().getString("perfLabel", "run")
         val handlerThread = HandlerThread("frame-measurements").apply { start() }
@@ -53,18 +54,36 @@ class UiPerformanceTest {
                 repeat(24) { index ->
                     scenario.onActivity { activity ->
                         val start = System.nanoTime()
-                        activity.findViewById<View>(listOf(R.id.sumar_data, R.id.restar_data, R.id.multiplicar_data, R.id.division_data)[index % 4]).performClick()
+                        activity.findViewById<View>(
+                            listOf(
+                                R.id.sumar_data,
+                                R.id.restar_data,
+                                R.id.multiplicar_data,
+                                R.id.division_data
+                            )[index % 4]
+                        ).performClick()
                         inputTimes += (System.nanoTime() - start) / 1_000_000.0
                     }
                     SystemClock.sleep(180)
                 }
                 instrumentation.runOnMainSync { switching.stop() }
                 SystemClock.sleep(120)
-                phases.put(switching.report("operation_switching").put("click_handler_p95_ms", percentile(inputTimes, .95)))
+                phases.put(
+                    switching.report("operation_switching")
+                        .put("click_handler_p95_ms", percentile(inputTimes, .95))
+                )
 
                 for ((layout, ids, phase) in listOf(
-                    Triple(R.layout.activity_perfil, listOf(R.id.stats_player_skeleton, R.id.stats_ranking_skeleton), "profile_skeleton"),
-                    Triple(R.layout.activity_stats_summary, listOf(R.id.summary_skeleton), "summary_skeleton")
+                    Triple(
+                        R.layout.activity_perfil,
+                        listOf(R.id.stats_player_skeleton, R.id.stats_ranking_skeleton),
+                        "profile_skeleton"
+                    ),
+                    Triple(
+                        R.layout.activity_stats_summary,
+                        listOf(R.id.summary_skeleton),
+                        "summary_skeleton"
+                    )
                 )) {
                     lateinit var preview: Dialog
                     lateinit var root: View
@@ -75,7 +94,10 @@ class UiPerformanceTest {
                         preview = Dialog(activity).apply {
                             setContentView(root)
                             show()
-                            window!!.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+                            window!!.setLayout(
+                                ViewGroup.LayoutParams.MATCH_PARENT,
+                                ViewGroup.LayoutParams.MATCH_PARENT
+                            )
                             window!!.setDimAmount(0f)
                         }
                         frames = Frames(preview.window!!, Handler(handlerThread.looper), budget)
@@ -85,13 +107,21 @@ class UiPerformanceTest {
                     SystemClock.sleep(2400)
                     val scroll = findScroll(root)
                     repeat(8) { index ->
-                        instrumentation.runOnMainSync { scroll?.smoothScrollTo(0, if (index % 2 == 0) root.height else 0) }
+                        instrumentation.runOnMainSync {
+                            scroll?.smoothScrollTo(
+                                0,
+                                if (index % 2 == 0) root.height else 0
+                            )
+                        }
                         SystemClock.sleep(180)
                     }
                     instrumentation.runOnMainSync { frames.stop() }
                     SystemClock.sleep(120)
                     val phaseReport = frames.report(phase)
-                    assertTrue("No render frames collected for $phase", phaseReport.getInt("frames") >= 10)
+                    assertTrue(
+                        "No render frames collected for $phase",
+                        phaseReport.getInt("frames") >= 10
+                    )
                     phaseReport.put("process_pss_kb", Debug.getPss())
                     phases.put(phaseReport)
                     instrumentation.runOnMainSync { preview.dismiss() }
@@ -110,7 +140,10 @@ class UiPerformanceTest {
                     control = Dialog(activity).apply {
                         setContentView(content)
                         show()
-                        window!!.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
+                        window!!.setLayout(
+                            ViewGroup.LayoutParams.MATCH_PARENT,
+                            ViewGroup.LayoutParams.MATCH_PARENT
+                        )
                         window!!.setDimAmount(0f)
                     }
                     controlAnimation = ValueAnimator.ofFloat(0f, 200f).apply {
@@ -134,11 +167,18 @@ class UiPerformanceTest {
                 val report = JSONObject().put("label", label).put("device", Build.MODEL)
                     .put("sdk", Build.VERSION.SDK_INT).put("refresh_hz", refreshRate)
                     .put("build", "debug, emulator").put("phases", phases)
-                val folder = File(instrumentation.targetContext.getExternalFilesDir(null), "performance").apply { mkdirs() }
+                val folder = File(
+                    instrumentation.targetContext.getExternalFilesDir(null),
+                    "performance"
+                ).apply { mkdirs() }
                 File(folder, "$label.json").writeText(report.toString(2))
-                instrumentation.sendStatus(0, Bundle().apply { putString("performance", report.toString()) })
+                instrumentation.sendStatus(
+                    0,
+                    Bundle().apply { putString("performance", report.toString()) })
             }
-        } finally { handlerThread.quitSafely() }
+        } finally {
+            handlerThread.quitSafely()
+        }
     }
 
     private fun findScroll(view: View): ScrollView? {
@@ -149,7 +189,11 @@ class UiPerformanceTest {
         return null
     }
 
-    private class Frames(private val window: Window, private val handler: Handler, private val budget: Double) {
+    private class Frames(
+        private val window: Window,
+        private val handler: Handler,
+        private val budget: Double
+    ) {
         private val total = Collections.synchronizedList(mutableListOf<Double>())
         private val draw = Collections.synchronizedList(mutableListOf<Double>())
         private val layout = Collections.synchronizedList(mutableListOf<Double>())
@@ -162,14 +206,23 @@ class UiPerformanceTest {
                 dropped += lost
             }
         }
-        fun start() { window.addOnFrameMetricsAvailableListener(listener, handler) }
-        fun stop() { window.removeOnFrameMetricsAvailableListener(listener) }
+
+        fun start() {
+            window.addOnFrameMetricsAvailableListener(listener, handler)
+        }
+
+        fun stop() {
+            window.removeOnFrameMetricsAvailableListener(listener)
+        }
+
         fun report(name: String): JSONObject {
             val samples = synchronized(total) { total.toList() }
             return JSONObject().put("phase", name).put("frames", samples.size)
                 .put("frame_budget_ms", budget).put("p50_ms", percentile(samples, .50))
                 .put("p95_ms", percentile(samples, .95)).put("max_ms", samples.maxOrNull() ?: 0)
-                .put("over_budget_percent", if (samples.isEmpty()) 0.0 else 100.0 * samples.count { it > budget } / samples.size)
+                .put(
+                    "over_budget_percent",
+                    if (samples.isEmpty()) 0.0 else 100.0 * samples.count { it > budget } / samples.size)
                 .put("draw_p95_ms", synchronized(draw) { percentile(draw.toList(), .95) })
                 .put("layout_p95_ms", synchronized(layout) { percentile(layout.toList(), .95) })
                 .put("dropped_metric_reports", dropped)
@@ -178,6 +231,7 @@ class UiPerformanceTest {
 
     companion object {
         private fun percentile(values: List<Double>, fraction: Double): Double =
-            values.sorted().let { if (it.isEmpty()) 0.0 else it[((it.size - 1) * fraction).toInt()] }
+            values.sorted()
+                .let { if (it.isEmpty()) 0.0 else it[((it.size - 1) * fraction).toInt()] }
     }
 }

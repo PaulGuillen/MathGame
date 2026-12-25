@@ -72,7 +72,11 @@ class LoginActivity : AppCompatActivity() {
                 .addOnCompleteListener(this) { task ->
                     if (task.isSuccessful) {
 
-                        Toast.makeText(this@LoginActivity, "Usuario autentificado.", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(
+                            this@LoginActivity,
+                            "Usuario autentificado.",
+                            Toast.LENGTH_SHORT
+                        ).show()
                         progressDialog?.dismiss()
                         goToHomeActivity()
 
@@ -99,7 +103,8 @@ class LoginActivity : AppCompatActivity() {
     }
 
     private fun String.isEmailValid(): Boolean {
-        return !TextUtils.isEmpty(this) && android.util.Patterns.EMAIL_ADDRESS.matcher(this).matches()
+        return !TextUtils.isEmpty(this) && android.util.Patterns.EMAIL_ADDRESS.matcher(this)
+            .matches()
     }
 
     private fun isValidForm(email: String, password: String): Boolean {
@@ -123,14 +128,16 @@ class LoginActivity : AppCompatActivity() {
     }
 
     private fun goToHomeActivity() {
-        val pendingUid = getSharedPreferences("pending_registration", MODE_PRIVATE).getString("uid", null)
+        val pendingUid =
+            getSharedPreferences("pending_registration", MODE_PRIVATE).getString("uid", null)
         if (pendingUid != null && pendingUid == auth.currentUser?.uid) {
             startActivity(Intent(this, RegisterActivity::class.java))
             finish()
             return
         }
         val i = Intent(this, MainActivity::class.java)
-        i.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK // Eliminar el historial de pantallas
+        i.flags =
+            Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK // Eliminar el historial de pantallas
         startActivity(i)
     }
 }

@@ -35,11 +35,11 @@ class MultActivity : AppCompatActivity() {
     var correctAnswerPosition = 0
     var incorrectAnswers: ArrayList<Int>? = null
 
-    var points =0
+    var points = 0
     var numberofQuestions = 0
     var random: Random = Random
 
-    var textlevel : TextView? = null
+    var textlevel: TextView? = null
 
     @SuppressLint("SourceLockedOrientationActivity", "SetTextI18n")
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -71,15 +71,15 @@ class MultActivity : AppCompatActivity() {
         incorrectAnswers = ArrayList()
 
         val level = intent.getStringExtra("level")
-        if (level == "facil"){
+        if (level == "facil") {
             easylevelgame()
             textlevel?.text = "Nivel Fácil"
         }
-        if (level == "intermedio"){
+        if (level == "intermedio") {
             intermediateLevel()
             textlevel?.text = "Nivel Intermedio"
         }
-        if (level == "avanzado"){
+        if (level == "avanzado") {
             advancedlevel()
             textlevel?.text = "Nivel Avanzado"
         }
@@ -124,16 +124,16 @@ class MultActivity : AppCompatActivity() {
     @SuppressLint("SetTextI18n")
     private fun generateQuestionEasy() {
         numberofQuestions++
-        op1 = random.nextInt(10,25)
-        op2 = random.nextInt(1,9)
+        op1 = random.nextInt(10, 25)
+        op2 = random.nextInt(1, 9)
         mult = op1!! * op2!!
         tvSum?.text = "$op1 * $op2 = "
         correctAnswerPosition = random.nextInt(4)
         (findViewById<View>(btnIds[correctAnswerPosition]) as Button).text = "" + mult
         while (true) {
             if (incorrectAnswers!!.size > 4) break
-            op1 = random.nextInt(10,25)
-            op2 = random.nextInt(1,9)
+            op1 = random.nextInt(10, 25)
+            op2 = random.nextInt(1, 9)
             multOther = op1!! * op2!!
             if (multOther == mult) {
                 continue
@@ -142,7 +142,7 @@ class MultActivity : AppCompatActivity() {
         }
 
         for (i in 0..3) {
-            if (i == correctAnswerPosition){
+            if (i == correctAnswerPosition) {
                 continue
             }
             (findViewById<View>(btnIds[i]) as Button).text = "" + incorrectAnswers!![i]
@@ -161,19 +161,19 @@ class MultActivity : AppCompatActivity() {
         }
         tvPoints!!.text = "$points/$numberofQuestions"
         val level = intent.getStringExtra("level")
-        if (level == "facil"){
+        if (level == "facil") {
             generateQuestionEasy()
         }
 
-        if (level == "intermedio"){
+        if (level == "intermedio") {
             generateQuestionIntermediate()
         }
 
-        if (level == "avanzado"){
+        if (level == "avanzado") {
             generateQuestionAdvanced()
         }
 
-        if (level == "experto"){
+        if (level == "experto") {
             generateQuestionExpert()
         }
 
@@ -212,16 +212,16 @@ class MultActivity : AppCompatActivity() {
     @SuppressLint("SetTextI18n")
     private fun generateQuestionIntermediate() {
         numberofQuestions++
-        op1 = random.nextInt(25,45)
-        op2 = random.nextInt(8,25)
+        op1 = random.nextInt(25, 45)
+        op2 = random.nextInt(8, 25)
         mult = op1!! * op2!!
         tvSum?.text = "$op1 * $op2 = "
         correctAnswerPosition = random.nextInt(4)
         (findViewById<View>(btnIds[correctAnswerPosition]) as Button).text = "" + mult
         while (true) {
             if (incorrectAnswers!!.size > 4) break
-            op1 = random.nextInt(25,45)
-            op2 = random.nextInt(8,25)
+            op1 = random.nextInt(25, 45)
+            op2 = random.nextInt(8, 25)
             multOther = op1!! * op2!!
             if (multOther == mult) {
                 continue
@@ -230,7 +230,7 @@ class MultActivity : AppCompatActivity() {
         }
 
         for (i in 0..3) {
-            if (i == correctAnswerPosition){
+            if (i == correctAnswerPosition) {
                 continue
             }
             (findViewById<View>(btnIds[i]) as Button).text = "" + incorrectAnswers!![i]
@@ -271,16 +271,16 @@ class MultActivity : AppCompatActivity() {
     @SuppressLint("SetTextI18n")
     private fun generateQuestionAdvanced() {
         numberofQuestions++
-        op1 = random.nextInt(45,60)
-        op2 = random.nextInt(20,44)
+        op1 = random.nextInt(45, 60)
+        op2 = random.nextInt(20, 44)
         mult = op1!! * op2!!
         tvSum?.text = "$op1 * $op2 = "
         correctAnswerPosition = random.nextInt(4)
         (findViewById<View>(btnIds[correctAnswerPosition]) as Button).text = "" + mult
         while (true) {
             if (incorrectAnswers!!.size > 4) break
-            op1 = random.nextInt(45,60)
-            op2 = random.nextInt(20,44)
+            op1 = random.nextInt(45, 60)
+            op2 = random.nextInt(20, 44)
             multOther = op1!! * op2!!
             if (multOther == mult) {
                 continue
@@ -289,7 +289,7 @@ class MultActivity : AppCompatActivity() {
         }
 
         for (i in 0..3) {
-            if (i == correctAnswerPosition){
+            if (i == correctAnswerPosition) {
                 continue
             }
             (findViewById<View>(btnIds[i]) as Button).text = "" + incorrectAnswers!![i]
@@ -330,16 +330,16 @@ class MultActivity : AppCompatActivity() {
     @SuppressLint("SetTextI18n")
     private fun generateQuestionExpert() {
         numberofQuestions++
-        op1 = random.nextInt(62,120)
-        op2 = random.nextInt(25,60)
+        op1 = random.nextInt(62, 120)
+        op2 = random.nextInt(25, 60)
         mult = op1!! * op2!!
         tvSum?.text = "$op1 * $op2 = "
         correctAnswerPosition = random.nextInt(4)
         (findViewById<View>(btnIds[correctAnswerPosition]) as Button).text = "" + mult
         while (true) {
             if (incorrectAnswers!!.size > 4) break
-            op1 = random.nextInt(62,120)
-            op2 = random.nextInt(25,60)
+            op1 = random.nextInt(62, 120)
+            op2 = random.nextInt(25, 60)
             multOther = op1!! * op2!!
             if (multOther == mult) {
                 continue
@@ -348,7 +348,7 @@ class MultActivity : AppCompatActivity() {
         }
 
         for (i in 0..3) {
-            if (i == correctAnswerPosition){
+            if (i == correctAnswerPosition) {
                 continue
             }
             (findViewById<View>(btnIds[i]) as Button).text = "" + incorrectAnswers!![i]

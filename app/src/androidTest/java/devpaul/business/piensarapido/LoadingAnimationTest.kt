@@ -13,7 +13,8 @@ import org.junit.runner.RunWith
 
 @RunWith(AndroidJUnit4::class)
 class LoadingAnimationTest {
-    @Test fun spinnerChangesBetweenRenderedFramesAndRestarts() {
+    @Test
+    fun spinnerChangesBetweenRenderedFramesAndRestarts() {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             lateinit var loading: CompactLoadingDialog
@@ -34,15 +35,26 @@ class LoadingAnimationTest {
                 fun pixels(): IntArray {
                     val screenshot = instrumentation.uiAutomation.takeScreenshot()
                     return IntArray(width * height).also { pixels ->
-                        screenshot.getPixels(pixels, 0, width, location[0], location[1], width, height)
+                        screenshot.getPixels(
+                            pixels,
+                            0,
+                            width,
+                            location[0],
+                            location[1],
+                            width,
+                            height
+                        )
                         screenshot.recycle()
                     }
                 }
+
                 val first = pixels()
                 SystemClock.sleep(300)
                 val second = pixels()
                 scenario.onActivity { loading.dismiss() }
-                assertTrue("The loading indicator must animate, including after reopening", first.indices.count { first[it] != second[it] } > 25)
+                assertTrue(
+                    "The loading indicator must animate, including after reopening",
+                    first.indices.count { first[it] != second[it] } > 25)
             }
         }
     }

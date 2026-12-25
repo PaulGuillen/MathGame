@@ -76,11 +76,16 @@ class GameOverRestActivity : AppCompatActivity() {
     }
 
 
-    private fun getUserData() : Boolean {
+    private fun getUserData(): Boolean {
         val user = FirebaseFirestore.getInstance()
         val uid = auth.currentUser?.uid
         if (uid == null) {
-            showAppError(FirebaseFirestoreException("session", FirebaseFirestoreException.Code.UNAUTHENTICATED))
+            showAppError(
+                FirebaseFirestoreException(
+                    "session",
+                    FirebaseFirestoreException.Code.UNAUTHENTICATED
+                )
+            )
             return false
         }
         val usersRef = user.collection(Constants.PATH_USERS)
@@ -133,13 +138,32 @@ class GameOverRestActivity : AppCompatActivity() {
             val correctAnswers = intent.extras!!.getInt("points")
             val numberofQuestions = intent.extras!!.getInt("numberQuestions")
 
-            val dataPoints = Points(uiduser.toString(), name, lastname, bestPoints, lastTry, dateInString, lastTimeAccess, incorrectAnswers
-                ,numberofQuestions, correctAnswers,timePlayed, type, level)
+            val dataPoints = Points(
+                uiduser.toString(),
+                name,
+                lastname,
+                bestPoints,
+                lastTry,
+                dateInString,
+                lastTimeAccess,
+                incorrectAnswers,
+                numberofQuestions,
+                correctAnswers,
+                timePlayed,
+                type,
+                level
+            )
 
             db.collection(Constants.PATH_POINTS_RES).document(uiduser.toString())
                 .set(dataPoints)
                 .addOnSuccessListener {
-                    db.collection("AllResultsRest").document(randomUUID).set(dataPoints).addOnFailureListener { error -> showAppError(error, R.string.error_save_title) }
+                    db.collection("AllResultsRest").document(randomUUID).set(dataPoints)
+                        .addOnFailureListener { error ->
+                            showAppError(
+                                error,
+                                R.string.error_save_title
+                            )
+                        }
 
                     Log.v(TAG, "Success : $it")
                 }
@@ -164,15 +188,17 @@ class GameOverRestActivity : AppCompatActivity() {
 
     fun restart(view: View?) {
         val callInt = Intent(applicationContext, LevelActivity::class.java)
-        callInt.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK // Eliminar el historial de pantallas
-        callInt.putExtra("rest","-")
+        callInt.flags =
+            Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK // Eliminar el historial de pantallas
+        callInt.putExtra("rest", "-")
         startActivity(callInt)
         finish()
     }
 
     fun exit(view: View?) {
         val intent = Intent(this@GameOverRestActivity, MainActivity::class.java)
-        intent.flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK // Eliminar el historial de pantallas
+        intent.flags =
+            Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK // Eliminar el historial de pantallas
         startActivity(intent)
         finish()
     }

@@ -12,7 +12,7 @@ import androidx.recyclerview.widget.RecyclerView
 import devpaul.business.piensarapido.R
 import devpaul.business.piensarapido.model.Points
 
-class PointsAdapter (private val context: Context, private val pointsList: MutableList<Points>) :
+class PointsAdapter(private val context: Context, private val pointsList: MutableList<Points>) :
     RecyclerView.Adapter<PointsAdapter.MyViewHolder>() {
 
     var TAG = "OperationsAdapter"
@@ -32,7 +32,6 @@ class PointsAdapter (private val context: Context, private val pointsList: Mutab
         holder.textultimoacceso.text = pointsList[position].lastTimePlayed
 
     }
-
 
 
     override fun getItemCount(): Int {

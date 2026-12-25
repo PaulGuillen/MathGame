@@ -22,7 +22,8 @@ import java.io.File
 
 @RunWith(AndroidJUnit4::class)
 class DarkPaletteTest {
-    @Test fun referencePaletteAppliesToHomeAuthLevelsAndErrors() {
+    @Test
+    fun referencePaletteAppliesToHomeAuthLevelsAndErrors() {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         instrumentation.setInTouchMode(true)
         val original = AppCompatDelegate.getDefaultNightMode()
@@ -30,8 +31,14 @@ class DarkPaletteTest {
             instrumentation.runOnMainSync { AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES) }
             ActivityScenario.launch(MainActivity::class.java).use { scenario ->
                 scenario.onActivity {
-                    assertEquals(Color.parseColor("#11150C"), ContextCompat.getColor(it, R.color.design_background))
-                    assertEquals(Color.parseColor("#1D2118"), it.findViewById<MaterialCardView>(R.id.cardview_suma).cardBackgroundColor.defaultColor)
+                    assertEquals(
+                        Color.parseColor("#11150C"),
+                        ContextCompat.getColor(it, R.color.design_background)
+                    )
+                    assertEquals(
+                        Color.parseColor("#1D2118"),
+                        it.findViewById<MaterialCardView>(R.id.cardview_suma).cardBackgroundColor.defaultColor
+                    )
                     assertEquals(Color.parseColor("#11150C"), it.window.statusBarColor)
                 }
                 capture("home")
@@ -40,7 +47,10 @@ class DarkPaletteTest {
                 scenario.onActivity {
                     it.setContentView(R.layout.activity_login)
                     val button = it.findViewById<MaterialButton>(R.id.btn_ingresar)
-                    assertEquals(Color.parseColor("#A5DF63"), button.backgroundTintList!!.defaultColor)
+                    assertEquals(
+                        Color.parseColor("#A5DF63"),
+                        button.backgroundTintList!!.defaultColor
+                    )
                     assertEquals(Color.parseColor("#1E3700"), button.currentTextColor)
                 }
                 capture("login")
@@ -48,11 +58,22 @@ class DarkPaletteTest {
             ActivityScenario.launch(MainActivity::class.java).use { scenario ->
                 scenario.onActivity { it.setContentView(R.layout.activity_register) }
                 capture("registro")
-                scenario.onActivity { it.showAuthError(FirebaseAuthUserCollisionException("ERROR_EMAIL_ALREADY_IN_USE", "test"), registering = true) }
+                scenario.onActivity {
+                    it.showAuthError(
+                        FirebaseAuthUserCollisionException(
+                            "ERROR_EMAIL_ALREADY_IN_USE",
+                            "test"
+                        ), registering = true
+                    )
+                }
                 capture("error-registro")
                 scenario.onActivity {
-                    val dialog = (it.supportFragmentManager.findFragmentByTag("app_error") as AppErrorDialog).requireDialog()
-                    assertEquals(Color.parseColor("#1E3700"), dialog.findViewById<MaterialButton>(R.id.error_primary).currentTextColor)
+                    val dialog =
+                        (it.supportFragmentManager.findFragmentByTag("app_error") as AppErrorDialog).requireDialog()
+                    assertEquals(
+                        Color.parseColor("#1E3700"),
+                        dialog.findViewById<MaterialButton>(R.id.error_primary).currentTextColor
+                    )
                 }
             }
             ActivityScenario.launch(LevelActivity::class.java).use { capture("niveles") }
@@ -65,8 +86,12 @@ class DarkPaletteTest {
         SystemClock.sleep(700)
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val bitmap = instrumentation.uiAutomation.takeScreenshot()
-        val folder = File(instrumentation.targetContext.getExternalFilesDir(null), "dark-palette").apply { mkdirs() }
-        File(folder, "$name.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        val folder = File(
+            instrumentation.targetContext.getExternalFilesDir(null),
+            "dark-palette"
+        ).apply { mkdirs() }
+        File(folder, "$name.png").outputStream()
+            .use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
         bitmap.recycle()
     }
 }

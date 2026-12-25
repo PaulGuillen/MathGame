@@ -40,7 +40,7 @@ class SumActivity : AppCompatActivity() {
     var numberofQuestions = 0
     var random: Random = Random
 
-    var textlevel : TextView? = null
+    var textlevel: TextView? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -121,16 +121,16 @@ class SumActivity : AppCompatActivity() {
     @SuppressLint("SetTextI18n")
     private fun generateQuestionEasy() {
         numberofQuestions++
-        op1 = random.nextInt(10,45)
-        op2 = random.nextInt(10,45)
+        op1 = random.nextInt(10, 45)
+        op2 = random.nextInt(10, 45)
         sum = op1!! + op2!!
         tvSum?.text = "$op1 + $op2 = "
         correctAnswerPosition = random.nextInt(4)
         (findViewById<View>(btnIds[correctAnswerPosition]) as Button).text = "" + sum
         while (true) {
             if (incorrectAnswers!!.size > 4) break
-            op1 = random.nextInt(10,45)
-            op2 = random.nextInt(10,45)
+            op1 = random.nextInt(10, 45)
+            op2 = random.nextInt(10, 45)
             sumOther = op1!! + op2!!
             if (sumOther == sum) {
                 continue
@@ -209,16 +209,16 @@ class SumActivity : AppCompatActivity() {
     @SuppressLint("SetTextI18n")
     private fun generateQuestionIntermediate() {
         numberofQuestions++
-        op1 = random.nextInt(35,75)
-        op2 = random.nextInt(35,75)
+        op1 = random.nextInt(35, 75)
+        op2 = random.nextInt(35, 75)
         sum = op1!! + op2!!
         tvSum?.text = "$op1 + $op2 = "
         correctAnswerPosition = random.nextInt(4)
         (findViewById<View>(btnIds[correctAnswerPosition]) as Button).text = "" + sum
         while (true) {
             if (incorrectAnswers!!.size > 4) break
-            op1 = random.nextInt(35,75)
-            op2 = random.nextInt(35,75)
+            op1 = random.nextInt(35, 75)
+            op2 = random.nextInt(35, 75)
             sumOther = op1!! + op2!!
             if (sumOther == sum) {
                 continue
@@ -269,16 +269,16 @@ class SumActivity : AppCompatActivity() {
     @SuppressLint("SetTextI18n")
     private fun generateQuestionAdvanced() {
         numberofQuestions++
-        op1 = random.nextInt(65,120)
-        op2 = random.nextInt(65,120)
+        op1 = random.nextInt(65, 120)
+        op2 = random.nextInt(65, 120)
         sum = op1!! + op2!!
         tvSum?.text = "$op1 + $op2 = "
         correctAnswerPosition = random.nextInt(4)
         (findViewById<View>(btnIds[correctAnswerPosition]) as Button).text = "" + sum
         while (true) {
             if (incorrectAnswers!!.size > 4) break
-            op1 = random.nextInt(65,120)
-            op2 = random.nextInt(65,120)
+            op1 = random.nextInt(65, 120)
+            op2 = random.nextInt(65, 120)
             sumOther = op1!! + op2!!
             if (sumOther == sum) {
                 continue
@@ -329,16 +329,16 @@ class SumActivity : AppCompatActivity() {
     @SuppressLint("SetTextI18n")
     private fun generateQuestionExpert() {
         numberofQuestions++
-        op1 = random.nextInt(120,323)
-        op2 = random.nextInt(120,323)
+        op1 = random.nextInt(120, 323)
+        op2 = random.nextInt(120, 323)
         sum = op1!! + op2!!
         tvSum?.text = "$op1 + $op2 = "
         correctAnswerPosition = random.nextInt(4)
         (findViewById<View>(btnIds[correctAnswerPosition]) as Button).text = "" + sum
         while (true) {
             if (incorrectAnswers!!.size > 4) break
-            op1 = random.nextInt(120,323)
-            op2 = random.nextInt(120,323)
+            op1 = random.nextInt(120, 323)
+            op2 = random.nextInt(120, 323)
             sumOther = op1!! + op2!!
             if (sumOther == sum) {
                 continue

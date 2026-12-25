@@ -41,7 +41,8 @@ class StatsSkeletonLayout @JvmOverloads constructor(
         isLoading = loading
         getChildAt(0)?.apply {
             visibility = if (loading) INVISIBLE else VISIBLE
-            importantForAccessibility = if (loading) IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS else IMPORTANT_FOR_ACCESSIBILITY_AUTO
+            importantForAccessibility =
+                if (loading) IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS else IMPORTANT_FOR_ACCESSIBILITY_AUTO
         }
         overlay?.apply {
             visibility = targetVisibility
@@ -61,15 +62,30 @@ class StatsSkeletonLayout @JvmOverloads constructor(
         val horizontal = paddingLeft + paddingRight + margins.leftMargin + margins.rightMargin
         val vertical = paddingTop + paddingBottom + margins.topMargin + margins.bottomMargin
         setMeasuredDimension(
-            resolveSize(maxOf(suggestedMinimumWidth, content.measuredWidth + horizontal), widthMeasureSpec),
-            resolveSize(maxOf(suggestedMinimumHeight, content.measuredHeight + vertical), heightMeasureSpec)
+            resolveSize(
+                maxOf(suggestedMinimumWidth, content.measuredWidth + horizontal),
+                widthMeasureSpec
+            ),
+            resolveSize(
+                maxOf(suggestedMinimumHeight, content.measuredHeight + vertical),
+                heightMeasureSpec
+            )
         )
         if ((margins.width == LayoutParams.MATCH_PARENT && content.measuredWidth != measuredWidth - horizontal) ||
-            (margins.height == LayoutParams.MATCH_PARENT && content.measuredHeight != measuredHeight - vertical)) {
+            (margins.height == LayoutParams.MATCH_PARENT && content.measuredHeight != measuredHeight - vertical)
+        ) {
             content.measure(
-                if (margins.width == LayoutParams.MATCH_PARENT) MeasureSpec.makeMeasureSpec((measuredWidth - horizontal).coerceAtLeast(0), MeasureSpec.EXACTLY)
+                if (margins.width == LayoutParams.MATCH_PARENT) MeasureSpec.makeMeasureSpec(
+                    (measuredWidth - horizontal).coerceAtLeast(
+                        0
+                    ), MeasureSpec.EXACTLY
+                )
                 else getChildMeasureSpec(widthMeasureSpec, horizontal, margins.width),
-                if (margins.height == LayoutParams.MATCH_PARENT) MeasureSpec.makeMeasureSpec((measuredHeight - vertical).coerceAtLeast(0), MeasureSpec.EXACTLY)
+                if (margins.height == LayoutParams.MATCH_PARENT) MeasureSpec.makeMeasureSpec(
+                    (measuredHeight - vertical).coerceAtLeast(
+                        0
+                    ), MeasureSpec.EXACTLY
+                )
                 else getChildMeasureSpec(heightMeasureSpec, vertical, margins.height)
             )
         }
@@ -81,7 +97,9 @@ class StatsSkeletonLayout @JvmOverloads constructor(
         }
     }
 
-    override fun onInterceptTouchEvent(event: MotionEvent): Boolean = isLoading || super.onInterceptTouchEvent(event)
+    override fun onInterceptTouchEvent(event: MotionEvent): Boolean =
+        isLoading || super.onInterceptTouchEvent(event)
+
     override fun onTouchEvent(event: MotionEvent): Boolean = isLoading || super.onTouchEvent(event)
 
     override fun onWindowVisibilityChanged(visibility: Int) {
@@ -110,8 +128,10 @@ private class Placeholder(context: Context, private val variant: String) : View(
 
     override fun onSizeChanged(w: Int, h: Int, oldw: Int, oldh: Int) {
         super.onSizeChanged(w, h, oldw, oldh)
-        if (w > 0) gradient = LinearGradient(0f, 0f, w * .6f, 0f,
-            intArrayOf(block, surface, block), null, Shader.TileMode.CLAMP)
+        if (w > 0) gradient = LinearGradient(
+            0f, 0f, w * .6f, 0f,
+            intArrayOf(block, surface, block), null, Shader.TileMode.CLAMP
+        )
     }
 
     fun setAnimating(requested: Boolean) {
@@ -136,7 +156,10 @@ private class Placeholder(context: Context, private val variant: String) : View(
                 // Limit redraws to about 30 fps; no intermediate bitmaps are created.
                 if (now - lastFrame >= 32L) {
                     lastFrame = now
-                    gradientMatrix.setTranslate(((it.animatedValue as Float) * 1.6f - .6f) * width, 0f)
+                    gradientMatrix.setTranslate(
+                        ((it.animatedValue as Float) * 1.6f - .6f) * width,
+                        0f
+                    )
                     gradient?.setLocalMatrix(gradientMatrix)
                     invalidate()
                 }
@@ -160,7 +183,14 @@ private class Placeholder(context: Context, private val variant: String) : View(
         super.onDetachedFromWindow()
     }
 
-    private fun Canvas.box(left: Float, top: Float, right: Float, bottom: Float, color: Int = block, radius: Float = dp(8f)) {
+    private fun Canvas.box(
+        left: Float,
+        top: Float,
+        right: Float,
+        bottom: Float,
+        color: Int = block,
+        radius: Float = dp(8f)
+    ) {
         paint.color = color
         paint.shader = if (color == block) gradient else null
         paint.style = Paint.Style.FILL
@@ -176,6 +206,7 @@ private class Placeholder(context: Context, private val variant: String) : View(
                 box(0f, 0f, w, h, panel, h / 2)
                 box(w * .28f, h / 2 - dp(7f), w * .72f, h / 2 + dp(7f))
             }
+
             "ranking" -> repeat(3) { index ->
                 val y = dp(82f) * index
                 box(0f, y, w, y + dp(72f), surface, dp(18f))
@@ -184,6 +215,7 @@ private class Placeholder(context: Context, private val variant: String) : View(
                 box(dp(60f), y + dp(42f), w * .55f, y + dp(52f))
                 box(w - dp(44f), y + dp(22f), w - pad, y + dp(44f))
             }
+
             "summary" -> {
                 val firstHeight = h * .57f
                 box(0f, 0f, w, firstHeight, surface, dp(24f))
@@ -204,6 +236,7 @@ private class Placeholder(context: Context, private val variant: String) : View(
                     box(w * .65f, y + dp(8f), w - pad, y + dp(22f))
                 }
             }
+
             else -> {
                 box(0f, 0f, w, h, surface, dp(24f))
                 box(pad, pad, pad + dp(48f), pad + dp(48f), block, dp(24f))

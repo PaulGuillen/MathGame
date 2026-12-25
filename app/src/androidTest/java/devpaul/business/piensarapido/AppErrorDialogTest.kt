@@ -25,34 +25,76 @@ import java.io.File
 
 @RunWith(AndroidJUnit4::class)
 class AppErrorDialogTest {
-    @Test fun authAndDataFailuresHaveSpecificMessages() {
-        assertEquals(R.string.error_credentials, AppErrorMessages.message(FirebaseAuthInvalidCredentialsException("ERROR_WRONG_PASSWORD", "test")))
-        assertEquals(R.string.error_invalid_email, AppErrorMessages.message(FirebaseAuthInvalidCredentialsException("ERROR_INVALID_EMAIL", "test")))
-        assertEquals(R.string.error_network, AppErrorMessages.message(FirebaseNetworkException("test")))
-        assertEquals(R.string.error_permission, AppErrorMessages.message(FirebaseFirestoreException("test", FirebaseFirestoreException.Code.PERMISSION_DENIED)))
+    @Test
+    fun authAndDataFailuresHaveSpecificMessages() {
+        assertEquals(
+            R.string.error_credentials,
+            AppErrorMessages.message(
+                FirebaseAuthInvalidCredentialsException(
+                    "ERROR_WRONG_PASSWORD",
+                    "test"
+                )
+            )
+        )
+        assertEquals(
+            R.string.error_invalid_email,
+            AppErrorMessages.message(
+                FirebaseAuthInvalidCredentialsException(
+                    "ERROR_INVALID_EMAIL",
+                    "test"
+                )
+            )
+        )
+        assertEquals(
+            R.string.error_network,
+            AppErrorMessages.message(FirebaseNetworkException("test"))
+        )
+        assertEquals(
+            R.string.error_permission,
+            AppErrorMessages.message(
+                FirebaseFirestoreException(
+                    "test",
+                    FirebaseFirestoreException.Code.PERMISSION_DENIED
+                )
+            )
+        )
     }
 
-    @Test fun duplicateEmailDialogSurvivesRecreationAndFocusesEmail() {
+    @Test
+    fun duplicateEmailDialogSurvivesRecreationAndFocusesEmail() {
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         ActivityScenario.launch(RegisterActivity::class.java).use { scenario ->
             scenario.onActivity { activity ->
                 val error = FirebaseAuthUserCollisionException("ERROR_EMAIL_ALREADY_IN_USE", "test")
                 activity.showAuthError(error, registering = true)
                 activity.showAuthError(error, registering = true)
-                assertEquals(1, activity.supportFragmentManager.fragments.count { it is AppErrorDialog })
+                assertEquals(
+                    1,
+                    activity.supportFragmentManager.fragments.count { it is AppErrorDialog })
             }
             scenario.recreate()
             instrumentation.waitForIdleSync()
             SystemClock.sleep(1200)
-            val folder = File(instrumentation.targetContext.getExternalFilesDir(null), "error-review").apply { mkdirs() }
+            val folder = File(
+                instrumentation.targetContext.getExternalFilesDir(null),
+                "error-review"
+            ).apply { mkdirs() }
             val bitmap = instrumentation.uiAutomation.takeScreenshot()
-            File(folder, "correo-existente.png").outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+            File(folder, "correo-existente.png").outputStream()
+                .use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
             bitmap.recycle()
             scenario.onActivity { activity ->
-                val fragment = activity.supportFragmentManager.findFragmentByTag("app_error") as AppErrorDialog
+                val fragment =
+                    activity.supportFragmentManager.findFragmentByTag("app_error") as AppErrorDialog
                 val dialog = fragment.requireDialog()
-                assertEquals(activity.getString(R.string.error_register_title), dialog.findViewById<TextView>(R.id.error_title).text)
-                assertEquals(activity.getString(R.string.error_go_login), dialog.findViewById<MaterialButton>(R.id.error_primary).text)
+                assertEquals(
+                    activity.getString(R.string.error_register_title),
+                    dialog.findViewById<TextView>(R.id.error_title).text
+                )
+                assertEquals(
+                    activity.getString(R.string.error_go_login),
+                    dialog.findViewById<MaterialButton>(R.id.error_primary).text
+                )
                 dialog.findViewById<MaterialButton>(R.id.error_secondary).performClick()
             }
             instrumentation.waitForIdleSync()

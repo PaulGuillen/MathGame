@@ -3,7 +3,12 @@ package devpaul.business.piensarapido.activities.detaildashboard.perfil.operatio
 import devpaul.business.piensarapido.Constants
 import devpaul.business.piensarapido.R
 
-enum class StatsOperation(val type: String, val title: Int, val pointsPath: String, val resultsPath: String) {
+enum class StatsOperation(
+    val type: String,
+    val title: Int,
+    val pointsPath: String,
+    val resultsPath: String
+) {
     SUM("Suma", R.string.design_102, Constants.PATH_POINTS_SUM, "AllResultsSum"),
     REST("Resta", R.string.design_103, Constants.PATH_POINTS_RES, "AllResultsRest"),
     MULT("Multiplicacion", R.string.design_104, Constants.PATH_POINTS_MUL, "AllResultsMul"),
@@ -22,13 +27,15 @@ data class StatsSummary(
     val seconds: Long = 0,
     val best: Long = 0
 ) {
-    val accuracy: Int get() = if (correct + incorrect == 0L) 0 else
-        (100.0 * correct / (correct + incorrect)).toInt()
+    val accuracy: Int
+        get() = if (correct + incorrect == 0L) 0 else
+            (100.0 * correct / (correct + incorrect)).toInt()
 
     companion object {
         fun fromResults(results: List<Map<String, Any>>): StatsSummary {
             fun Map<String, Any>.count(key: String): Long =
-                ((get(key) as? Number)?.toLong() ?: get(key)?.toString()?.toLongOrNull() ?: 0).coerceAtLeast(0)
+                ((get(key) as? Number)?.toLong() ?: get(key)?.toString()?.toLongOrNull()
+                ?: 0).coerceAtLeast(0)
             return StatsSummary(
                 questions = results.sumOf { it.count("numberofQuestions") },
                 correct = results.sumOf { it.count("correctAnswers") },

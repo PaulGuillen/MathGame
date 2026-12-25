@@ -63,7 +63,9 @@ class LaderboardActivity : AppCompatActivity() {
         active = true
         val user = Firebase.auth.currentUser
         findViewById<StatsSkeletonLayout>(R.id.summary_skeleton).setLoading(true)
-        text(R.id.summary_student, user?.displayName.orEmpty().ifBlank { getString(R.string.settings_user) })
+        text(
+            R.id.summary_student,
+            user?.displayName.orEmpty().ifBlank { getString(R.string.settings_user) })
         if (user == null) {
             findViewById<StatsSkeletonLayout>(R.id.summary_skeleton).setLoading(false)
             findViewById<View>(R.id.summary_state).visibility = View.VISIBLE
@@ -74,17 +76,22 @@ class LaderboardActivity : AppCompatActivity() {
         listeners += Firebase.firestore.collection(Constants.PATH_USERS).document(user.uid)
             .addSnapshotListener { document, _ ->
                 if (!active) return@addSnapshotListener
-                val name = listOfNotNull(document?.getString("name"), document?.getString("lastname"))
-                    .filter { it.isNotBlank() }.joinToString(" ")
+                val name =
+                    listOfNotNull(document?.getString("name"), document?.getString("lastname"))
+                        .filter { it.isNotBlank() }.joinToString(" ")
                 if (name.isNotBlank()) text(R.id.summary_student, name)
             }
         listeners += Firebase.firestore.collection(operation.pointsPath).document(user.uid)
             .addSnapshotListener { document, _ ->
                 if (!active) return@addSnapshotListener
                 bestScore = (document?.get("bestPoints") as? Number)?.toLong() ?: 0
-                text(R.id.summary_best, getString(R.string.stats_points, maxOf(bestScore, summary.best)))
+                text(
+                    R.id.summary_best,
+                    getString(R.string.stats_points, maxOf(bestScore, summary.best))
+                )
             }
-        listeners += Firebase.firestore.collection(operation.resultsPath).whereEqualTo("userId", user.uid)
+        listeners += Firebase.firestore.collection(operation.resultsPath)
+            .whereEqualTo("userId", user.uid)
             .addSnapshotListener { result, error ->
                 if (!active) return@addSnapshotListener
                 findViewById<StatsSkeletonLayout>(R.id.summary_skeleton).setLoading(false)
@@ -93,9 +100,11 @@ class LaderboardActivity : AppCompatActivity() {
                     findViewById<View>(R.id.summary_state).visibility = View.VISIBLE
                     showAppError(error)
                 } else {
-                    summary = StatsSummary.fromResults(result?.documents.orEmpty().mapNotNull { it.data })
+                    summary =
+                        StatsSummary.fromResults(result?.documents.orEmpty().mapNotNull { it.data })
                     text(R.id.summary_state, getString(R.string.stats_summary_empty))
-                    findViewById<View>(R.id.summary_state).visibility = if (result == null || result.isEmpty) View.VISIBLE else View.GONE
+                    findViewById<View>(R.id.summary_state).visibility =
+                        if (result == null || result.isEmpty) View.VISIBLE else View.GONE
                     render()
                 }
             }
@@ -120,7 +129,12 @@ class LaderboardActivity : AppCompatActivity() {
             PieEntry(summary.correct.toFloat()), PieEntry(summary.incorrect.toFloat())
         )
         val dataset = PieDataSet(entries, "").apply {
-            colors = if (empty) listOf(ContextCompat.getColor(this@LaderboardActivity, R.color.design_outline)) else listOf(
+            colors = if (empty) listOf(
+                ContextCompat.getColor(
+                    this@LaderboardActivity,
+                    R.color.design_outline
+                )
+            ) else listOf(
                 ContextCompat.getColor(this@LaderboardActivity, R.color.design_success),
                 ContextCompat.getColor(this@LaderboardActivity, R.color.design_error_container)
             )
@@ -128,13 +142,26 @@ class LaderboardActivity : AppCompatActivity() {
             sliceSpace = 0f
         }
         val percentage = getString(R.string.stats_accuracy_value, summary.accuracy)
-        chart.centerText = SpannableString(percentage + "\n" + getString(R.string.stats_accuracy)).apply {
-            setSpan(RelativeSizeSpan(2f), 0, percentage.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-        }
-        chart.contentDescription = getString(R.string.stats_chart_accessibility, summary.accuracy, summary.correct, summary.incorrect)
+        chart.centerText =
+            SpannableString(percentage + "\n" + getString(R.string.stats_accuracy)).apply {
+                setSpan(
+                    RelativeSizeSpan(2f),
+                    0,
+                    percentage.length,
+                    Spanned.SPAN_EXCLUSIVE_EXCLUSIVE
+                )
+            }
+        chart.contentDescription = getString(
+            R.string.stats_chart_accessibility,
+            summary.accuracy,
+            summary.correct,
+            summary.incorrect
+        )
         chart.data = PieData(dataset)
         chart.invalidate()
     }
 
-    private fun text(id: Int, value: String) { findViewById<TextView>(id).text = value }
+    private fun text(id: Int, value: String) {
+        findViewById<TextView>(id).text = value
+    }
 }

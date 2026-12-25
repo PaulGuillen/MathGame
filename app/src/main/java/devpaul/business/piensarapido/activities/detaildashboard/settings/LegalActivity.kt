@@ -1,4 +1,4 @@
-﻿package devpaul.business.piensarapido.activities.detaildashboard.settings
+package devpaul.business.piensarapido.activities.detaildashboard.settings
 
 import android.content.res.Configuration
 import android.os.Bundle
@@ -24,8 +24,10 @@ class LegalActivity : AppCompatActivity() {
         findViewById<ImageView>(R.id.legal_intro_icon).setImageResource(icon)
         findViewById<TextView>(R.id.legal_intro_title).setText(if (privacy) R.string.legal_privacy_intro_title else R.string.legal_terms_intro_title)
         findViewById<TextView>(R.id.legal_intro_body).setText(if (privacy) R.string.legal_privacy_intro_body else R.string.legal_terms_intro_body)
-        val titles = resources.getStringArray(if (privacy) R.array.legal_privacy_titles else R.array.legal_terms_titles)
-        val bodies = resources.getStringArray(if (privacy) R.array.legal_privacy_bodies else R.array.legal_terms_bodies)
+        val titles =
+            resources.getStringArray(if (privacy) R.array.legal_privacy_titles else R.array.legal_terms_titles)
+        val bodies =
+            resources.getStringArray(if (privacy) R.array.legal_privacy_bodies else R.array.legal_terms_bodies)
         val sections = findViewById<LinearLayout>(R.id.legal_sections)
         titles.forEachIndexed { index, title ->
             val card = layoutInflater.inflate(R.layout.item_legal_section, sections, false)
@@ -38,7 +40,8 @@ class LegalActivity : AppCompatActivity() {
         window.navigationBarColor = ContextCompat.getColor(this, R.color.design_background)
         window.decorView.post {
             WindowInsetsControllerCompat(window, window.decorView).apply {
-                val light = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK != Configuration.UI_MODE_NIGHT_YES
+                val light =
+                    resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK != Configuration.UI_MODE_NIGHT_YES
                 isAppearanceLightStatusBars = light
                 isAppearanceLightNavigationBars = light
             }

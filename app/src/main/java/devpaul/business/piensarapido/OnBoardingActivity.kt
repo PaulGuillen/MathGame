@@ -38,8 +38,10 @@ class OnBoardingActivity : AppCompatActivity() {
         window.statusBarColor = ContextCompat.getColor(this, R.color.design_background)
         window.navigationBarColor = ContextCompat.getColor(this, R.color.design_background)
         WindowInsetsControllerCompat(window, window.decorView).apply {
-            isAppearanceLightStatusBars = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK != Configuration.UI_MODE_NIGHT_YES
-            isAppearanceLightNavigationBars = resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK != Configuration.UI_MODE_NIGHT_YES
+            isAppearanceLightStatusBars =
+                resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK != Configuration.UI_MODE_NIGHT_YES
+            isAppearanceLightNavigationBars =
+                resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK != Configuration.UI_MODE_NIGHT_YES
         }
 
         step = findViewById(R.id.onboarding_step)
@@ -48,9 +50,21 @@ class OnBoardingActivity : AppCompatActivity() {
         indicators = findViewById(R.id.tab_indicator)
         pager = findViewById(R.id.screenViewPager)
         val pages = listOf(
-            OnBoardingData(getString(R.string.onboarding_title_one), getString(R.string.onboarding_body_one), R.drawable.first_view),
-            OnBoardingData(getString(R.string.onboarding_title_two), getString(R.string.onboarding_body_two), R.drawable.second_view),
-            OnBoardingData(getString(R.string.onboarding_title_three), getString(R.string.onboarding_body_three), R.drawable.third_view)
+            OnBoardingData(
+                getString(R.string.onboarding_title_one),
+                getString(R.string.onboarding_body_one),
+                R.drawable.first_view
+            ),
+            OnBoardingData(
+                getString(R.string.onboarding_title_two),
+                getString(R.string.onboarding_body_two),
+                R.drawable.second_view
+            ),
+            OnBoardingData(
+                getString(R.string.onboarding_title_three),
+                getString(R.string.onboarding_body_three),
+                R.drawable.third_view
+            )
         )
         pager.adapter = OnBoardingViewPagerAdapter(this, pages)
         pager.addOnPageChangeListener(object : ViewPager.SimpleOnPageChangeListener() {
