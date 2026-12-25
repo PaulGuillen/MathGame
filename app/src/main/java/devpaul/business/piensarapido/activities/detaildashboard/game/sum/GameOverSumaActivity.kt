@@ -195,6 +195,11 @@ class GameOverSumaActivity : AppCompatActivity() {
         callInt.flags =
             Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK // Eliminar el historial de pantallas
         callInt.putExtra("sum", "+")
+        callInt.putExtra(
+            "level",
+            intent.getStringExtra("level")?.lowercase()?.replace("\u00e1", "a") ?: "facil"
+        )
+        callInt.putExtra("startImmediately", true)
         startActivity(callInt)
         finish()
     }

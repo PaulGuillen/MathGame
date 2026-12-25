@@ -199,9 +199,14 @@ class GameOverMultiplicacionActivity : AppCompatActivity() {
 
     fun restart(view: View?) {
         val callInt = Intent(applicationContext, LevelActivity::class.java)
-        intent.flags =
+        callInt.flags =
             Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK // Eliminar el historial de pantallas
         if (division) callInt.putExtra("div", "/") else callInt.putExtra("mult", "*")
+        callInt.putExtra(
+            "level",
+            intent.getStringExtra("level")?.lowercase()?.replace("\u00e1", "a") ?: "facil"
+        )
+        callInt.putExtra("startImmediately", true)
         startActivity(callInt)
         finish()
     }

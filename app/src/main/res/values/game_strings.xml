@@ -1,0 +1,13 @@
+<resources>
+    <string name="game_easy">Fácil</string>
+    <string name="game_medium">Medio</string>
+    <string name="game_advanced">Avanz.</string>
+    <string name="game_expert">Experto</string>
+    <string name="game_tap_start">Selecciona un nivel</string>
+    <string name="game_start_hint">Toca un nivel de arriba para comenzar</string>
+    <string name="game_answer_hint">Toca la respuesta correcta</string>
+    <string name="game_operation_level">%1$s · %2$s</string>
+    <string name="game_question">%1$d %2$s %3$d = ?</string>
+    <string name="game_score_fraction">%1$d/%2$d</string>
+    <string name="game_challenge">Ir al Modo Reto</string>
+</resources>

@@ -19,7 +19,6 @@ import com.google.android.material.bottomnavigation.BottomNavigationView
 import com.google.android.material.button.MaterialButton
 import devpaul.business.piensarapido.activities.MainActivity
 import devpaul.business.piensarapido.activities.detaildashboard.game.LevelActivity
-import devpaul.business.piensarapido.activities.detaildashboard.game.division.DivisionActivity
 import devpaul.business.piensarapido.activities.detaildashboard.game.division.DivisionQuestion
 import devpaul.business.piensarapido.ui.shell.EditNameDialog
 import org.junit.Assert.assertEquals
@@ -153,7 +152,7 @@ class ShellNavigationTest {
         }
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val levels = instrumentation.addMonitor(LevelActivity::class.java.name, null, false)
-        val games = instrumentation.addMonitor(DivisionActivity::class.java.name, null, false)
+
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             SystemClock.sleep(500)
             scenario.onActivity { it.findViewById<View>(R.id.cardview_division).performClick() }
@@ -162,7 +161,7 @@ class ShellNavigationTest {
             instrumentation.runOnMainSync {
                 level.findViewById<View>(R.id.cardview_facil).performClick()
             }
-            val game = instrumentation.waitForMonitorWithTimeout(games, 5000) as DivisionActivity
+            val game = level
             SystemClock.sleep(500); capture("division")
             instrumentation.runOnMainSync {
                 val numbers = Regex("\\d+").findAll(game.findViewById<TextView>(R.id.tvSum).text)
@@ -177,7 +176,7 @@ class ShellNavigationTest {
                 game.finish(); level.finish()
             }
         }
-        instrumentation.removeMonitor(levels); instrumentation.removeMonitor(games)
+        instrumentation.removeMonitor(levels)
     }
 
     private fun capture(name: String, expectedStatusBackground: Int? = null) {
