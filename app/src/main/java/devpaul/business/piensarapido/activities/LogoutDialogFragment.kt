@@ -25,6 +25,8 @@ class LogoutDialogFragment : DialogFragment() {
             dismiss()
             activity?.finish()
         }
-        return MaterialAlertDialogBuilder(requireContext()).setView(content).create()
+        return MaterialAlertDialogBuilder(requireContext(), R.style.ShellDialog)
+            .setView(content)
+            .create()
     }
 }

@@ -20,7 +20,7 @@
                 <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:orientation="vertical" android:layout_weight="1">
                     <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/settings_stats" android:textSize="16sp" android:textColor="@color/design_ink" />
                 </LinearLayout>
-                <TextView android:layout_width="24dp" android:layout_height="wrap_content" android:text="@string/settings_stats_chevron" android:textSize="24sp" android:textColor="@color/design_ink" android:id="@+id/settings_stats_chevron" android:gravity="end" />
+                <TextView android:layout_width="24dp" android:layout_height="wrap_content" android:text="@string/settings_stats_chevron" android:textSize="24sp" android:textColor="@color/design_ink" android:id="@+id/settings_stats_chevron" android:gravity="center" />
             </LinearLayout>
             <Space android:layout_width="1dp" android:layout_height="20dp" />
             <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/settings_preferences" android:textSize="14sp" android:textColor="@color/design_muted" />
@@ -34,7 +34,7 @@
                             <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/settings_language_subtitle" android:textSize="12sp" android:textColor="@color/design_muted" android:layout_marginTop="4dp" />
                         </LinearLayout>
                         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/settings_language_value" android:textSize="12sp" android:textColor="@color/design_muted" android:id="@+id/settings_language_value" android:layout_marginStart="8dp" />
-                        <TextView android:layout_width="24dp" android:layout_height="wrap_content" android:text="@string/settings_language_chevron" android:textSize="24sp" android:textColor="@color/design_ink" android:id="@+id/settings_language_chevron" android:gravity="end" />
+                        <TextView android:layout_width="24dp" android:layout_height="wrap_content" android:text="@string/settings_language_chevron" android:textSize="24sp" android:textColor="@color/design_ink" android:id="@+id/settings_language_chevron" android:gravity="center" />
                     </LinearLayout>
                     <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginStart="76dp" android:layout_marginEnd="16dp" android:background="@color/design_outline" />
                     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:id="@+id/settings_appearance" android:minHeight="72dp" android:padding="16dp" android:clickable="true" android:focusable="true" android:background="?attr/selectableItemBackground">
@@ -44,7 +44,7 @@
                             <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/settings_appearance_subtitle" android:textSize="12sp" android:textColor="@color/design_muted" android:layout_marginTop="4dp" />
                         </LinearLayout>
                         <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/settings_appearance_value" android:textSize="12sp" android:textColor="@color/design_muted" android:id="@+id/settings_appearance_value" android:layout_marginStart="8dp" />
-                        <TextView android:layout_width="24dp" android:layout_height="wrap_content" android:text="@string/settings_appearance_chevron" android:textSize="24sp" android:textColor="@color/design_ink" android:id="@+id/settings_appearance_chevron" android:gravity="end" />
+                        <TextView android:layout_width="24dp" android:layout_height="wrap_content" android:text="@string/settings_appearance_chevron" android:textSize="24sp" android:textColor="@color/design_ink" android:id="@+id/settings_appearance_chevron" android:gravity="center" />
                     </LinearLayout>
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
@@ -59,7 +59,7 @@
                             <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/settings_feedback" android:textSize="16sp" android:textColor="@color/design_ink" />
                             <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/settings_feedback_subtitle" android:textSize="12sp" android:textColor="@color/design_muted" android:layout_marginTop="4dp" />
                         </LinearLayout>
-                        <TextView android:layout_width="24dp" android:layout_height="wrap_content" android:text="@string/settings_feedback_chevron" android:textSize="24sp" android:textColor="@color/design_ink" android:id="@+id/settings_feedback_chevron" android:gravity="end" />
+                        <TextView android:layout_width="24dp" android:layout_height="wrap_content" android:text="@string/settings_feedback_chevron" android:textSize="24sp" android:textColor="@color/design_ink" android:id="@+id/settings_feedback_chevron" android:gravity="center" />
                     </LinearLayout>
                     <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginStart="76dp" android:layout_marginEnd="16dp" android:background="@color/design_outline" />
                     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:id="@+id/settings_share" android:minHeight="72dp" android:padding="16dp" android:clickable="true" android:focusable="true" android:background="?attr/selectableItemBackground">
@@ -67,7 +67,7 @@
                         <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:orientation="vertical" android:layout_weight="1">
                             <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/settings_share" android:textSize="16sp" android:textColor="@color/design_ink" />
                         </LinearLayout>
-                        <TextView android:layout_width="24dp" android:layout_height="wrap_content" android:text="@string/settings_share_chevron" android:textSize="24sp" android:textColor="@color/design_ink" android:id="@+id/settings_share_chevron" android:gravity="end" />
+                        <TextView android:layout_width="24dp" android:layout_height="wrap_content" android:text="@string/settings_share_chevron" android:textSize="24sp" android:textColor="@color/design_ink" android:id="@+id/settings_share_chevron" android:gravity="center" />
                     </LinearLayout>
                     <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginStart="76dp" android:layout_marginEnd="16dp" android:background="@color/design_outline" />
                     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:id="@+id/settings_terms" android:minHeight="72dp" android:padding="16dp" android:clickable="true" android:focusable="true" android:background="?attr/selectableItemBackground">
@@ -75,7 +75,7 @@
                         <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:orientation="vertical" android:layout_weight="1">
                             <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/settings_terms" android:textSize="16sp" android:textColor="@color/design_ink" />
                         </LinearLayout>
-                        <TextView android:layout_width="24dp" android:layout_height="wrap_content" android:text="@string/settings_terms_chevron" android:textSize="24sp" android:textColor="@color/design_ink" android:id="@+id/settings_terms_chevron" android:gravity="end" />
+                        <TextView android:layout_width="24dp" android:layout_height="wrap_content" android:text="@string/settings_terms_chevron" android:textSize="24sp" android:textColor="@color/design_ink" android:id="@+id/settings_terms_chevron" android:gravity="center" />
                     </LinearLayout>
                     <View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginStart="76dp" android:layout_marginEnd="16dp" android:background="@color/design_outline" />
                     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:id="@+id/settings_privacy" android:minHeight="72dp" android:padding="16dp" android:clickable="true" android:focusable="true" android:background="?attr/selectableItemBackground">
@@ -83,13 +83,37 @@
                         <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:orientation="vertical" android:layout_weight="1">
                             <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/settings_privacy" android:textSize="16sp" android:textColor="@color/design_ink" />
                         </LinearLayout>
-                        <TextView android:layout_width="24dp" android:layout_height="wrap_content" android:text="@string/settings_privacy_chevron" android:textSize="24sp" android:textColor="@color/design_ink" android:id="@+id/settings_privacy_chevron" android:gravity="end" />
+                        <TextView android:layout_width="24dp" android:layout_height="wrap_content" android:text="@string/settings_privacy_chevron" android:textSize="24sp" android:textColor="@color/design_ink" android:id="@+id/settings_privacy_chevron" android:gravity="center" />
                     </LinearLayout>
 
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
             <Space android:layout_width="1dp" android:layout_height="20dp" />
-            <com.google.android.material.button.MaterialButton android:id="@+id/settings_logout" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:text="@string/settings_logout" android:textAllCaps="false" android:textColor="@color/design_accent" app:backgroundTint="@color/design_surface" app:cornerRadius="24dp" app:strokeWidth="1dp" app:strokeColor="@color/design_outline" app:icon="@drawable/ic_logout" app:iconTint="@color/design_accent" android:letterSpacing="0" />
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/settings_logout"
+                style="@style/Widget.MaterialComponents.Button.OutlinedButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:minHeight="64dp"
+                android:insetTop="0dp"
+                android:insetBottom="0dp"
+                android:paddingStart="20dp"
+                android:paddingEnd="20dp"
+                android:text="@string/settings_logout"
+                android:textAllCaps="false"
+                android:textColor="@color/design_error"
+                android:textSize="16sp"
+                android:textStyle="bold"
+                android:letterSpacing="0"
+                app:backgroundTint="@android:color/transparent"
+                app:cornerRadius="16dp"
+                app:strokeWidth="1dp"
+                app:strokeColor="@color/logout_button_border"
+                app:icon="@drawable/ic_logout"
+                app:iconGravity="textStart"
+                app:iconPadding="8dp"
+                app:iconSize="24dp"
+                app:iconTint="@color/design_error" />
             <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/settings_version" android:textSize="12sp" android:textColor="@color/design_ink" android:id="@+id/settings_version" android:gravity="center" android:paddingTop="16dp" android:paddingBottom="16dp" />
         </LinearLayout>
     </ScrollView>
