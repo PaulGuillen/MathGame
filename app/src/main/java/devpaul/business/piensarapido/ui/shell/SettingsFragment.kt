@@ -18,7 +18,6 @@ import devpaul.business.piensarapido.BuildConfig
 import devpaul.business.piensarapido.Constants
 import devpaul.business.piensarapido.R
 import devpaul.business.piensarapido.activities.LogoutDialogFragment
-import devpaul.business.piensarapido.activities.detaildashboard.perfil.PerfilActivity
 import devpaul.business.piensarapido.activities.detaildashboard.settings.LegalActivity
 import devpaul.business.piensarapido.ui.error.AppErrorDialog
 import devpaul.business.piensarapido.ui.error.showAppError
@@ -38,10 +37,6 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
                 name,
                 email
             ).show(parentFragmentManager, "edit_name")
-        }
-        view.findViewById<View>(R.id.settings_stats).setOnClickListener {
-            if (Firebase.auth.currentUser == null) requireLogin()
-            else startActivity(Intent(requireContext(), PerfilActivity::class.java))
         }
         view.findViewById<View>(R.id.settings_language).setOnClickListener {
             showPreferenceDialog(

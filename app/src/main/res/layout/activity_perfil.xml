@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:background="@color/design_background">
     <com.google.android.material.appbar.MaterialToolbar android:id="@+id/stats_toolbar" android:layout_width="match_parent" android:layout_height="56dp" android:background="@color/design_surface" app:title="@string/stats_title" app:titleTextColor="@color/design_ink" app:titleTextAppearance="@style/SectionToolbarTitle" app:navigationIcon="@drawable/ic_back" app:navigationIconTint="@color/design_ink" app:navigationContentDescription="@string/legal_back" />
-    <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/design_outline" />
+    <View android:id="@+id/stats_toolbar_divider" android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/design_outline" />
     <ScrollView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:fillViewport="true">
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="16dp">
 <devpaul.business.piensarapido.ui.loading.StatsSkeletonLayout android:id="@+id/stats_player_skeleton" android:tag="player" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="24dp">

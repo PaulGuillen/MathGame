@@ -15,14 +15,6 @@
                     <com.google.android.material.button.MaterialButton android:id="@+id/settings_edit" android:layout_width="wrap_content" android:layout_height="wrap_content" android:minHeight="48dp" android:text="@string/settings_edit" android:textAllCaps="false" android:textColor="@color/design_accent" app:backgroundTint="@color/design_surface" app:cornerRadius="24dp" app:strokeWidth="1dp" app:strokeColor="@color/design_outline" android:letterSpacing="0" />
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
-            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:id="@+id/settings_stats" android:minHeight="72dp" android:padding="16dp" android:clickable="true" android:focusable="true" android:background="?attr/selectableItemBackground">
-                <ImageView android:layout_width="44dp" android:layout_height="44dp" android:src="@drawable/ic_leaderboard" android:scaleType="fitCenter" android:importantForAccessibility="no" app:tint="@color/design_accent" android:layout_marginEnd="16dp" android:padding="10dp" android:background="@drawable/settings_icon_background" />
-                <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:orientation="vertical" android:layout_weight="1">
-                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/settings_stats" android:textSize="16sp" android:textColor="@color/design_ink" />
-                </LinearLayout>
-                <TextView android:layout_width="24dp" android:layout_height="wrap_content" android:text="@string/settings_stats_chevron" android:textSize="24sp" android:textColor="@color/design_ink" android:id="@+id/settings_stats_chevron" android:gravity="center" />
-            </LinearLayout>
-            <Space android:layout_width="1dp" android:layout_height="20dp" />
             <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/settings_preferences" android:textSize="14sp" android:textColor="@color/design_muted" />
             <Space android:layout_width="1dp" android:layout_height="12dp" />
             <com.google.android.material.card.MaterialCardView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="16dp" app:cardCornerRadius="20dp" app:cardBackgroundColor="@color/design_surface" app:cardElevation="2dp" app:strokeColor="@color/design_outline" app:strokeWidth="1dp">

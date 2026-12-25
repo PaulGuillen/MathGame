@@ -48,14 +48,12 @@ class StitchDesignTest {
                 R.layout.activity_mul_detail,
                 R.layout.activity_view_historical_student,
                 R.layout.activity_laderboard,
-                R.layout.activity_news_game,
                 R.layout.activity_settings,
                 R.layout.dialog_logout,
                 R.layout.charge_dialog,
                 R.layout.connection_dialog,
                 R.layout.item_sum_detail,
-                R.layout.item_user_detail,
-                R.layout.item_news
+                R.layout.item_user_detail
             )
             layouts.forEach { assertNotNull(inflater.inflate(it, null)) }
             val register = inflater.inflate(R.layout.activity_register, null)

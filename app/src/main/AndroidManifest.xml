@@ -31,9 +31,6 @@
             android:name=".activities.detaildashboard.perfil.operations.sum.SumDetailActivity"
             android:exported="false" />
         <activity
-            android:name=".activities.detaildashboard.news.NewsGameActivity"
-            android:exported="false" />
-        <activity
             android:name=".activities.detaildashboard.game.rest.GameOverRestActivity"
             android:exported="false" />
         <activity

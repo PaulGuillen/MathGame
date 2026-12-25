@@ -17,7 +17,6 @@
     <string name="cargando">Cargando..</string>
     <string name="ajustes">Ajustes</string>
     <string name="perfil">Perfil</string>
-    <string name="noticias">Noticias</string>
     <string name="multiplicar">Multiplicar</string>
     <string name="texto_card_view">Apoya a este pequeño juego llamado Piensa Rápido en una futura versión tendrá mejoras visuales.</string>
     <string name="texto_exclamacion">Toda las vistas fueron desarrolladas \npor el Ingeniero de Sistemas Paul Guillen.</string>
@@ -70,7 +69,6 @@
     <string name="titulo_noticia">Titulo noticia</string>
     <string name="descripcion_de_la_noticia">Descripcion de la noticia</string>
     <string name="fecha_de_la_noticia">Fecha de la noticia</string>
-    <string name="noticias_nodata">En estos momentos no contamos con nuevas noticias que mostrar</string>
     <string name="resta_example">5 - 2 =</string>
     <string name="mul_example">5 x 2 =</string>
     <string name="ver_panel">Ver panel</string>

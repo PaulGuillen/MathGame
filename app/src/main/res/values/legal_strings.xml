@@ -33,7 +33,7 @@
         <item>Utiliza información correcta al registrarte y cuida tus credenciales. Si compartes tu dispositivo, cierra sesión al terminar para evitar que otra persona utilice tu cuenta.</item>
         <item>Las prácticas incluyen distintos niveles de dificultad. Algunas funciones permiten guardar resultados, consultar el historial y comparar puntajes en una clasificación. Los resultados dependen de las respuestas registradas durante cada partida.</item>
         <item>Usa la app con respeto hacia otras personas. Evita nombres o comentarios ofensivos, el envío de spam, la suplantación de identidad y la manipulación de resultados o del funcionamiento del servicio.</item>
-        <item>El inicio de sesión, las noticias y las funciones que consultan o guardan datos necesitan conexión a internet. Su disponibilidad también depende de los servicios externos utilizados por la app. Una interrupción de la conexión puede impedir que una operación se complete.</item>
+        <item>El inicio de sesión y las funciones que consultan o guardan datos necesitan conexión a internet. Su disponibilidad también depende de los servicios externos utilizados por la app. Una interrupción de la conexión puede impedir que una operación se complete.</item>
         <item>Consulta la Política de privacidad desde Ajustes para conocer el uso de los datos de tu cuenta. Si tienes preguntas sobre estas condiciones o sobre la app, escribe a infodevpaul@gmail.com.</item>
     </string-array>
 </resources>

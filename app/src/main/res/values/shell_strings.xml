@@ -18,8 +18,6 @@
     <string name="settings_user">Mi cuenta</string>
     <string name="settings_email" />
     <string name="settings_edit">Editar</string>
-    <string name="settings_stats">Mis estadísticas</string>
-    <string name="settings_stats_chevron">›</string>
     <string name="settings_preferences">PREFERENCIAS</string>
     <string name="settings_language">Idioma</string>
     <string name="settings_language_subtitle">Idioma de la aplicación</string>
@@ -65,6 +63,6 @@ Envía tus sugerencias desde la opción de comentarios.</string>
     <string name="legal_title" />
     <string name="nav_home">Inicio</string>
     <string name="nav_challenge">Reto</string>
-    <string name="nav_news">Noticias</string>
+    <string name="nav_stats">Progreso</string>
     <string name="nav_settings">Ajustes</string>
 </resources>

@@ -15,7 +15,7 @@ import com.google.android.material.bottomnavigation.BottomNavigationView
 import devpaul.business.piensarapido.R
 import devpaul.business.piensarapido.ui.shell.HomeFragment
 import devpaul.business.piensarapido.ui.shell.ChallengeFragment
-import devpaul.business.piensarapido.ui.shell.NewsFragment
+import devpaul.business.piensarapido.ui.shell.StatsFragment
 import devpaul.business.piensarapido.ui.shell.SettingsFragment
 
 class MainActivity : AppCompatActivity() {
@@ -44,18 +44,26 @@ class MainActivity : AppCompatActivity() {
         val toolbar = findViewById<MaterialToolbar>(R.id.section_toolbar)
         val nav = findViewById<BottomNavigationView>(R.id.bottom_navigation)
         nav.setOnItemSelectedListener { item ->
-            toolbar.title = item.title
+            toolbar.title =
+                if (item.itemId == R.id.nav_stats) getString(R.string.stats_title) else item.title
             val fragment: Fragment = when (item.itemId) {
                 R.id.nav_challenge -> ChallengeFragment()
-                R.id.nav_news -> NewsFragment()
+                R.id.nav_stats -> StatsFragment()
                 R.id.nav_settings -> SettingsFragment()
                 else -> HomeFragment()
             }
-            supportFragmentManager.beginTransaction().replace(R.id.shell_content, fragment).commit()
+            if (supportFragmentManager.findFragmentById(R.id.shell_content)?.javaClass != fragment.javaClass) {
+                supportFragmentManager.beginTransaction().replace(R.id.shell_content, fragment)
+                    .commit()
+            }
             true
         }
-        if (state == null) nav.selectedItemId = intent.getIntExtra("tab", R.id.nav_home)
-        toolbar.title = nav.menu.findItem(nav.selectedItemId).title
+        nav.selectedItemId =
+            state?.getInt("selected_tab", R.id.nav_home) ?: intent.getIntExtra("tab", R.id.nav_home)
+        toolbar.title =
+            if (nav.selectedItemId == R.id.nav_stats) getString(R.string.stats_title) else nav.menu.findItem(
+                nav.selectedItemId
+            ).title
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 if (nav.selectedItemId != R.id.nav_home) nav.selectedItemId = R.id.nav_home
@@ -65,5 +73,13 @@ class MainActivity : AppCompatActivity() {
                 )
             }
         })
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        outState.putInt(
+            "selected_tab",
+            findViewById<BottomNavigationView>(R.id.bottom_navigation).selectedItemId
+        )
+        super.onSaveInstanceState(outState)
     }
 }
