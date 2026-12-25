@@ -1,0 +1,12 @@
+<resources>
+    <color name="challenge_map_paper">#11150C</color>
+    <color name="challenge_map_middle">#1D2B13</color>
+    <color name="challenge_map_bottom">#191D14</color>
+    <color name="challenge_map_ink">#E1E4D6</color>
+    <color name="challenge_map_surface">#282B22</color>
+    <color name="challenge_map_outline">#737A67</color>
+    <color name="challenge_map_road">#384D20</color>
+    <color name="challenge_map_dash">#689F38</color>
+    <color name="challenge_map_locked">#32362C</color>
+    <color name="challenge_map_lock_edge">#737A67</color>
+</resources>

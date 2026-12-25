@@ -1,0 +1,27 @@
+<resources>
+    <color name="challenge_map_paper">#F8FBEC</color>
+    <color name="challenge_map_middle">#F0F7DE</color>
+    <color name="challenge_map_bottom">#F2F5E7</color>
+    <color name="challenge_map_ink">#191D14</color>
+    <color name="challenge_map_surface">#FFFFFF</color>
+    <color name="challenge_map_outline">#C2C9B4</color>
+    <color name="challenge_map_road">#CEE9AC</color>
+    <color name="challenge_map_dash">#9ECE67</color>
+    <color name="challenge_map_locked">#E7EADC</color>
+    <color name="challenge_map_lock_edge">#737A67</color>
+    <string name="challenge_change_world">Cambiar</string>
+    <string name="challenge_world_number">MUNDO %1$d</string>
+    <string name="challenge_world_levels">%1$d/10 niveles</string>
+    <string name="challenge_world_stars">%1$d/30 estrellas</string>
+    <string name="challenge_map_play">↓ JUGAR</string>
+    <string name="challenge_map_boss">JEFE</string>
+    <string name="challenge_map_guide">¡Vamos por el siguiente reto!</string>
+    <string name="challenge_map_chest_open">Cofre\nAbierto</string>
+    <string name="challenge_map_chest">Cofre\n%1$d gemas</string>
+    <string name="challenge_map_special_chest">Cofre especial</string>
+    <string name="challenge_map_level">%1$d. %2$s</string>
+    <string name="challenge_map_hidden">Núm. oculto</string>
+    <string-array name="challenge_world_mottos">
+        <item>Domina las sumas</item><item>Domina las restas</item><item>Domina las multiplicaciones</item><item>Domina las divisiones</item><item>Domina las operaciones mixtas</item><item>Combina tus habilidades</item><item>Domina todos los retos</item>
+    </string-array>
+</resources>
