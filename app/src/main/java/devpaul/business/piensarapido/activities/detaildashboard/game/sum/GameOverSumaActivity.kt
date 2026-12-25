@@ -19,6 +19,8 @@ import com.google.firebase.ktx.Firebase
 import devpaul.business.piensarapido.Constants
 import devpaul.business.piensarapido.R
 import devpaul.business.piensarapido.activities.MainActivity
+import devpaul.business.piensarapido.activities.detaildashboard.game.GameOperation
+import devpaul.business.piensarapido.activities.detaildashboard.game.GameResultUi
 import devpaul.business.piensarapido.activities.detaildashboard.game.LevelActivity
 import devpaul.business.piensarapido.data.GameResultStore
 import devpaul.business.piensarapido.model.Points
@@ -75,6 +77,7 @@ class GameOverSumaActivity : AppCompatActivity() {
         tvHighScore?.text = "" + pointsSP
 
 
+        GameResultUi.bind(this, GameOperation.SUM, { restart(null) }, { exit(null) })
         if (savedInstanceState == null) getUserData()
 
     }

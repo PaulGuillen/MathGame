@@ -11,6 +11,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import devpaul.business.piensarapido.activities.MainActivity
 import devpaul.business.piensarapido.activities.detaildashboard.game.GameOperation
+import devpaul.business.piensarapido.activities.detaildashboard.game.GameResultUi
 import devpaul.business.piensarapido.activities.detaildashboard.game.LevelActivity
 import devpaul.business.piensarapido.activities.detaildashboard.game.sum.GameOverSumaActivity
 import org.junit.Assert.assertEquals
@@ -209,6 +210,30 @@ class PracticeFlowTest {
                 assertTrue(it.findViewById<TextView>(R.id.text_level).text.contains("Experto"))
                 assertTrue(it.findViewById<View>(R.id.cardview_experto).isSelected)
             }
+        }
+        // Bind the result view to a host, so this visual test never writes a game to Firebase.
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            var replay = false
+            var home = false
+            scenario.onActivity { host ->
+                host.setContentView(R.layout.view_game_result)
+                val view = host.window.decorView
+                host.intent.putExtra("points", 4).putExtra("numberQuestions", 5)
+                    .putExtra("level", "facil")
+                GameResultUi.bind(host, GameOperation.MULT, { replay = true }, { home = true })
+                view.findViewById<TextView>(R.id.tvPoints).text = "4"
+                view.findViewById<TextView>(R.id.tvHighScore).text = "12"
+                assertEquals(
+                    "4 de 5 aciertos · 80%",
+                    view.findViewById<TextView>(R.id.result_accuracy).text.toString()
+                )
+                assertTrue(view.findViewById<TextView>(R.id.result_operation).text.contains("Multiplicación"))
+                view.findViewById<View>(R.id.ibRestart).performClick()
+                view.findViewById<View>(R.id.ibExit).performClick()
+                assertTrue(replay)
+                assertTrue(home)
+            }
+            capture("resultado")
         }
     }
 

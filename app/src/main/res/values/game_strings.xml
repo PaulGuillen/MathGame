@@ -10,4 +10,15 @@
     <string name="game_question">%1$d %2$s %3$d = ?</string>
     <string name="game_score_fraction">%1$d/%2$d</string>
     <string name="game_challenge">Ir al Modo Reto</string>
+    <string name="game_good_try">¡Buen intento!</string>
+    <string name="game_encouragement">Cada partida te acerca a superar tu récord</string>
+    <string name="game_your_score">Tu puntaje</string>
+    <string name="game_your_record">Tu récord</string>
+    <string name="game_points">puntos</string>
+    <string name="game_personal_record">Personal</string>
+    <string name="game_accuracy">%1$d de %2$d aciertos · %3$d%%</string>
+    <string name="game_replay">Volver a jugar</string>
+    <string name="game_home">Inicio</string>
+    <string name="game_new_record">¡Nuevo récord!</string>
+    <string name="game_over_description">Game Over</string>
 </resources>

@@ -1,24 +1,4 @@
-<?xml version='1.0' encoding='utf-8'?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/design_background">
-    <ScrollView android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true">
-        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="16dp">
-            <Space android:layout_width="1dp" android:layout_height="32dp" />
-            <ImageView android:layout_width="160dp" android:layout_height="160dp" android:src="@drawable/game_over" android:scaleType="fitCenter" android:importantForAccessibility="no" android:layout_gravity="center_horizontal" />
-            <Space android:layout_width="1dp" android:layout_height="24dp" />
-            <androidx.cardview.widget.CardView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="12dp" app:cardCornerRadius="16dp" app:cardElevation="0dp" app:cardBackgroundColor="@color/design_surface">
-                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="16dp">
-                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/design_70" android:textSize="14sp" android:textColor="@color/design_ink" android:paddingTop="4dp" android:paddingBottom="4dp" android:gravity="center" />
-                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/design_71" android:textSize="36sp" android:textColor="@color/design_accent" android:paddingTop="4dp" android:paddingBottom="4dp" android:id="@+id/tvPoints" android:gravity="center" />
-                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/design_72" android:textSize="14sp" android:textColor="@color/design_ink" android:paddingTop="4dp" android:paddingBottom="4dp" />
-                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/design_73" android:textSize="22sp" android:textColor="@color/design_ink" android:paddingTop="4dp" android:paddingBottom="4dp" android:id="@+id/tvHighScore" />
-                    <ImageView android:layout_width="48dp" android:layout_height="48dp" android:src="@drawable/high_score" android:scaleType="fitCenter" android:importantForAccessibility="no" android:id="@+id/ivHighScore" android:visibility="gone" />
-                </LinearLayout>
-            </androidx.cardview.widget.CardView>
-            <Space android:layout_width="1dp" android:layout_height="32dp" />
-            <com.google.android.material.button.MaterialButton android:id="@+id/ibRestart" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:text="@string/design_74" android:textAllCaps="false" android:textSize="14sp" android:textColor="@color/design_on_primary" app:backgroundTint="@color/design_primary" app:cornerRadius="12dp" app:strokeWidth="1dp" app:strokeColor="@color/design_outline" android:onClick="restart" />
-            <com.google.android.material.button.MaterialButton android:id="@+id/ibExit" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:text="@string/design_75" android:textAllCaps="false" android:textSize="14sp" android:textColor="@color/design_accent" app:backgroundTint="@color/design_surface" app:cornerRadius="12dp" app:strokeWidth="1dp" app:strokeColor="@color/design_outline" android:onClick="exit" />
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/design_76" android:textSize="12sp" android:textColor="@color/design_ink" android:paddingTop="4dp" android:paddingBottom="4dp" android:id="@+id/nombre" android:visibility="gone" />
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/design_77" android:textSize="12sp" android:textColor="@color/design_ink" android:paddingTop="4dp" android:paddingBottom="4dp" android:id="@+id/apellido" android:visibility="gone" />
-        </LinearLayout>
-    </ScrollView>
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" android:layout_width="match_parent" android:layout_height="match_parent">
+    <include layout="@layout/view_game_result" />
 </FrameLayout>
