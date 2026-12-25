@@ -1,0 +1,48 @@
+{
+  "label": "before-1",
+  "device": "sdk_gphone64_x86_64",
+  "sdk": 36,
+  "refresh_hz": 60.000004,
+  "build": "debug, emulator",
+  "phases": [
+    {
+      "phase": "operation_switching",
+      "frames": 298,
+      "frame_budget_ms": 16.666665607028605,
+      "p50_ms": 77.688342,
+      "p95_ms": 95.102346,
+      "max_ms": 120.942096,
+      "over_budget_percent": 100,
+      "draw_p95_ms": 22.7194,
+      "layout_p95_ms": 0.8704,
+      "dropped_metric_reports": 0,
+      "click_handler_p95_ms": 2.2404
+    },
+    {
+      "phase": "profile_skeleton",
+      "frames": 137,
+      "frame_budget_ms": 16.666665607028605,
+      "p50_ms": 85.983164,
+      "p95_ms": 100.49767,
+      "max_ms": 103.422736,
+      "over_budget_percent": 100,
+      "draw_p95_ms": 6.3681,
+      "layout_p95_ms": 0.3689,
+      "dropped_metric_reports": 0,
+      "process_pss_kb": 126129
+    },
+    {
+      "phase": "summary_skeleton",
+      "frames": 136,
+      "frame_budget_ms": 16.666665607028605,
+      "p50_ms": 85.12085,
+      "p95_ms": 101.040846,
+      "max_ms": 105.524418,
+      "over_budget_percent": 100,
+      "draw_p95_ms": 7.5317,
+      "layout_p95_ms": 0.3134,
+      "dropped_metric_reports": 0,
+      "process_pss_kb": 155396
+    }
+  ]
+}
