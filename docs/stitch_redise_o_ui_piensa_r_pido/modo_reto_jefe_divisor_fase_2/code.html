@@ -1,0 +1,225 @@
+<!DOCTYPE html><html lang="es"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Modo Reto · Jefe Divisor (Fase 2) — Piensa Rápido</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'brand-green': '#8BC34A',
+        'on-brand-green': '#1E3700',
+        'brand-support': '#689F38',
+        'on-brand-support': '#142600',
+        'success': '#1B6E2D',
+        'on-success': '#FFFFFF',
+        'success-container': '#D7F5DC',
+        'on-success-container': '#0B3B16',
+        'dark-success': '#6CD87E',
+        'on-dark-success': '#003915',
+        'dark-success-container': '#124E20',
+        'on-dark-success-container': '#D7F5DC',
+        'game-blue': '#0277BD',
+        'on-game-blue': '#FFFFFF',
+        'game-red': '#C62828',
+        'on-game-red': '#FFFFFF',
+        'game-amber': '#B26A00',
+        'on-game-amber': '#0F0F0F',
+        'game-green': '#2E7D32',
+        'on-game-green': '#FFFFFF',
+        'tile-cobalt': '#3B5BDB',
+        'tile-cobalt-edge': '#2740A8',
+        'tile-coral': '#C92A5A',
+        'tile-coral-edge': '#961D42',
+        'tile-gold': '#F59F00',
+        'tile-gold-edge': '#C27B00',
+        'tile-violet': '#6741D9',
+        'tile-violet-edge': '#4A2BA8',
+        'light-primary': '#3E6A00',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#8BC34A',
+        'light-on-primary-container': '#1E3700',
+        'light-secondary': '#4F6535',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#CEE9AC',
+        'light-on-secondary-container': '#22360B',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F8FBEC',
+        'light-on-background': '#191D14',
+        'light-surface': '#F8FBEC',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F2F5E7',
+        'light-surface-container': '#EDEFE1',
+        'light-surface-container-high': '#E7EADC',
+        'light-surface-container-highest': '#E1E4D6',
+        'light-on-surface': '#191D14',
+        'light-on-surface-variant': '#424939',
+        'light-outline': '#737A67',
+        'light-outline-variant': '#C2C9B4',
+        'light-inverse-surface': '#2E3228',
+        'light-inverse-on-surface': '#EFF2E4',
+        'dark-primary': '#A5DF63',
+        'dark-on-primary': '#1E3700',
+        'dark-primary-container': '#8BC34A',
+        'dark-on-primary-container': '#2D4E00',
+        'dark-secondary': '#B5CF95',
+        'dark-on-secondary': '#22360B',
+        'dark-secondary-container': '#384D20',
+        'dark-on-secondary-container': '#A4BD85',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690004',
+        'dark-error-container': '#930009',
+        'dark-on-error-container': '#FFDAD5',
+        'dark-background': '#11150C',
+        'dark-on-background': '#E1E4D6',
+        'dark-surface': '#11150C',
+        'dark-surface-container-lowest': '#0C0F08',
+        'dark-surface-container-low': '#191D14',
+        'dark-surface-container': '#1D2118',
+        'dark-surface-container-high': '#282B22',
+        'dark-surface-container-highest': '#32362C',
+        'dark-on-surface': '#E1E4D6',
+        'dark-on-surface-variant': '#C2C9B4',
+        'dark-outline': '#8C9380',
+        'dark-outline-variant': '#424939',
+        'dark-inverse-surface': '#E1E4D6',
+        'dark-inverse-on-surface': '#2E3228',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '16px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'xs': '4px',
+        'sm': '8px',
+        'md': '16px',
+        'lg': '24px',
+        'xl': '32px',
+        '2xl': '48px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Montserrat Alternates"', 'sans-serif'],
+        'headline': ['"Montserrat Alternates"', 'sans-serif'],
+        'title': ['"Montserrat Alternates"', 'sans-serif'],
+        'body': ['"Plus Jakarta Sans"', 'sans-serif'],
+        'label': ['"Plus Jakarta Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '700' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat+Alternates:wght@600;700;800&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-light-on-surface text-light-on-surface font-body antialiased">
+  <main class="relative min-h-[884px] w-full max-w-[412px] mx-auto px-page-margin py-md flex flex-col justify-between overflow-hidden" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <!-- Full-Screen Enraged Phase 2 Background -->
+    <img src="images/image_1.png" alt="Divisor en su Fase 2 de tormenta glacial en el Reino de hielo" class="absolute inset-0 w-full h-full object-cover object-top">
+    <div aria-hidden="true" class="absolute inset-x-0 top-0 h-44 bg-gradient-to-b from-black/75 via-black/40 to-transparent"></div>
+    <div aria-hidden="true" class="absolute inset-x-0 bottom-0 h-[48%] bg-gradient-to-t from-black/85 via-black/50 to-transparent"></div>
+
+    <!-- Top HUD & Enraged HP Bar -->
+    <header class="relative z-10 flex flex-col gap-sm">
+      <div class="flex items-center justify-between gap-sm">
+        <a href="../49-modo-reto-jefe-divisor-1/ModoRetoJefeDivisor1.html" aria-label="Volver a Fase 1" class="w-12 h-12 rounded-full bg-light-surface-container-lowest/95 border border-light-outline-variant shadow-md inline-flex items-center justify-center text-light-on-surface hover:bg-light-surface-container-lowest shrink-0">
+          <span class="material-symbols-outlined text-[22px]" aria-hidden="true">arrow_back</span>
+        </a>
+
+        <div class="inline-flex items-center gap-xs bg-light-surface-container-lowest/95 border border-light-outline-variant rounded-full px-md min-h-[40px] shadow-md" aria-label="1 de 3 corazones restantes">
+          <span class="material-symbols-outlined text-[20px] text-game-red" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">favorite</span>
+          <span class="material-symbols-outlined text-[20px] text-light-outline" aria-hidden="true">favorite</span>
+          <span class="material-symbols-outlined text-[20px] text-light-outline" aria-hidden="true">favorite</span>
+        </div>
+
+        <div class="inline-flex items-center gap-xs bg-light-error-container border border-game-red rounded-full px-md min-h-[40px] shadow-md">
+          <span class="material-symbols-outlined text-[18px] text-game-red" aria-hidden="true">timer</span>
+          <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-error-container tabular-nums">00:35</span>
+        </div>
+      </div>
+
+      <div class="rounded-2xl bg-light-surface-container-lowest/95 backdrop-blur border-2 border-game-red px-md py-sm shadow-lg flex flex-col gap-xs">
+        <div class="flex items-center justify-between gap-sm">
+          <div class="flex items-center gap-xs">
+            <span data-design-text-token="label-sm" class="font-label text-label-sm bg-game-red text-white px-xs py-0.5 rounded-md uppercase">Fase 2</span>
+            <h1 data-design-text-token="title-md" class="font-headline text-title-md font-extrabold text-light-on-surface">DIVISOR</h1>
+          </div>
+          <span data-design-text-token="label-md" class="font-label text-label-md text-game-red tabular-nums">490 / 1800 HP</span>
+        </div>
+        <div class="w-full h-3 rounded-full bg-light-error-container overflow-hidden">
+          <div class="h-full rounded-full bg-game-red" style="width: 27%;"></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Open Battle Stage -->
+    <section aria-label="Escenario de combate Fase 2" class="relative z-10 min-h-[270px] flex items-end justify-between pb-sm">
+      <span class="px-sm py-xs rounded-full bg-tile-gold text-light-on-background border-b-2 border-tile-gold-edge font-label text-label-md inline-flex items-center gap-xs shadow-lg">
+        <span class="material-symbols-outlined text-[16px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">bolt</span>
+        Combo ×8
+      </span>
+
+      <span class="px-sm py-xs rounded-full bg-game-red text-white border-b-2 border-light-on-error-container font-label text-label-md shadow-lg tabular-nums">¡CRÍTICO -140 HP!</span>
+    </section>
+
+    <!-- Equation Card & 3D Answer Grid -->
+    <section class="relative z-10 flex flex-col gap-sm pb-xs">
+      <div class="rounded-2xl bg-light-surface-container-lowest border-2 border-game-red/60 px-lg py-md shadow-xl text-center flex flex-col items-center gap-xs">
+        <span data-design-text-token="label-md" class="font-label text-label-md text-game-red">¡Ventisca glacial final!</span>
+        <p data-design-text-token="display-lg" class="font-headline text-display-lg font-extrabold text-light-on-surface tabular-nums">648 ÷ 18</p>
+        <p data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">Un acierto más para vencer</p>
+      </div>
+
+      <div class="grid grid-cols-2 gap-sm">
+        <button type="button" class="min-h-[72px] rounded-2xl bg-tile-cobalt text-white border-b-[6px] border-tile-cobalt-edge font-headline text-headline-lg tabular-nums shadow-lg">34</button>
+        <button type="button" class="min-h-[72px] rounded-2xl bg-tile-coral text-white border-b-[6px] border-tile-coral-edge font-headline text-headline-lg tabular-nums shadow-lg">36</button>
+        <button type="button" class="min-h-[72px] rounded-2xl bg-tile-gold text-light-on-background border-b-[6px] border-tile-gold-edge font-headline text-headline-lg tabular-nums shadow-lg">38</button>
+        <button type="button" class="min-h-[72px] rounded-2xl bg-tile-violet text-white border-b-[6px] border-tile-violet-edge font-headline text-headline-lg tabular-nums shadow-lg">42</button>
+      </div>
+    </section>
+  </main>
+
+
+</body></html>
