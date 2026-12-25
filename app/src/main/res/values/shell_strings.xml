@@ -9,9 +9,7 @@
     <string name="shell_mult">Multiplicar</string>
     <string name="shell_div">Dividir</string>
     <string name="challenge_title">Reto</string>
-    <string name="challenge_soon">Próximamente</string>
-    <string name="challenge_description">Una ruta de aprendizaje con sumas, restas, multiplicaciones y divisiones. Cada nivel tendrá 10 subniveles.</string>
-    <string name="challenge_practice_hint">Mientras tanto, sigue practicando desde Inicio.</string>
+    <string name="challenge_description">Cuatro mundos, cuarenta retos y tus propios récords. Aprende y juega sin conexión.</string>
     <string name="settings_heading">Ajustes</string>
     <string name="settings_subheading">Tu perfil y preferencias</string>
     <string name="settings_initials">?</string>

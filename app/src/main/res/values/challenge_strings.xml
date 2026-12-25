@@ -1,0 +1,9 @@
+<resources>
+    <string name="reto_map">Volver al mapa</string>
+    <string name="reto_answer">Tu respuesta</string>
+    <string name="reto_submit">Responder</string>
+    <string name="reto_next">Siguiente pregunta</string>
+    <string name="reto_retry">Reintentar</string>
+    <string name="reto_continue">Continuar</string>
+    <string name="reto_practice">Practicar errores sin premios</string>
+</resources>
