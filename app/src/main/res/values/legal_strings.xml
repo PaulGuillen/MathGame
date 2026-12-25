@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="legal_privacy_intro_title">Tu información, con claridad</string>
+    <string name="legal_privacy_intro_body">Conoce qué información utiliza Piensa Rápido para tu cuenta, tus resultados y tus preferencias.</string>
+    <string name="legal_terms_intro_title">Practica y aprende con confianza</string>
+    <string name="legal_terms_intro_body">Conoce las condiciones de uso de Piensa Rápido y las funciones que te acompañan al practicar matemáticas.</string>
+    <string-array name="legal_privacy_titles">
+        <item>Datos de tu cuenta</item>
+        <item>Resultados y estadísticas</item>
+        <item>Sugerencias y comentarios</item>
+        <item>Preferencias en tu dispositivo</item>
+        <item>Servicios de Firebase</item>
+        <item>Gestionar tu información</item>
+    </string-array>
+    <string-array name="legal_privacy_bodies">
+        <item>Al registrarte, se guarda tu nombre, correo electrónico, identificador de usuario, rol de alumno y fecha de creación del perfil. Firebase Authentication gestiona el registro y el inicio de sesión. La contraseña no forma parte del documento de tu perfil.</item>
+        <item>Las funciones de historial y clasificación utilizan los resultados asociados a tu cuenta para mostrar tu avance. Tu nombre y puntaje pueden aparecer en la clasificación que consultas en la app.</item>
+        <item>Si envías una valoración, se guarda tu identificador de usuario, la puntuación, el comentario que escribas y la fecha de actualización en Firestore. Evita incluir contraseñas u otros datos sensibles en tus comentarios.</item>
+        <item>La opción de apariencia se guarda en tu dispositivo para recordar si prefieres el tema claro, oscuro o el del sistema.</item>
+        <item>La app integra Firebase Authentication para las cuentas, Cloud Firestore para los datos y Firebase Analytics para estadísticas de uso. Estos servicios pueden procesar información técnica conforme a las condiciones de Google. Consulta más información en https://firebase.google.com/support/privacy.</item>
+        <item>Puedes cambiar tu nombre desde Ajustes y cerrar tu sesión en el dispositivo. Para consultas de privacidad o solicitudes sobre tus datos, escribe a infodevpaul@gmail.com. Cerrar sesión o desinstalar la app no elimina por sí solo los datos guardados en tu cuenta.</item>
+    </string-array>
+    <string-array name="legal_terms_titles">
+        <item>Uso de Piensa Rápido</item>
+        <item>Tu cuenta</item>
+        <item>Prácticas y puntajes</item>
+        <item>Uso responsable</item>
+        <item>Conexión y servicios</item>
+        <item>Consultas y privacidad</item>
+    </string-array>
+    <string-array name="legal_terms_bodies">
+        <item>Piensa Rápido ofrece ejercicios de suma, resta, multiplicación y división para practicar cálculo mental. Los ejercicios y puntajes sirven como apoyo para aprender y seguir tu progreso; no constituyen una evaluación académica oficial.</item>
+        <item>Utiliza información correcta al registrarte y cuida tus credenciales. Si compartes tu dispositivo, cierra sesión al terminar para evitar que otra persona utilice tu cuenta.</item>
+        <item>Las prácticas incluyen distintos niveles de dificultad. Algunas funciones permiten guardar resultados, consultar el historial y comparar puntajes en una clasificación. Los resultados dependen de las respuestas registradas durante cada partida.</item>
+        <item>Usa la app con respeto hacia otras personas. Evita nombres o comentarios ofensivos, el envío de spam, la suplantación de identidad y la manipulación de resultados o del funcionamiento del servicio.</item>
+        <item>El inicio de sesión, las noticias y las funciones que consultan o guardan datos necesitan conexión a internet. Su disponibilidad también depende de los servicios externos utilizados por la app. Una interrupción de la conexión puede impedir que una operación se complete.</item>
+        <item>Consulta la Política de privacidad desde Ajustes para conocer el uso de los datos de tu cuenta. Si tienes preguntas sobre estas condiciones o sobre la app, escribe a infodevpaul@gmail.com.</item>
+    </string-array>
+</resources>
