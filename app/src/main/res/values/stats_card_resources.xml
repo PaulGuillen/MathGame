@@ -1,0 +1,17 @@
+<resources>
+    <color name="stats_on_brand">#1E3700</color>
+    <string name="stats_active_student">Estudiante activo</string>
+    <string name="stats_points_unit">puntos</string>
+    <string name="stats_record">★ Récord</string>
+    <string name="stats_multiply_filter">Multiplicar</string>
+    <string name="stats_classification">Clasificación</string>
+    <string name="stats_descending">Mayor a menor</string>
+    <string name="stats_no_scores_title">Aún no hay puntajes</string>
+    <string name="stats_no_scores_body">Juega una partida de esta operación para registrar tu primer puntaje.</string>
+    <string name="stats_scores_unavailable_title">Puntajes no disponibles</string>
+    <string name="stats_history_title">Historial</string>
+    <string name="stats_checking_history">Consultando historial…</string>
+    <string name="stats_history_empty_title">Aún no tienes historial</string>
+    <string name="stats_history_empty_message">Todavía no hay partidas registradas de %1$s. Juega tu primera partida para ver tu resumen estadístico.</string>
+    <string name="stats_ranking_you">%1$s (Tú)</string>
+</resources>

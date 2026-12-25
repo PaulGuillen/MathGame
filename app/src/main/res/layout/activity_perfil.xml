@@ -1,31 +1,114 @@
-<?xml version='1.0' encoding='utf-8'?>
-<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/design_background">
-    <ScrollView android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true">
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:background="@color/design_background">
+    <com.google.android.material.appbar.MaterialToolbar android:id="@+id/stats_toolbar" android:layout_width="match_parent" android:layout_height="56dp" android:background="@color/design_surface" app:title="@string/stats_title" app:titleTextColor="@color/design_ink" app:titleTextAppearance="@style/SectionToolbarTitle" app:navigationIcon="@drawable/ic_back" app:navigationIconTint="@color/design_ink" app:navigationContentDescription="@string/legal_back" />
+    <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/design_outline" />
+    <ScrollView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:fillViewport="true">
         <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="16dp">
-            <androidx.cardview.widget.CardView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="12dp" app:cardCornerRadius="16dp" app:cardElevation="0dp" app:cardBackgroundColor="@color/design_surface">
-                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="16dp">
-                    <ImageView android:layout_width="72dp" android:layout_height="72dp" android:src="@drawable/ic_person_white" android:scaleType="fitCenter" android:importantForAccessibility="no" android:layout_gravity="center_horizontal" app:tint="@color/design_primary" />
-                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/design_94" android:textSize="24sp" android:textColor="@color/design_ink" android:paddingTop="4dp" android:paddingBottom="4dp" android:id="@+id/text_full_name" android:gravity="center" />
-                    <com.google.android.material.button.MaterialButton android:id="@+id/btn_salir" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:text="@string/design_95" android:textAllCaps="false" android:textSize="14sp" android:textColor="@color/design_accent" app:backgroundTint="@color/design_surface" app:cornerRadius="12dp" app:strokeWidth="1dp" app:strokeColor="@color/design_outline" />
+<devpaul.business.piensarapido.ui.loading.StatsSkeletonLayout android:id="@+id/stats_player_skeleton" android:tag="player" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="24dp">
+            <com.google.android.material.card.MaterialCardView android:id="@+id/stats_score_card" android:layout_width="match_parent" android:layout_height="wrap_content" app:cardCornerRadius="24dp" app:cardBackgroundColor="@color/design_surface" app:cardElevation="1dp" app:strokeColor="@color/design_outline" app:strokeWidth="1dp">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:padding="16dp" android:background="@color/design_primary">
+                        <ImageView android:layout_width="48dp" android:layout_height="48dp" android:padding="8dp" android:background="@drawable/stats_avatar_background" android:src="@drawable/user" android:importantForAccessibility="no" />
+                        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginHorizontal="8dp" android:orientation="vertical">
+                            <TextView android:id="@+id/stats_user_name" android:maxLines="1" android:ellipsize="end" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/settings_user" android:textColor="@color/design_on_primary" android:textSize="20sp" android:textStyle="bold" android:fontFamily="@font/monserrat_alternates_medium" />
+                            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/stats_active_student" android:textColor="@color/design_on_primary" android:textSize="12sp" android:layout_marginTop="4dp" />
+                        </LinearLayout>
+                        <TextView android:id="@+id/stats_own_state" android:visibility="gone" android:layout_width="wrap_content" android:layout_height="wrap_content" android:maxWidth="120dp" android:paddingHorizontal="12dp" android:paddingVertical="8dp" android:background="@drawable/stats_attempt_background" android:text="@string/stats_last_attempt" android:textColor="@color/stats_on_brand" android:textSize="12sp" android:gravity="center" />
+                    </LinearLayout>
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="16dp">
+                        <LinearLayout android:id="@+id/stats_metrics" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:baselineAligned="false">
+                            <com.google.android.material.card.MaterialCardView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginHorizontal="3dp" app:cardCornerRadius="16dp" app:cardBackgroundColor="@color/design_secondary_button" app:cardElevation="0dp" app:strokeWidth="0dp" app:strokeColor="@color/design_border">
+                                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="100dp" android:orientation="vertical" android:gravity="center" android:paddingHorizontal="6dp" android:paddingVertical="10dp">
+                                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/stats_last_label" android:textSize="12sp" android:textColor="@color/design_muted" />
+                                    <TextView android:id="@+id/stats_last" android:layout_width="match_parent" android:layout_height="36dp" android:gravity="center" android:textSize="24sp" android:textStyle="bold" android:fontFamily="@font/monserrat_alternates_medium" android:textColor="@color/design_ink" /><TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="18dp" android:gravity="center" android:text="@string/stats_points_unit" android:textSize="12sp" android:textColor="@color/design_ink" />
+                                </LinearLayout>
+                            </com.google.android.material.card.MaterialCardView>
+
+                            <com.google.android.material.card.MaterialCardView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginHorizontal="3dp" app:cardCornerRadius="16dp" app:cardBackgroundColor="@color/design_header" app:cardElevation="0dp" app:strokeWidth="1dp" app:strokeColor="@color/design_border">
+                                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="100dp" android:orientation="vertical" android:gravity="center" android:paddingHorizontal="6dp" android:paddingVertical="10dp">
+                                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/stats_best_label" android:textSize="12sp" android:textColor="@color/design_muted" />
+                                    <TextView android:id="@+id/stats_best" android:layout_width="match_parent" android:layout_height="36dp" android:gravity="center" android:textSize="24sp" android:textStyle="bold" android:fontFamily="@font/monserrat_alternates_medium" android:textColor="@color/design_primary" /><TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="18dp" android:gravity="center" android:text="@string/stats_record" android:textSize="12sp" android:textColor="@color/design_primary" />
+                                </LinearLayout>
+                            </com.google.android.material.card.MaterialCardView>
+
+                            <com.google.android.material.card.MaterialCardView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginHorizontal="3dp" app:cardCornerRadius="16dp" app:cardBackgroundColor="@color/design_secondary_button" app:cardElevation="0dp" app:strokeWidth="0dp" app:strokeColor="@color/design_border">
+                                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="100dp" android:orientation="vertical" android:gravity="center" android:paddingHorizontal="6dp" android:paddingVertical="10dp">
+                                    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/stats_date_label" android:textSize="12sp" android:textColor="@color/design_muted" />
+                                    <TextView android:id="@+id/stats_date" android:layout_width="match_parent" android:layout_height="36dp" android:gravity="center" android:textSize="18sp" android:textStyle="bold" android:fontFamily="@font/monserrat_alternates_medium" android:textColor="@color/design_ink" /><TextView android:id="@+id/stats_date_year" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="18dp" android:gravity="center" android:textSize="12sp" android:textColor="@color/design_muted" />
+                                </LinearLayout>
+                            </com.google.android.material.card.MaterialCardView>
+                        </LinearLayout>
+                        <devpaul.business.piensarapido.ui.loading.StatsSkeletonLayout android:id="@+id/stats_history_skeleton" android:tag="button" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="16dp">
+<com.google.android.material.button.MaterialButton android:id="@+id/view_history" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="52dp" android:paddingTop="12dp" android:paddingBottom="12dp" android:insetTop="0dp" android:insetBottom="0dp" android:text="@string/stats_history" android:textAllCaps="false" android:letterSpacing="0" android:textColor="@color/stats_on_brand" app:backgroundTint="@color/light_green_primary" app:icon="@drawable/ic_stats_history" app:iconGravity="textStart" app:iconTint="@color/stats_on_brand" app:cornerRadius="28dp" />
+</devpaul.business.piensarapido.ui.loading.StatsSkeletonLayout>
+                    </LinearLayout>
                 </LinearLayout>
-            </androidx.cardview.widget.CardView>
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/design_96" android:textSize="16sp" android:textColor="@color/design_ink" android:paddingTop="4dp" android:paddingBottom="4dp" />
-            <androidx.cardview.widget.CardView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="12dp" app:cardCornerRadius="16dp" app:cardElevation="0dp" app:cardBackgroundColor="@color/design_surface">
-                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="16dp">
-                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/design_97" android:textSize="12sp" android:textColor="@color/design_ink" android:paddingTop="4dp" android:paddingBottom="4dp" />
-                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/design_98" android:textSize="16sp" android:textColor="@color/design_ink" android:paddingTop="4dp" android:paddingBottom="4dp" android:id="@+id/text_email" />
-                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/design_99" android:textSize="12sp" android:textColor="@color/design_ink" android:paddingTop="4dp" android:paddingBottom="4dp" />
-                    <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/design_100" android:textSize="16sp" android:textColor="@color/design_ink" android:paddingTop="4dp" android:paddingBottom="4dp" android:id="@+id/textview_lasttime_played" />
+            </com.google.android.material.card.MaterialCardView>
+</devpaul.business.piensarapido.ui.loading.StatsSkeletonLayout>
+            <com.google.android.material.card.MaterialCardView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="20dp" app:cardCornerRadius="28dp" app:cardBackgroundColor="@color/design_secondary_button" app:cardElevation="0dp" app:strokeColor="@color/design_outline" app:strokeWidth="1dp">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:padding="4dp" android:baselineAligned="false">
+                    <com.google.android.material.card.MaterialCardView android:id="@+id/sumar_data" android:layout_width="0dp" android:layout_weight="1" android:layout_height="48dp" android:clickable="true" android:focusable="true" android:foreground="?attr/selectableItemBackground" app:cardCornerRadius="24dp" app:cardBackgroundColor="@color/design_secondary_button" app:cardElevation="0dp" app:strokeWidth="0dp">
+                        <TextView android:tag="operation_label" android:layout_width="match_parent" android:layout_height="match_parent" android:paddingHorizontal="2dp" android:gravity="center" android:text="@string/design_102" android:textSize="12sp" android:textStyle="bold" android:textColor="@color/design_muted" />
+                    </com.google.android.material.card.MaterialCardView>
+                    <com.google.android.material.card.MaterialCardView android:id="@+id/restar_data" android:layout_width="0dp" android:layout_weight="1" android:layout_height="48dp" android:clickable="true" android:focusable="true" android:foreground="?attr/selectableItemBackground" app:cardCornerRadius="24dp" app:cardBackgroundColor="@color/design_secondary_button" app:cardElevation="0dp" app:strokeWidth="0dp">
+                        <TextView android:tag="operation_label" android:layout_width="match_parent" android:layout_height="match_parent" android:paddingHorizontal="2dp" android:gravity="center" android:text="@string/design_103" android:textSize="12sp" android:textStyle="bold" android:textColor="@color/design_muted" />
+                    </com.google.android.material.card.MaterialCardView>
+                    <com.google.android.material.card.MaterialCardView android:id="@+id/multiplicar_data" android:layout_width="0dp" android:layout_weight="1" android:layout_height="48dp" android:clickable="true" android:focusable="true" android:foreground="?attr/selectableItemBackground" app:cardCornerRadius="24dp" app:cardBackgroundColor="@color/design_secondary_button" app:cardElevation="0dp" app:strokeWidth="0dp">
+                        <TextView android:tag="operation_label" android:layout_width="match_parent" android:layout_height="match_parent" android:paddingHorizontal="2dp" android:gravity="center" android:text="@string/stats_multiply_filter" android:textSize="12sp" android:textStyle="bold" android:textColor="@color/design_muted" />
+                    </com.google.android.material.card.MaterialCardView>
+                    <com.google.android.material.card.MaterialCardView android:id="@+id/division_data" android:layout_width="0dp" android:layout_weight="1" android:layout_height="48dp" android:clickable="true" android:focusable="true" android:foreground="?attr/selectableItemBackground" app:cardCornerRadius="24dp" app:cardBackgroundColor="@color/design_secondary_button" app:cardElevation="0dp" app:strokeWidth="0dp">
+                        <TextView android:tag="operation_label" android:layout_width="match_parent" android:layout_height="match_parent" android:paddingHorizontal="2dp" android:gravity="center" android:text="@string/division_title" android:textSize="12sp" android:textStyle="bold" android:textColor="@color/design_muted" />
+                    </com.google.android.material.card.MaterialCardView>
                 </LinearLayout>
-            </androidx.cardview.widget.CardView>
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/design_101" android:textSize="16sp" android:textColor="@color/design_ink" android:paddingTop="4dp" android:paddingBottom="4dp" />
-            <com.google.android.material.button.MaterialButton android:id="@+id/sumar_data" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:text="@string/design_102" android:textAllCaps="false" android:textSize="14sp" android:textColor="@color/design_accent" app:backgroundTint="@color/design_surface" app:cornerRadius="12dp" app:strokeWidth="1dp" app:strokeColor="@color/design_outline" />
-            <com.google.android.material.button.MaterialButton android:id="@+id/restar_data" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:text="@string/design_103" android:textAllCaps="false" android:textSize="14sp" android:textColor="@color/design_accent" app:backgroundTint="@color/design_surface" app:cornerRadius="12dp" app:strokeWidth="1dp" app:strokeColor="@color/design_outline" />
-            <com.google.android.material.button.MaterialButton android:id="@+id/multiplicar_data" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:text="@string/design_104" android:textAllCaps="false" android:textSize="14sp" android:textColor="@color/design_accent" app:backgroundTint="@color/design_surface" app:cornerRadius="12dp" app:strokeWidth="1dp" app:strokeColor="@color/design_outline" />
-            <com.google.android.material.button.MaterialButton android:id="@+id/division_data" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="48dp" android:text="@string/division_title" android:textAllCaps="false" android:textSize="14sp" android:textColor="@color/design_accent" app:backgroundTint="@color/design_surface" app:cornerRadius="12dp" app:strokeWidth="1dp" app:strokeColor="@color/design_outline" />
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/design_105" android:textSize="12sp" android:textColor="@color/design_ink" android:paddingTop="4dp" android:paddingBottom="4dp" android:id="@+id/userId" android:visibility="gone" />
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/design_106" android:textSize="12sp" android:textColor="@color/design_ink" android:paddingTop="4dp" android:paddingBottom="4dp" android:id="@+id/text_last_points" android:visibility="gone" />
-            <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/design_107" android:textSize="12sp" android:textColor="@color/design_ink" android:paddingTop="4dp" android:paddingBottom="4dp" android:id="@+id/text_best_points" android:visibility="gone" />
+            </com.google.android.material.card.MaterialCardView>
+
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="12dp" android:orientation="horizontal" android:gravity="center_vertical">
+                <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/stats_classification" android:textSize="18sp" android:textStyle="bold" android:fontFamily="@font/monserrat_alternates_medium" android:textColor="@color/design_ink" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:text="@string/stats_descending" android:textSize="12sp" android:gravity="end" android:textColor="@color/design_muted" />
+            </LinearLayout>
+<devpaul.business.piensarapido.ui.loading.StatsSkeletonLayout android:id="@+id/stats_ranking_skeleton" android:tag="ranking" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="240dp">
+<FrameLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="240dp">
+            <LinearLayout
+                android:id="@+id/stats_empty_state"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+
+                android:minHeight="240dp"
+                android:padding="24dp"
+                android:orientation="vertical"
+                android:gravity="center"
+                android:visibility="gone">
+                <ImageView
+                    android:layout_width="72dp"
+                    android:layout_height="72dp"
+                    android:padding="20dp"
+                    android:background="@drawable/logout_icon_background"
+                    android:src="@drawable/ic_leaderboard"
+                    android:importantForAccessibility="no"
+                    app:tint="@color/design_primary" />
+                <TextView
+                    android:id="@+id/stats_empty_title"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="16dp"
+                    android:gravity="center"
+                    android:text="@string/stats_no_scores_title"
+                    android:textSize="20sp"
+                    android:textStyle="bold"
+                    android:fontFamily="@font/monserrat_alternates_medium"
+                    android:textColor="@color/design_ink" />
+                <TextView
+                    android:id="@+id/stats_empty"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:gravity="center"
+                    android:text="@string/stats_no_scores_body"
+                    android:textSize="16sp"
+                    android:lineSpacingExtra="4dp"
+                    android:textColor="@color/design_muted" />
+            </LinearLayout>
+            <androidx.recyclerview.widget.RecyclerView android:id="@+id/stats_ranking" android:layout_width="match_parent" android:layout_height="wrap_content" android:nestedScrollingEnabled="false" /></FrameLayout></devpaul.business.piensarapido.ui.loading.StatsSkeletonLayout>
         </LinearLayout>
     </ScrollView>
-</FrameLayout>
+</LinearLayout>

@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="stats_heading">Estadísticas</string>
+    <string name="stats_your_score">Tu puntaje</string>
+    <string name="stats_history">Ver historial</string>
+    <string name="stats_last_attempt">Último intento</string>
+    <string name="stats_last_label">Último</string>
+    <string name="stats_best_label">Mejor</string>
+    <string name="stats_date_label">Fecha</string>
+    <string name="stats_ranking_title">Clasificación (mayor a menor)</string>
+    <string name="stats_ranking_latest">Último: %1$s · %2$s</string>
+    <string name="stats_points_short">pts</string>
+    <string name="stats_scores_loading">Cargando puntajes…</string>
+    <string name="stats_no_attempts">Aún no has jugado esta operación</string>
+    <string name="stats_ranking_empty">Aún no hay puntajes para esta operación.</string>
+    <string name="stats_scores_error">No se pudieron cargar los puntajes.</string>
+    <string name="stats_sign_in">Inicia sesión para consultar tus estadísticas.</string>
+    <string name="stats_summary_title">Resumen estadístico</string>
+    <string name="stats_accuracy">Precisión</string>
+    <string name="stats_accuracy_value">%1$d%%</string>
+    <string name="stats_correct">Correctas</string>
+    <string name="stats_incorrect">Incorrectas</string>
+    <string name="stats_student">Estudiante</string>
+    <string name="stats_total_questions">Total de preguntas</string>
+    <string name="stats_total_time">Tiempo total jugado</string>
+    <string name="stats_best_score">Mejor puntaje</string>
+    <string name="stats_seconds">%1$d segundos</string>
+    <string name="stats_points">%1$d puntos</string>
+    <string name="stats_summary_loading">Cargando tu resumen…</string>
+    <string name="stats_summary_empty">Juega una partida de esta operación para ver tu resumen.</string>
+    <string name="stats_summary_error">No se pudo cargar tu resumen.</string>
+    <string name="stats_chart_accessibility">Precisión: %1$d%%. %2$d respuestas correctas y %3$d incorrectas.</string>
+</resources>

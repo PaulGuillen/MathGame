@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<com.google.android.material.card.MaterialCardView xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto" android:id="@+id/ranking_card" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="10dp" app:cardCornerRadius="18dp" app:cardBackgroundColor="@color/design_surface" app:cardElevation="1dp" app:strokeWidth="1dp" app:strokeColor="@color/design_outline">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:padding="16dp">
+        <TextView android:id="@+id/ranking_position" android:layout_width="28dp" android:layout_height="28dp" android:background="@drawable/stats_rank_background" android:gravity="center" android:textSize="13sp" android:textColor="@color/design_on_container" />
+        <ImageView android:layout_width="32dp" android:layout_height="32dp" android:layout_marginStart="8dp" android:src="@drawable/user" android:importantForAccessibility="no" />
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginHorizontal="8dp" android:orientation="vertical">
+            <TextView android:id="@+id/ranking_name" android:layout_width="match_parent" android:layout_height="wrap_content" android:textSize="16sp" android:textStyle="bold" android:textColor="@color/design_ink" android:fontFamily="@font/monserrat_alternates_medium" />
+            <TextView android:id="@+id/ranking_latest" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="4dp" android:textSize="12sp" android:textColor="@color/design_muted" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="end">
+            <TextView android:id="@+id/ranking_points" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="24sp" android:textStyle="bold" android:textColor="@color/design_primary" />
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/stats_points_short" android:textSize="12sp" android:textColor="@color/design_muted" />
+        </LinearLayout>
+    </LinearLayout>
+</com.google.android.material.card.MaterialCardView>

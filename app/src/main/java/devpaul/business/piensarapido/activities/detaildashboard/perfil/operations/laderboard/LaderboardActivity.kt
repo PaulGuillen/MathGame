@@ -1,472 +1,140 @@
 package devpaul.business.piensarapido.activities.detaildashboard.perfil.operations.laderboard
 
-import android.annotation.SuppressLint
-import android.app.ProgressDialog
-import android.content.pm.ActivityInfo
 import android.graphics.Color
-import androidx.appcompat.app.AppCompatActivity
 import android.os.Bundle
-import android.util.Log
+import android.text.SpannableString
+import android.text.Spanned
+import android.text.style.RelativeSizeSpan
 import android.view.View
-import android.widget.Button
-import android.widget.LinearLayout
 import android.widget.TextView
-import androidx.constraintlayout.widget.ConstraintLayout
-import com.github.mikephil.charting.animation.Easing
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
 import com.github.mikephil.charting.charts.PieChart
-import com.github.mikephil.charting.components.Legend
 import com.github.mikephil.charting.data.PieData
 import com.github.mikephil.charting.data.PieDataSet
 import com.github.mikephil.charting.data.PieEntry
-import com.github.mikephil.charting.formatter.PercentFormatter
-import com.google.firebase.auth.FirebaseAuth
+import com.google.android.material.appbar.MaterialToolbar
 import com.google.firebase.auth.ktx.auth
-import com.google.firebase.firestore.FirebaseFirestore
+import com.google.firebase.firestore.ListenerRegistration
 import com.google.firebase.firestore.ktx.firestore
 import com.google.firebase.ktx.Firebase
-import devpaul.business.piensarapido.ui.error.showAppError
+import devpaul.business.piensarapido.Constants
 import devpaul.business.piensarapido.R
-import java.util.*
+import devpaul.business.piensarapido.activities.detaildashboard.perfil.operations.StatsOperation
+import devpaul.business.piensarapido.activities.detaildashboard.perfil.operations.StatsSummary
+import devpaul.business.piensarapido.activities.detaildashboard.perfil.operations.applyStatsSystemBars
+import devpaul.business.piensarapido.ui.error.showAppError
+import devpaul.business.piensarapido.ui.loading.StatsSkeletonLayout
 
 class LaderboardActivity : AppCompatActivity() {
+    private val listeners = mutableListOf<ListenerRegistration>()
+    private lateinit var operation: StatsOperation
+    private var summary = StatsSummary()
+    private var bestScore = 0L
+    private var active = false
 
-    var TAG = "Laderboard"
-
-    lateinit var auth: FirebaseAuth
-    lateinit var firestore: FirebaseFirestore
-    private val db = Firebase.firestore
-
-    @Suppress("DEPRECATION")
-    var progressDialog: ProgressDialog? = null
-
-    var textfullname : TextView? = null
-    var textnumberQuestion : TextView? = null
-    var TextIncorrect : TextView? = null
-    var textCorrect : TextView? = null
-    var textTimePlayed : TextView? = null
-    var textTipoOperacion : TextView? = null
-    var textbestPoints : TextView? = null
-    var btnBack: Button? = null
-
-    var pieChart : PieChart? = null
-
-
-    var linearnoData: LinearLayout? = null
-
-    var constraintData: ConstraintLayout? = null
-
-    @SuppressLint("SourceLockedOrientationActivity")
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContentView(R.layout.activity_laderboard)
-
-        //desactivar rotacion pantalla
-        requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
-
-        linearnoData = findViewById(R.id.linearlayout_nodata)
-
-        constraintData = findViewById(R.id.constraintdatageneral)
-
-        progressDialog = ProgressDialog(this)
-
-        auth = Firebase.auth
-
-        btnBack = findViewById(R.id.btn_back)
-        btnBack?.setOnClickListener {
-            onBackPressed()
+        setContentView(R.layout.activity_stats_summary)
+        operation = StatsOperation.fromType(intent.getStringExtra("type"))
+        findViewById<MaterialToolbar>(R.id.summary_toolbar).apply {
+            subtitle = getString(operation.title)
+            setNavigationOnClickListener { finish() }
         }
-
-
-        textfullname = findViewById(R.id.text_fullname)
-
-        textnumberQuestion = findViewById(R.id.text_number_questions)
-        TextIncorrect = findViewById(R.id.text_incorrect_general)
-        textCorrect = findViewById(R.id.text_correct_general)
-        textTimePlayed = findViewById(R.id.text_time_played)
-        textTipoOperacion = findViewById(R.id.text_tipo_operacion)
-        textbestPoints = findViewById(R.id.text_best_point)
-
-        pieChart = findViewById(R.id.pieChart)
-
-        getUserInformation()
-
-        initPieChart()
+        findViewById<PieChart>(R.id.summary_chart).apply {
+            description.isEnabled = false
+            legend.isEnabled = false
+            setDrawEntryLabels(false)
+            setTouchEnabled(false)
+            setDrawHoleEnabled(true)
+            holeRadius = 68f
+            transparentCircleRadius = 68f
+            setHoleColor(Color.TRANSPARENT)
+            setCenterTextColor(ContextCompat.getColor(this@LaderboardActivity, R.color.design_ink))
+            setCenterTextSize(15f)
+            setExtraOffsets(8f, 8f, 8f, 8f)
+        }
+        render()
+        applyStatsSystemBars()
     }
 
-    private fun getUserInformation(){
-
-        val idUser = intent.getStringExtra("userId")
-        val type = intent.getStringExtra("type")
-
-
-        if (type != null && type.equals("Suma", ignoreCase = true)) {
-            progressDialog!!.show()
-            progressDialog?.setContentView(R.layout.charge_dialog)
-            Objects.requireNonNull(progressDialog!!.window)?.setBackgroundDrawableResource(android.R.color.transparent)
-            db.collection("AllResultsSum").whereEqualTo("userId", idUser).get()
-                .addOnSuccessListener { dataSnapshot ->
-
-                    var sumQuestions = 0
-                    var correctAnswers = 0
-                    var incorrectAnswers = 0
-                    var timeplayed = 0
-
-                    if (!dataSnapshot.isEmpty){
-
-                        for (data in dataSnapshot.documents) {
-                            progressDialog?.dismiss()
-
-                            val name = data.getString("name").orEmpty()
-                            val lastname = data.getString("lastname").orEmpty()
-                            val type = data.getString("type").orEmpty()
-                            val bestPoints = (data.getLong("bestPoints") ?: 0L).toInt()
-
-                            sumQuestions += (data.getLong("numberofQuestions") ?: 0L).toInt()
-                            correctAnswers += (data.getLong("correctAnswers") ?: 0L).toInt()
-                            incorrectAnswers += (data.getLong("incorrectAnswers") ?: 0L).toInt()
-                            timeplayed += (data.getLong("timePlayed") ?: 0L).toInt()
-
-                            textTipoOperacion?.text = type
-                            textfullname?.text = listOf(name, lastname).filter { it.isNotBlank() }.joinToString(" ")
-                            textnumberQuestion?.text = sumQuestions.toString()
-                            TextIncorrect?.text = incorrectAnswers.toString()
-                            textCorrect?.text = correctAnswers.toString()
-                            textTimePlayed?.text = "$timeplayed\rSegundos"
-                            textbestPoints?.text = "$bestPoints\rpuntos"
-
-
-                            pieChart?.setUsePercentValues(true)
-                            val dataEntries = ArrayList<PieEntry>()
-                            dataEntries.add(PieEntry(textCorrect?.text.toString().toFloat(), "Correctas"))
-                            dataEntries.add(PieEntry(TextIncorrect?.text.toString().toFloat(), "Incorrectas"))
-
-                            val colors: ArrayList<Int> = ArrayList()
-                            colors.add(Color.parseColor("#4DD0E1"))
-                            colors.add(Color.parseColor("#FFF176"))
-
-                            val dataSet = PieDataSet(dataEntries, "")
-                            val datachart = PieData(dataSet)
-                            datachart.setValueTextSize(15f)
-
-                            // In Percentage
-                            datachart.setValueFormatter(PercentFormatter())
-                            dataSet.sliceSpace = 3f
-                            dataSet.colors = colors
-                            pieChart?.data = datachart
-                            datachart.setValueTextSize(15f)
-                            pieChart?.setExtraOffsets(5f, 10f, 5f, 5f)
-                            pieChart?.animateY(1400, Easing.EaseInOutQuad)
-
-                            //create hole in center
-                            pieChart?.holeRadius = 58f
-                            pieChart?.transparentCircleRadius = 61f
-                            pieChart?.isDrawHoleEnabled = true
-                            pieChart?.setHoleColor(Color.WHITE)
-
-
-                            //add text in cente
-                            pieChart?.setDrawCenterText(true)
-                            pieChart?.centerText = "EstadÃ­stica"
-                            pieChart?.setCenterTextSize(15f)
-                            pieChart?.invalidate()
-
-                        }
-                    }else{
-                        progressDialog?.dismiss()
-                        linearnoData?.visibility = View.VISIBLE
-                        constraintData?.visibility = View.GONE
-                        Log.v(TAG,"No data found: $sumQuestions")
-                    }
-
-                }.addOnFailureListener { error ->
-                    showAppError(error)
-                    linearnoData?.visibility = View.VISIBLE
-                    constraintData?.visibility = View.GONE
-                    progressDialog?.dismiss()
-                    Log.v(TAG,"No data found $error")
-                }
+    override fun onStart() {
+        super.onStart()
+        active = true
+        val user = Firebase.auth.currentUser
+        findViewById<StatsSkeletonLayout>(R.id.summary_skeleton).setLoading(true)
+        text(R.id.summary_student, user?.displayName.orEmpty().ifBlank { getString(R.string.settings_user) })
+        if (user == null) {
+            findViewById<StatsSkeletonLayout>(R.id.summary_skeleton).setLoading(false)
+            findViewById<View>(R.id.summary_state).visibility = View.VISIBLE
+            text(R.id.summary_state, getString(R.string.stats_sign_in))
+            return
         }
-
-        if (type != null && type.equals("Resta", ignoreCase = true)) {
-            progressDialog!!.show()
-            progressDialog?.setContentView(R.layout.charge_dialog)
-            Objects.requireNonNull(progressDialog!!.window)?.setBackgroundDrawableResource(android.R.color.transparent)
-            db.collection("AllResultsRest").whereEqualTo("userId", idUser).get()
-                .addOnSuccessListener { dataSnapshot ->
-
-                    var sumQuestions = 0
-                    var correctAnswers = 0
-                    var incorrectAnswers = 0
-                    var timeplayed = 0
-
-                    if (!dataSnapshot.isEmpty){
-
-                        for (data in dataSnapshot.documents) {
-                            progressDialog?.dismiss()
-
-                            val name = data.getString("name").orEmpty()
-                            val lastname = data.getString("lastname").orEmpty()
-                            val type = data.getString("type").orEmpty()
-                            val bestPoints = (data.getLong("bestPoints") ?: 0L).toInt()
-
-                            sumQuestions += (data.getLong("numberofQuestions") ?: 0L).toInt()
-                            correctAnswers += (data.getLong("correctAnswers") ?: 0L).toInt()
-                            incorrectAnswers += (data.getLong("incorrectAnswers") ?: 0L).toInt()
-                            timeplayed += (data.getLong("timePlayed") ?: 0L).toInt()
-
-                            textTipoOperacion?.text = type
-                            textfullname?.text = listOf(name, lastname).filter { it.isNotBlank() }.joinToString(" ")
-                            textnumberQuestion?.text = sumQuestions.toString()
-                            TextIncorrect?.text = incorrectAnswers.toString()
-                            textCorrect?.text = correctAnswers.toString()
-                            textTimePlayed?.text = "$timeplayed\rSegundos"
-                            textbestPoints?.text = "$bestPoints\rpuntos"
-
-
-                            pieChart?.setUsePercentValues(true)
-                            val dataEntries = ArrayList<PieEntry>()
-                            dataEntries.add(PieEntry(textCorrect?.text.toString().toFloat(), "Correctas"))
-                            dataEntries.add(PieEntry(TextIncorrect?.text.toString().toFloat(), "Incorrectas"))
-
-                            val colors: ArrayList<Int> = ArrayList()
-                            colors.add(Color.parseColor("#4DD0E1"))
-                            colors.add(Color.parseColor("#FFF176"))
-
-                            val dataSet = PieDataSet(dataEntries, "")
-                            val datachart = PieData(dataSet)
-                            datachart.setValueTextSize(15f)
-
-                            // In Percentage
-                            datachart.setValueFormatter(PercentFormatter())
-                            dataSet.sliceSpace = 3f
-                            dataSet.colors = colors
-                            pieChart?.data = datachart
-                            datachart.setValueTextSize(15f)
-                            pieChart?.setExtraOffsets(5f, 10f, 5f, 5f)
-                            pieChart?.animateY(1400, Easing.EaseInOutQuad)
-
-                            //create hole in center
-                            pieChart?.holeRadius = 58f
-                            pieChart?.transparentCircleRadius = 61f
-                            pieChart?.isDrawHoleEnabled = true
-                            pieChart?.setHoleColor(Color.WHITE)
-
-
-                            //add text in cente
-                            pieChart?.setDrawCenterText(true)
-                            pieChart?.centerText = "EstadÃ­stica"
-                            pieChart?.setCenterTextSize(15f)
-                            pieChart?.invalidate()
-
-                        }
-                    }else{
-                        progressDialog?.dismiss()
-                        linearnoData?.visibility = View.VISIBLE
-                        constraintData?.visibility = View.GONE
-                        Log.v(TAG,"No data found: $sumQuestions")
-                    }
-
-                }.addOnFailureListener { error ->
+        findViewById<View>(R.id.summary_state).visibility = View.GONE
+        listeners += Firebase.firestore.collection(Constants.PATH_USERS).document(user.uid)
+            .addSnapshotListener { document, _ ->
+                if (!active) return@addSnapshotListener
+                val name = listOfNotNull(document?.getString("name"), document?.getString("lastname"))
+                    .filter { it.isNotBlank() }.joinToString(" ")
+                if (name.isNotBlank()) text(R.id.summary_student, name)
+            }
+        listeners += Firebase.firestore.collection(operation.pointsPath).document(user.uid)
+            .addSnapshotListener { document, _ ->
+                if (!active) return@addSnapshotListener
+                bestScore = (document?.get("bestPoints") as? Number)?.toLong() ?: 0
+                text(R.id.summary_best, getString(R.string.stats_points, maxOf(bestScore, summary.best)))
+            }
+        listeners += Firebase.firestore.collection(operation.resultsPath).whereEqualTo("userId", user.uid)
+            .addSnapshotListener { result, error ->
+                if (!active) return@addSnapshotListener
+                findViewById<StatsSkeletonLayout>(R.id.summary_skeleton).setLoading(false)
+                if (error != null) {
+                    text(R.id.summary_state, getString(R.string.stats_summary_error))
+                    findViewById<View>(R.id.summary_state).visibility = View.VISIBLE
                     showAppError(error)
-                    linearnoData?.visibility = View.VISIBLE
-                    constraintData?.visibility = View.GONE
-                    progressDialog?.dismiss()
-                    Log.v(TAG,"No data found $error")
+                } else {
+                    summary = StatsSummary.fromResults(result?.documents.orEmpty().mapNotNull { it.data })
+                    text(R.id.summary_state, getString(R.string.stats_summary_empty))
+                    findViewById<View>(R.id.summary_state).visibility = if (result == null || result.isEmpty) View.VISIBLE else View.GONE
+                    render()
                 }
-        }
-
-        if (type != null && type.equals("Multiplicacion", ignoreCase = true)) {
-            progressDialog!!.show()
-            progressDialog?.setContentView(R.layout.charge_dialog)
-            Objects.requireNonNull(progressDialog!!.window)?.setBackgroundDrawableResource(android.R.color.transparent)
-            db.collection("AllResultsMul").whereEqualTo("userId", idUser).get()
-                .addOnSuccessListener { dataSnapshot ->
-
-                    var sumQuestions = 0
-                    var correctAnswers = 0
-                    var incorrectAnswers = 0
-                    var timeplayed = 0
-
-                    if (!dataSnapshot.isEmpty){
-
-                        for (data in dataSnapshot.documents) {
-                            progressDialog?.dismiss()
-
-                            val name = data.getString("name").orEmpty()
-                            val lastname = data.getString("lastname").orEmpty()
-                            val type = data.getString("type").orEmpty()
-                            val bestPoints = (data.getLong("bestPoints") ?: 0L).toInt()
-
-                            sumQuestions += (data.getLong("numberofQuestions") ?: 0L).toInt()
-                            correctAnswers += (data.getLong("correctAnswers") ?: 0L).toInt()
-                            incorrectAnswers += (data.getLong("incorrectAnswers") ?: 0L).toInt()
-                            timeplayed += (data.getLong("timePlayed") ?: 0L).toInt()
-
-                            textTipoOperacion?.text = type
-                            textfullname?.text = listOf(name, lastname).filter { it.isNotBlank() }.joinToString(" ")
-                            textnumberQuestion?.text = sumQuestions.toString()
-                            TextIncorrect?.text = incorrectAnswers.toString()
-                            textCorrect?.text = correctAnswers.toString()
-                            textTimePlayed?.text = "$timeplayed\rSegundos"
-                            textbestPoints?.text = "$bestPoints\rpuntos"
-
-
-                            pieChart?.setUsePercentValues(true)
-                            val dataEntries = ArrayList<PieEntry>()
-                            dataEntries.add(PieEntry(textCorrect?.text.toString().toFloat(), "Correctas"))
-                            dataEntries.add(PieEntry(TextIncorrect?.text.toString().toFloat(), "Incorrectas"))
-
-                            val colors: ArrayList<Int> = ArrayList()
-                            colors.add(Color.parseColor("#4DD0E1"))
-                            colors.add(Color.parseColor("#FFF176"))
-
-                            val dataSet = PieDataSet(dataEntries, "")
-                            val datachart = PieData(dataSet)
-                            datachart.setValueTextSize(15f)
-
-                            // In Percentage
-                            datachart.setValueFormatter(PercentFormatter())
-                            dataSet.sliceSpace = 3f
-                            dataSet.colors = colors
-                            pieChart?.data = datachart
-                            datachart.setValueTextSize(15f)
-                            pieChart?.setExtraOffsets(5f, 10f, 5f, 5f)
-                            pieChart?.animateY(1400, Easing.EaseInOutQuad)
-
-                            //create hole in center
-                            pieChart?.holeRadius = 58f
-                            pieChart?.transparentCircleRadius = 61f
-                            pieChart?.isDrawHoleEnabled = true
-                            pieChart?.setHoleColor(Color.WHITE)
-
-
-                            //add text in cente
-                            pieChart?.setDrawCenterText(true)
-                            pieChart?.centerText = "EstadÃ­stica"
-                            pieChart?.setCenterTextSize(15f)
-                            pieChart?.invalidate()
-
-                        }
-                    }else{
-                        progressDialog?.dismiss()
-                        linearnoData?.visibility = View.VISIBLE
-                        constraintData?.visibility = View.GONE
-                        Log.v(TAG,"No data found: $sumQuestions")
-                    }
-
-                }.addOnFailureListener { error ->
-                    showAppError(error)
-                    linearnoData?.visibility = View.VISIBLE
-                    constraintData?.visibility = View.GONE
-                    progressDialog?.dismiss()
-                    Log.v(TAG,"No data found $error")
-                }
-        }
-
-        if (type != null && type.equals("division", ignoreCase = true)) {
-            progressDialog!!.show()
-            progressDialog?.setContentView(R.layout.charge_dialog)
-            Objects.requireNonNull(progressDialog!!.window)?.setBackgroundDrawableResource(android.R.color.transparent)
-            db.collection("AllResultsDiv").whereEqualTo("userId", idUser).get()
-                .addOnSuccessListener { dataSnapshot ->
-
-                    var sumQuestions = 0
-                    var correctAnswers = 0
-                    var incorrectAnswers = 0
-                    var timeplayed = 0
-
-                    if (!dataSnapshot.isEmpty){
-
-                        for (data in dataSnapshot.documents) {
-                            progressDialog?.dismiss()
-
-                            val name = data.getString("name").orEmpty()
-                            val lastname = data.getString("lastname").orEmpty()
-                            val type = data.getString("type").orEmpty()
-                            val bestPoints = (data.getLong("bestPoints") ?: 0L).toString()
-
-                            sumQuestions += (data.getLong("numberofQuestions") ?: 0L).toInt()
-                            correctAnswers += (data.getLong("correctAnswers") ?: 0L).toInt()
-                            incorrectAnswers += (data.getLong("incorrectAnswers") ?: 0L).toInt()
-                            timeplayed += (data.getLong("timePlayed") ?: 0L).toInt()
-
-                            textTipoOperacion?.text = type
-                            textfullname?.text = listOf(name, lastname).filter { it.isNotBlank() }.joinToString(" ")
-                            textnumberQuestion?.text = sumQuestions.toString()
-                            TextIncorrect?.text = incorrectAnswers.toString()
-                            textCorrect?.text = correctAnswers.toString()
-                            textTimePlayed?.text = "$timeplayed\rSegundos"
-                            textbestPoints?.text = bestPoints
-
-
-                            pieChart?.setUsePercentValues(true)
-                            val dataEntries = ArrayList<PieEntry>()
-                            dataEntries.add(PieEntry(textCorrect?.text.toString().toFloat(), "Correctas"))
-                            dataEntries.add(PieEntry(TextIncorrect?.text.toString().toFloat(), "Incorrectas"))
-
-                            val colors: ArrayList<Int> = ArrayList()
-                            colors.add(Color.parseColor("#4DD0E1"))
-                            colors.add(Color.parseColor("#FFF176"))
-
-                            val dataSet = PieDataSet(dataEntries, "")
-                            val datachart = PieData(dataSet)
-                            datachart.setValueTextSize(15f)
-
-                            // In Percentage
-                            datachart.setValueFormatter(PercentFormatter())
-                            dataSet.sliceSpace = 3f
-                            dataSet.colors = colors
-                            pieChart?.data = datachart
-                            datachart.setValueTextSize(15f)
-                            pieChart?.setExtraOffsets(5f, 10f, 5f, 5f)
-                            pieChart?.animateY(1400, Easing.EaseInOutQuad)
-
-                            //create hole in center
-                            pieChart?.holeRadius = 58f
-                            pieChart?.transparentCircleRadius = 61f
-                            pieChart?.isDrawHoleEnabled = true
-                            pieChart?.setHoleColor(Color.WHITE)
-
-
-                            //add text in cente
-                            pieChart?.setDrawCenterText(true)
-                            pieChart?.centerText = "EstadÃ­stica"
-                            pieChart?.setCenterTextSize(15f)
-                            pieChart?.invalidate()
-
-                        }
-                    }else{
-                        progressDialog?.dismiss()
-                        linearnoData?.visibility = View.VISIBLE
-                        constraintData?.visibility = View.GONE
-                        Log.v(TAG,"No data found: $sumQuestions")
-                    }
-
-                }.addOnFailureListener { error ->
-                    showAppError(error)
-                    linearnoData?.visibility = View.VISIBLE
-                    constraintData?.visibility = View.GONE
-                    progressDialog?.dismiss()
-                    Log.v(TAG,"No data found $error")
-                }
-        }
+            }
     }
 
-    private fun initPieChart() {
-        pieChart?.setUsePercentValues(true)
-        pieChart?.description?.text = ""
-        //hollow pie chart
-        pieChart?.isDrawHoleEnabled = false
-        pieChart?.setTouchEnabled(false)
-        pieChart?.setDrawEntryLabels(false)
-        //adding padding
-        pieChart?.setExtraOffsets(20f, 0f, 20f, 20f)
-        pieChart?.setUsePercentValues(true)
-        pieChart?.isRotationEnabled = false
-        pieChart?.setDrawEntryLabels(false)
-        pieChart?.legend?.orientation = Legend.LegendOrientation.VERTICAL
-        pieChart?.legend?.isWordWrapEnabled = true
-
+    override fun onStop() {
+        active = false
+        listeners.forEach { it.remove() }
+        listeners.clear()
+        super.onStop()
     }
 
+    private fun render() {
+        text(R.id.summary_correct, summary.correct.toString())
+        text(R.id.summary_incorrect, summary.incorrect.toString())
+        text(R.id.summary_questions, summary.questions.toString())
+        text(R.id.summary_seconds, getString(R.string.stats_seconds, summary.seconds))
+        text(R.id.summary_best, getString(R.string.stats_points, maxOf(bestScore, summary.best)))
+        val chart = findViewById<PieChart>(R.id.summary_chart)
+        val empty = summary.correct + summary.incorrect == 0L
+        val entries = if (empty) listOf(PieEntry(1f)) else listOf(
+            PieEntry(summary.correct.toFloat()), PieEntry(summary.incorrect.toFloat())
+        )
+        val dataset = PieDataSet(entries, "").apply {
+            colors = if (empty) listOf(ContextCompat.getColor(this@LaderboardActivity, R.color.design_outline)) else listOf(
+                ContextCompat.getColor(this@LaderboardActivity, R.color.design_success),
+                ContextCompat.getColor(this@LaderboardActivity, R.color.design_error_container)
+            )
+            setDrawValues(false)
+            sliceSpace = 0f
+        }
+        val percentage = getString(R.string.stats_accuracy_value, summary.accuracy)
+        chart.centerText = SpannableString(percentage + "\n" + getString(R.string.stats_accuracy)).apply {
+            setSpan(RelativeSizeSpan(2f), 0, percentage.length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        }
+        chart.contentDescription = getString(R.string.stats_chart_accessibility, summary.accuracy, summary.correct, summary.incorrect)
+        chart.data = PieData(dataset)
+        chart.invalidate()
+    }
+
+    private fun text(id: Int, value: String) { findViewById<TextView>(id).text = value }
 }
