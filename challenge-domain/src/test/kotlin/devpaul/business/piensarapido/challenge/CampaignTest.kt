@@ -9,6 +9,41 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class CampaignTest {
+    @Test fun regularRoundsHaveThreeLivesAndCannotPassAfterLosingAllOfThem() {
+        for (id in listOf(0, 1, 4, 8)) {
+            val game = session(id)
+            assertEquals(3, game.state.hearts)
+            repeat(3) { index ->
+                val token = game.state.token
+                game.submit(-1, token); game.submit(-1, token)
+                assertEquals(2 - index, game.state.hearts)
+                assertEquals(index + 1, game.state.errors.size)
+                if (index < 2) { assertEquals(Phase.FEEDBACK, game.state.phase); game.next() }
+            }
+            assertEquals(Phase.FINISHED, game.state.phase); assertEquals(0, game.state.stars)
+        }
+        val lateFailure = session(3)
+        repeat(12) { lateFailure.submit(lateFailure.state.question.answer, lateFailure.state.token); lateFailure.next() }
+        repeat(3) { lateFailure.submit(-1, lateFailure.state.token); lateFailure.next() }
+        assertEquals(0, lateFailure.state.hearts); assertEquals(0, lateFailure.state.stars)
+        val survival = session(7)
+        assertEquals(1, survival.state.hearts)
+        repeat(8) { survival.submit(survival.state.question.answer, survival.state.token); survival.next() }
+        survival.submit(-1, survival.state.token)
+        assertEquals(0, survival.state.hearts); assertEquals(1, survival.state.stars)
+    }
+    @Test fun aQuestionTimeoutConsumesOneLifeAndPauseConsumesNone() {
+        val clock = Clock(); val game = session(1, clock)
+        val staleToken = game.state.token
+        clock.time += 15000; game.tick()
+        assertEquals(2, game.state.hearts)
+        game.submit(game.state.question.answer, staleToken)
+        assertEquals(2, game.state.hearts); assertEquals(1, game.state.errors.size)
+        game.next(); game.pause(); clock.time += 60000; game.tick()
+        assertEquals(2, game.state.hearts)
+        game.resume(); clock.time += 15000; game.tick()
+        assertEquals(1, game.state.hearts)
+    }
     private class Clock : MonotonicClock { var time = 0L; override fun now() = time }
     private fun session(id: Int, clock: Clock = Clock()) = Session(Campaign.levels[id], clock, Generator(Random(42))).also { it.resume() }
     @Test fun completeEntireOfflineCampaignUsingSharedConfigurations() {
@@ -176,7 +211,7 @@ class CampaignTest {
     }
     @Test fun sprintErrorsNeverCreateNegativeDebt() {
         val clock = Clock(); val game = session(4, clock)
-        repeat(3) { game.submit(-1, game.state.token); game.next() }
+        repeat(2) { game.submit(-1, game.state.token); game.next() }
         assertEquals(0, game.state.netCorrect)
         repeat(8) { game.submit(game.state.question.answer, game.state.token); game.next() }
         clock.time += 60000; game.tick()

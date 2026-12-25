@@ -6,6 +6,7 @@ enum class Operation(val symbol: String) { SUM("+"), REST("−"), MULT("×"), DI
 enum class Mode { BEGINNER, INTERMEDIATE, ADVANCED, EXPERT, SPRINT, MEMORY, HIDDEN, SURVIVAL, FRENZY, BOSS }
 data class World(val name: String, val boss: String, val operation: Operation? = null)
 data class Level(val id: Int, val world: Int, val number: Int, val mode: Mode, val questions: Int, val seconds: Int) {
+    val startingHearts get() = if (mode == Mode.SURVIVAL) 1 else 3
     val maxHp get() = when (world) { 1 -> 1200; 2 -> 1500; 3 -> 1800; 4 -> 2000; 5 -> 2400; 6 -> 3000; else -> 1000 }
     val hit get() = when (world) { 1 -> 75; 2 -> 90; 3 -> 110; 4 -> 120; 5 -> 145; 6 -> 180; else -> 60 }
     val critical get() = when (world) { 1 -> 120; 2 -> 150; 3 -> 180; 4 -> 200; 5 -> 240; 6 -> 300; else -> 100 }
