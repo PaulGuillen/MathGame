@@ -5,6 +5,7 @@ import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.os.SystemClock
+import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.lifecycle.Lifecycle
@@ -31,6 +32,13 @@ import java.io.File
 
 @RunWith(AndroidJUnit4::class)
 class ChallengeFlowTest {
+    private fun answerButtons(group: ViewGroup): List<MaterialButton> = (0 until group.childCount).flatMap { index ->
+        when (val child = group.getChildAt(index)) {
+            is MaterialButton -> listOf(child)
+            is ViewGroup -> answerButtons(child)
+            else -> emptyList()
+        }
+    }
     @Test fun rotationBackgroundAndFullBeginnerRound() {
         val context = InstrumentationRegistry.getInstrumentation().targetContext
         // Preserve existing real progress, including guests, after the test.
@@ -55,7 +63,7 @@ class ChallengeFlowTest {
                         val vm = ViewModelProvider(it).get(ChallengeViewModel::class.java)
                         val answer = vm.state.value!!.question.answer.toString()
                         val options = it.findViewById<LinearLayout>(R.id.challenge_options)
-                        (0 until options.childCount).map { i -> options.getChildAt(i) as MaterialButton }.first { b -> b.text.toString() == answer }.performClick()
+                        answerButtons(options).first { b -> b.text.toString() == answer }.performClick()
                         assertEquals(index + 1, vm.state.value!!.correct)
                         if (index < 4) it.findViewById<MaterialButton>(R.id.challenge_next).performClick()
                         else { correct = vm.state.value!!.correct; assertEquals(Phase.FINISHED, vm.state.value!!.phase); assertEquals(3, vm.state.value!!.stars) }
@@ -123,7 +131,8 @@ class ChallengeFlowTest {
             scenario.onActivity { it.findViewById<BottomNavigationView>(R.id.bottom_navigation).selectedItemId = R.id.nav_challenge }
             InstrumentationRegistry.getInstrumentation().waitForIdleSync()
             scenario.onActivity {
-                assertTrue(it.findViewById<LinearLayout>(R.id.challenge_map).childCount > 40)
+                val map = it.findViewById<ViewGroup>(R.id.challenge_map)
+                assertEquals(10, (0 until map.childCount).count { index -> map.getChildAt(index).contentDescription?.startsWith("Nivel ") == true })
                 val view = it.window.decorView
                 val bitmap = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888)
                 view.draw(Canvas(bitmap))
@@ -145,7 +154,8 @@ class ChallengeFlowTest {
         instrumentation.runOnMainSync {
             val main = ActivityLifecycleMonitorRegistry.getInstance().getActivitiesInStage(Stage.RESUMED).filterIsInstance<MainActivity>().single()
             assertEquals(R.id.nav_challenge, main.findViewById<BottomNavigationView>(R.id.bottom_navigation).selectedItemId)
-            assertTrue(main.findViewById<LinearLayout>(R.id.challenge_map).childCount > 40)
+            val map = main.findViewById<ViewGroup>(R.id.challenge_map)
+            assertEquals(10, (0 until map.childCount).count { index -> map.getChildAt(index).contentDescription?.startsWith("Nivel ") == true })
             main.finish()
         }
     }
