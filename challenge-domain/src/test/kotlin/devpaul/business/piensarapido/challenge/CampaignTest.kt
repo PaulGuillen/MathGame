@@ -27,11 +27,11 @@ class CampaignTest {
             assertEquals(3, game.state.stars)
             progress = progress.record(level.id, game.state.stars, game.state.score).claim(level.id)
         }
-        assertEquals(3000, progress.xp); assertEquals(320, progress.gems)
-        assertEquals(120, progress.best.values.sumOf { it.stars })
+        assertEquals(5250, progress.xp); assertEquals(560, progress.gems)
+        assertEquals(210, progress.best.values.sumOf { it.stars })
     }
-    @Test fun allFortyConfigurations() {
-        assertEquals(40, Campaign.levels.size)
+    @Test fun allSeventyConfigurations() {
+        assertEquals(70, Campaign.levels.size)
         Campaign.levels.forEachIndexed { id, level ->
             assertEquals(id, level.id); assertEquals(id / 10, level.world); assertEquals(id % 10 + 1, level.number)
             assertEquals(Mode.values()[id % 10], level.mode)
@@ -39,8 +39,23 @@ class CampaignTest {
             assertEquals(if (id % 10 == 0) 0 else 1, if (level.seconds == 0) 0 else 1)
         }
     }
+    @Test fun newBossPhasesAndOptions() {
+        val generator = Generator(Random(11))
+        listOf(2000, 2400, 3000).forEachIndexed { offset, maximum ->
+            val level = Campaign.levels[49 + offset * 10]
+            assertEquals(maximum, session(level.id).state.hp)
+            assertEquals(2, level.difficulty(0, maximum / 2 + 1))
+            assertEquals(3, level.difficulty(1, maximum / 2))
+            repeat(20) {
+                val q = generator.encounter(level, it, maximum / 2)
+                assertEquals(4, q.options.distinct().size)
+                assertTrue(q.answer in q.options)
+                assertTrue(q.text.contains("("))
+            }
+        }
+    }
     @Test fun starBoundariesWithoutRounding() {
-        for (world in 0..3) {
+        for (world in Campaign.worlds.indices) {
             assertEquals(1, Campaign.stars(Campaign.levels[world * 10], 4, 1))
             assertEquals(2, Campaign.stars(Campaign.levels[world * 10 + 1], 9, 1))
             for (number in listOf(0, 1, 2, 3, 5, 6, 8)) {

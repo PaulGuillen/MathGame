@@ -4,13 +4,13 @@ import kotlin.random.Random
 
 enum class Operation(val symbol: String) { SUM("+"), REST("−"), MULT("×"), DIV("÷") }
 enum class Mode { BEGINNER, INTERMEDIATE, ADVANCED, EXPERT, SPRINT, MEMORY, HIDDEN, SURVIVAL, FRENZY, BOSS }
-data class World(val name: String, val boss: String, val operation: Operation)
+data class World(val name: String, val boss: String, val operation: Operation? = null)
 data class Level(val id: Int, val world: Int, val number: Int, val mode: Mode, val questions: Int, val seconds: Int) {
-    val maxHp get() = when (world) { 1 -> 1200; 2 -> 1500; 3 -> 1800; else -> 1000 }
-    val hit get() = when (world) { 1 -> 75; 2 -> 90; 3 -> 110; else -> 60 }
-    val critical get() = when (world) { 1 -> 120; 2 -> 150; 3 -> 180; else -> 100 }
+    val maxHp get() = when (world) { 1 -> 1200; 2 -> 1500; 3 -> 1800; 4 -> 2000; 5 -> 2400; 6 -> 3000; else -> 1000 }
+    val hit get() = when (world) { 1 -> 75; 2 -> 90; 3 -> 110; 4 -> 120; 5 -> 145; 6 -> 180; else -> 60 }
+    val critical get() = when (world) { 1 -> 120; 2 -> 150; 3 -> 180; 4 -> 200; 5 -> 240; 6 -> 300; else -> 100 }
     val globalTimer get() = mode == Mode.SPRINT || mode == Mode.BOSS
-    fun difficulty(index: Int, hp: Int = 1000) = when (mode) {
+    fun difficulty(index: Int, hp: Int = maxHp) = when (mode) {
         Mode.BEGINNER -> 0
         Mode.ADVANCED, Mode.SURVIVAL -> 2
         Mode.EXPERT -> 3
@@ -21,8 +21,10 @@ data class Level(val id: Int, val world: Int, val number: Int, val mode: Mode, v
     fun questionMillis(index: Int): Long = (if (mode == Mode.FRENZY) listOf(12, 10, 8, 6)[index / 5] else seconds) * 1000L
 }
 object Campaign {
-    val worlds = listOf(World("Valle de los números", "Sumatron", Operation.SUM), World("Desierto perdido", "Minus", Operation.REST), World("Volcán matemático", "Multiplex", Operation.MULT), World("Reino de hielo", "Divisor", Operation.DIV))
-    val levels = (0..3).flatMap { world -> Mode.values().mapIndexed { i, mode ->
+    val worlds = listOf(World("Valle de los números", "Sumatron", Operation.SUM), World("Desierto perdido", "Minus", Operation.REST), World("Volcán matemático", "Multiplex", Operation.MULT), World("Reino de hielo", "Divisor", Operation.DIV),
+        World("Tormenta numérica", "Voltrix"), World("Reino del caos", "Caosión"),
+        World("Olimpo matemático", "Áureon"))
+    val levels = worlds.indices.flatMap { world -> Mode.values().mapIndexed { i, mode ->
         Level(world * 10 + i, world, i + 1, mode, listOf(5, 10, 10, 15, Int.MAX_VALUE, 10, 10, 15, 20, 20)[i], listOf(0, 15, 12, 10, 60, 10, 12, 8, 12, 120)[i])
     } }
     fun stars(level: Level, correct: Int, errors: Int, hearts: Int = 0, won: Boolean = false, sprintNet: Int = (correct - errors).coerceAtLeast(0)): Int = when (level.mode) {
@@ -60,6 +62,40 @@ data class Question(val text: String, val answer: Int, val options: List<Int>, v
 data class Calibration(val maximum: List<Int> = listOf(9, 99, 999, 9999), val factorA: List<Int> = listOf(5, 10, 25, 99), val factorB: List<Int> = listOf(5, 10, 12, 25))
 class Generator(private val random: Random = Random.Default, private val calibration: Calibration = Calibration()) {
     private var previous = ""
+    fun encounter(level: Level, index: Int, hp: Int): Question {
+        val difficulty = level.difficulty(index, hp)
+        val boss = level.mode == Mode.BOSS
+        val hidden = level.mode == Mode.HIDDEN
+        val fixed = Campaign.worlds[level.world].operation
+        if (fixed != null) return next(fixed, difficulty, hidden || (boss && index % 3 == 2), boss && index % 3 == 1)
+        val operation = Operation.values()[(index + level.id) % 4]
+        if (hidden || (level.world == 4 && !boss) || (level.world == 6 && !boss && index % 2 == 0)) {
+            return next(operation, difficulty, hidden)
+        }
+        return combined(level.world, difficulty, index)
+    }
+
+    // Build the dividend from its quotient so no answer needs rounding.
+    private fun combined(world: Int, difficulty: Int, index: Int): Question {
+        val limit = calibration.factorA[difficulty]
+        while (true) {
+            val a = random.nextInt(2, limit + 1)
+            val b = random.nextInt(2, calibration.factorB[difficulty] + 1)
+            val c = random.nextInt(2, 6 + difficulty * 2)
+            val (expression, answer) = when ((index + world - 4) % 4) {
+                0 -> "($a + $b) × $c" to (a + b) * c
+                1 -> "(${a * b} ÷ $b) + $c" to a + c
+                2 -> "(${a + b} − $b) × $c" to a * c
+                else -> "(${a * c} ÷ $c) × $b" to a * b
+            }
+            val solution = "$expression = $answer"
+            if (solution == previous) continue
+            previous = solution
+            val options = listOf(answer, answer + 1, answer + c, answer - 1).shuffled(random)
+            return Question("$expression = ?", answer, options, solution)
+        }
+    }
+
     fun next(operation: Operation, difficulty: Int, hidden: Boolean = false, truth: Boolean = false): Question {
         var q: Question
         do {

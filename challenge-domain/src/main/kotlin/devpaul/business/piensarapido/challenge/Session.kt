@@ -18,7 +18,7 @@ class Session(private val level: Level, private val clock: MonotonicClock, priva
     private var last = clock.now()
     var state = RoundState(level, question(0, level.maxHp), remaining = if (level.mode == Mode.MEMORY) 3000 else level.questionMillis(0), phase = if (level.mode == Mode.MEMORY) Phase.MEMORY else Phase.QUESTION)
         private set
-    private fun question(index: Int, hp: Int) = generator.next(Campaign.worlds[level.world].operation, level.difficulty(index, hp), level.mode == Mode.HIDDEN || (level.mode == Mode.BOSS && index % 3 == 2), level.mode == Mode.BOSS && index % 3 == 1)
+    private fun question(index: Int, hp: Int) = generator.encounter(level, index, hp)
     fun resume() { last = clock.now(); state = state.copy(paused = false) }
     fun pause() { tick(); state = state.copy(paused = true) }
     fun tick() {

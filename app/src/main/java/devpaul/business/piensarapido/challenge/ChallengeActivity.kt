@@ -107,9 +107,12 @@ class ChallengeActivity : AppCompatActivity() {
             survival -> "♥  Última vida"
             else -> "${state.score} pts"
         }
+        if (combat && !finished) {
+            text(R.id.challenge_heading).setTextColor(if (enraged) 0xffac1624.toInt() else QuestArt.ink)
+        }
         text(R.id.challenge_heading).text = when {
             finished -> if (state.stars > 0) "Reto superado  ·  ${world.name}" else "${world.name}  ·  Resultado"
-            combat -> (if (enraged) "FASE 2" else "JEFE") + "  ${world.boss}      ${state.hp} / ${level.maxHp} HP"
+            combat -> (if (enraged) "FASE 2" else "JEFE · M${level.world + 1}") + "  ${world.boss}      ${state.hp} / ${level.maxHp} HP"
             level.mode == Mode.SPRINT -> "Contrarreloj   ·   ${state.netCorrect} netos   ·   8 / 12 / 16"
             else -> "${level.number}. ${ChallengeFragment.names[level.number - 1]}     ${state.index + 1} / ${level.questions}"
         }
@@ -155,7 +158,7 @@ class ChallengeActivity : AppCompatActivity() {
         }
         text(R.id.challenge_feedback).text = if (finished) {
             val total = state.correct + state.errors.size
-            "${state.feedback}\n${state.correct} aciertos · ${state.errors.size} errores\nPrecisión: ${if (total == 0) 0 else state.correct * 100 / total} % · Tiempo: ${state.elapsed / 1000} s\n${state.score} puntos · Récord: ${model.record}\n+${model.rewardXp} XP · Cofres disponibles en el mapa\n${model.saveError ?: "Resultado guardado"}" + if (state.level.id == 39 && state.stars > 0) "\n¡Campaña completada! Vuelve al mapa para mejorar tus récords." else ""
+            "${state.feedback}\n${state.correct} aciertos · ${state.errors.size} errores\nPrecisión: ${if (total == 0) 0 else state.correct * 100 / total} % · Tiempo: ${state.elapsed / 1000} s\n${state.score} puntos · Récord: ${model.record}\n+${model.rewardXp} XP · Cofres disponibles en el mapa\n${model.saveError ?: "Resultado guardado"}" + if (state.level.id == Campaign.levels.lastIndex && state.stars > 0) "\n¡Campaña completada! Vuelve al mapa para mejorar tus récords." else ""
         } else if (visible && state.phase == Phase.FEEDBACK) state.feedback else ""
         text(R.id.challenge_feedback).visibility = if (text(R.id.challenge_feedback).text.isEmpty()) View.GONE else View.VISIBLE
         val alternatives = level.number <= 2 || state.question.boolean || combat || survival

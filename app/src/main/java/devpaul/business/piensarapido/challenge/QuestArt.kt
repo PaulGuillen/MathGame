@@ -10,7 +10,10 @@ internal object QuestArt {
         intArrayOf(R.drawable.quest_sumatron1, R.drawable.quest_sumatron2),
         intArrayOf(R.drawable.quest_minus1, R.drawable.quest_minus2),
         intArrayOf(R.drawable.quest_multiplex1, R.drawable.quest_multiplex2),
-        intArrayOf(R.drawable.quest_divisor1, R.drawable.quest_divisor2)
+        intArrayOf(R.drawable.quest_divisor1, R.drawable.quest_divisor2),
+        intArrayOf(R.drawable.quest_voltrix1, R.drawable.quest_voltrix2),
+        intArrayOf(R.drawable.quest_caosion1, R.drawable.quest_caosion2),
+        intArrayOf(R.drawable.quest_aureon1, R.drawable.quest_aureon2)
     )
     fun enemy(world: Int, enraged: Boolean) = enemies[world][if (enraged) 1 else 0]
     val green = 0xff396600.toInt()

@@ -43,7 +43,7 @@ class ChallengeFragment : Fragment(R.layout.fragment_challenge) {
     }
     private var sheet: BottomSheetDialog? = null
     private val operations = listOf("Suma", "Resta", "Multiplicación", "División", "Operaciones mixtas", "Combinadas", "Todas las operaciones")
-    private val titles = Campaign.worlds.map { it.name } + listOf("Tormenta numérica", "Reino del caos", "Olimpo matemático")
+    private val titles = Campaign.worlds.map { it.name }
 
     private fun label(value: String, size: Int = 14, tint: Int = QuestArt.ink) =
         TextView(requireContext()).apply {
@@ -70,11 +70,10 @@ class ChallengeFragment : Fragment(R.layout.fragment_challenge) {
     }
 
     private fun card(index: Int, progress: Progress, compact: Boolean): View {
-        val world = Campaign.worlds.getOrNull(index)
-        val locked = world == null || progress.missing(Campaign.levels[index * 10]) != null
+        val world = Campaign.worlds[index]
+        val locked = progress.missing(Campaign.levels[index * 10]) != null
         val count = progress.best.count { it.key / 10 == index && it.value.stars > 0 }
         val status = when {
-            world == null -> "Próximamente"
             locked -> "🔒 Vence a " + Campaign.worlds[index - 1].boss
             else -> "$count/10 niveles     ★ ${progress.worldStars(index)}/30     " + if (compact) "Cambiar  ›" else "Continuar  ›"
         }
@@ -87,13 +86,16 @@ class ChallengeFragment : Fragment(R.layout.fragment_challenge) {
             addView(ImageView(context).apply {
                 setImageResource(QuestArt.worlds[index])
                 scaleType = ImageView.ScaleType.CENTER_CROP
-                alpha = if (locked) .35f else .56f
+                alpha = if (locked) .45f else .64f
             }, FrameLayout.LayoutParams(-1, -1))
             addView(column().apply {
-                setPadding(dp(10), dp(6), dp(10), dp(6))
-                if (index == 0) setBackgroundColor(0x793c6b00)
+                minimumHeight = dp(128)
+                gravity = Gravity.CENTER
+                setPaddingRelative(dp(6), dp(8), dp(104), dp(8))
+                setBackgroundColor(0x65000000)
                 addView(label("MUNDO ${index + 1}  ·  ${operations[index]}", 12, Color.WHITE))
                 addView(label(titles[index], 19, Color.WHITE))
+                addView(label("Jefe · ${world.boss}", 15, 0xffffde89.toInt()))
                 addView(label(status, 14, Color.WHITE))
                 if (!locked) addView(android.widget.ProgressBar(context, null, android.R.attr.progressBarStyleHorizontal).apply {
                     max = 10
@@ -101,6 +103,16 @@ class ChallengeFragment : Fragment(R.layout.fragment_challenge) {
                     setProgress(count)
                 }, LinearLayout.LayoutParams(-1, dp(10)))
             }, FrameLayout.LayoutParams(-1, -2))
+            // Reuse the battle artwork. Keep the portrait clear of the text.
+            addView(ImageView(context).apply {
+                setImageResource(QuestArt.enemy(index, false))
+                scaleType = ImageView.ScaleType.CENTER_CROP
+                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+                panel(Color.BLACK, 14)
+                clipToOutline = true
+            }, FrameLayout.LayoutParams(dp(90), dp(112), Gravity.END or Gravity.CENTER_VERTICAL).apply {
+                marginEnd = dp(7)
+            })
             if (!locked) setOnClickListener {
                 if (compact) explore(progress) else {
                     selected = index
@@ -117,14 +129,14 @@ class ChallengeFragment : Fragment(R.layout.fragment_challenge) {
         val scroll = requireView().findViewById<ScrollView>(R.id.challenge_scroll)
         val progress = store!!.load()
         val next = Campaign.levels.firstOrNull { progress.missing(it) == null && (progress.best[it.id]?.stars ?: 0) == 0 }
-        if (selected !in 0..3 || progress.missing(Campaign.levels[selected * 10]) != null) {
+        if (selected !in Campaign.worlds.indices || progress.missing(Campaign.levels[selected * 10]) != null) {
             selected = next?.world ?: Campaign.levels.last { progress.missing(it) == null }.world
         }
         root.removeAllViews()
         scroll.setBackgroundColor(QuestArt.paper)
-        root.addView(strip("★ ${progress.best.values.sumOf { it.stars }}/120", "💎 ${progress.gems}", "⚡ ${progress.xp} XP"))
+        root.addView(strip("★ ${progress.best.values.sumOf { it.stars }}/${Campaign.levels.size * 3}", "💎 ${progress.gems}", "⚡ ${progress.xp} XP"))
         root.addView(card(selected, progress, true))
-        if ((progress.best[39]?.stars ?: 0) > 0) root.addView(label("¡Campaña completada!", 18))
+        if ((progress.best[Campaign.levels.lastIndex]?.stars ?: 0) > 0) root.addView(label("¡Campaña completada!", 18))
         if (next?.world == selected) {
             root.addView(label("¡Vamos por el siguiente reto!", 14, QuestArt.green).apply {
                 val guide = ContextCompat.getDrawable(context, R.drawable.quest_map2)
@@ -156,7 +168,7 @@ class ChallengeFragment : Fragment(R.layout.fragment_challenge) {
                     elevation = dp(5).toFloat()
                     clipToOutline = true
                     if (boss) addView(ImageView(context).apply {
-                        setImageResource(if (selected == 0) R.drawable.quest_map3 else QuestArt.enemy(selected, false))
+                        setImageResource(QuestArt.enemy(selected, false))
                         scaleType = ImageView.ScaleType.CENTER_CROP
                         if (blocked) alpha = .42f
                     }, FrameLayout.LayoutParams(-1, -1))
@@ -217,7 +229,7 @@ class ChallengeFragment : Fragment(R.layout.fragment_challenge) {
 
     private fun explore(progress: Progress) {
         val body = column()
-        body.addView(label("Explorar mundos   ★ ${progress.best.values.sumOf { it.stars }}/120", 20))
+        body.addView(label("Explorar mundos   ★ ${progress.best.values.sumOf { it.stars }}/${Campaign.levels.size * 3}", 20))
         titles.indices.forEach { i ->
             body.addView(card(i, progress, false), LinearLayout.LayoutParams(-1,-2).apply { topMargin = dp(10) })
         }
