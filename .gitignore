@@ -39,3 +39,6 @@ key.properties
 .DS_Store
 Thumbs.db
 Desktop.ini
+
+# Local assistant screenshots, UI dumps, and scratch benchmark artifacts
+/.codex/
