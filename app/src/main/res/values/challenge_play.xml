@@ -1,0 +1,24 @@
+<resources>
+    <string name="challenge_detail_start">▶  Comenzar reto</string>
+    <string name="challenge_detail_retry">▶  Reintentar reto</string>
+    <string name="challenge_detail_level">NIVEL %1$d</string>
+    <string name="challenge_detail_difficulty">Dificultad %1$s</string>
+    <string name="challenge_detail_sprint">Resuelve todas las %1$s que puedas antes de que termine el tiempo.</string>
+    <string name="challenge_detail_lives">3 vidas por intento. Cada error resta una vida.</string>
+    <string name="challenge_detail_seconds">%1$d seg</string>
+    <string name="challenge_detail_time">Tiempo</string>
+    <string name="challenge_detail_unlimited">Ilimitadas</string>
+    <string name="challenge_play_last_life">⚠ ¡Última vida! Sin margen de error</string>
+    <string name="challenge_play_lives">%1$d vidas disponibles</string>
+    <string name="challenge_play_timer">Tiempo límite</string>
+    <string name="challenge_play_seconds">%1$.1f s</string>
+    <string name="challenge_play_combo">×%1$d</string>
+    <string name="challenge_play_progress">%1$d / %2$d</string>
+    <string name="challenge_play_survive">Sobrevive %1$d preguntas más para ganar el nivel</string>
+    <string name="challenge_play_remaining">Responde %1$d preguntas más para completar el nivel</string>
+    <string name="challenge_play_sprint_hint">8 / 12 / 16 aciertos netos · Cada error resta una vida</string>
+    <string name="challenge_play_paused">Partida en pausa</string>
+    <string-array name="challenge_operation_nouns"><item>sumas</item><item>restas</item><item>multiplicaciones</item><item>divisiones</item><item>operaciones mixtas</item><item>operaciones combinadas</item><item>operaciones</item></string-array>
+    <string-array name="challenge_difficulty_names"><item>Principiante</item><item>Intermedia</item><item>Avanzada</item><item>Experta</item></string-array>
+    <item name="level_detail_start" type="id" />
+</resources>

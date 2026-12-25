@@ -1,0 +1,5 @@
+<resources>
+    <color name="challenge_sheet_muted">#C2C9B4</color>
+    <color name="challenge_sheet_low">#191D14</color>
+    <color name="challenge_sheet_container">#32362C</color>
+</resources>

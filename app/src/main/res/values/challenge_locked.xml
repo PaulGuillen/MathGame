@@ -1,0 +1,40 @@
+<resources>
+    <color name="challenge_sheet_muted">#424939</color>
+    <color name="challenge_sheet_low">#F2F5E7</color>
+    <color name="challenge_sheet_container">#EDEFE1</color>
+    <string name="challenge_locked_level">Nivel bloqueado</string>
+    <string name="challenge_locked_boss">Jefe bloqueado</string>
+    <string name="challenge_locked_badge">BLOQUEADO</string>
+    <string name="challenge_locked_level_badge">NIVEL %1$d · %2$s</string>
+    <string name="challenge_locked_boss_badge">NIVEL 10 · JEFE</string>
+    <string name="challenge_locked_objectives">Objetivos de estrellas</string>
+    <string name="challenge_locked_obtained">%1$d/3 obtenidas</string>
+    <string name="challenge_locked_record">Tu récord</string>
+    <string name="challenge_locked_questions">Preguntas</string>
+    <string name="challenge_locked_question_time">Por pregunta</string>
+    <string name="challenge_locked_total_time">Tiempo total</string>
+    <string name="challenge_locked_points">%1$d pts</string>
+    <string name="challenge_locked_seconds">%1$d s</string>
+    <string name="challenge_locked_seconds_each">%1$d s c/u</string>
+    <string name="challenge_locked_xp">+%1$d XP posibles</string>
+    <string name="challenge_locked_xp_short">+%1$d XP</string>
+    <string name="challenge_locked_gems">+%1$d gemas</string>
+    <string name="challenge_locked_streak">%1$d seguidos</string>
+    <string name="challenge_locked_net">%1$d netos</string>
+    <string name="challenge_locked_need">Necesitas %1$s.</string>
+    <plurals name="challenge_locked_need_levels"><item quantity="one">aprobar %d nivel más</item><item quantity="other">aprobar %d niveles más</item></plurals>
+    <plurals name="challenge_locked_need_stars"><item quantity="one">conseguir %d estrella más</item><item quantity="other">conseguir %d estrellas más</item></plurals>
+    <string-array name="challenge_sheet_operations"><item>SUMA</item><item>RESTA</item><item>MULTIPLICACIÓN</item><item>DIVISIÓN</item><item>MIXTAS</item><item>COMBINADAS</item><item>TODAS</item></string-array>
+    <item name="locked_level_sheet" type="id" />
+    <item name="locked_level_title" type="id" />
+    <item name="locked_level_requirement" type="id" />
+    <item name="locked_level_progress" type="id" />
+    <item name="locked_level_back" type="id" />
+    <style name="ChallengeLockedDialog" parent="ThemeOverlay.MaterialComponents.BottomSheetDialog">
+        <item name="bottomSheetStyle">@style/ChallengeLockedSheet</item>
+        <item name="android:backgroundDimAmount">0.45</item>
+    </style>
+    <style name="ChallengeLockedSheet" parent="Widget.MaterialComponents.BottomSheet.Modal">
+        <item name="backgroundTint">@android:color/transparent</item>
+    </style>
+</resources>
