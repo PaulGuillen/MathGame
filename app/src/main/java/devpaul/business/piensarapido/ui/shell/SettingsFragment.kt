@@ -3,10 +3,12 @@ import android.content.Intent
 import android.os.Bundle
 import android.view.View
 import android.widget.TextView
+import android.widget.RadioGroup
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.fragment.app.Fragment
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import com.google.android.material.radiobutton.MaterialRadioButton
 import com.google.firebase.auth.ktx.auth
 import com.google.firebase.firestore.ListenerRegistration
 import com.google.firebase.firestore.ktx.firestore
@@ -35,8 +37,7 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
    else startActivity(Intent(requireContext(),PerfilActivity::class.java))
   }
   view.findViewById<View>(R.id.settings_language).setOnClickListener {
-   MaterialAlertDialogBuilder(requireContext(), R.style.ShellDialog).setTitle(R.string.settings_language).setSingleChoiceItems(arrayOf(getString(R.string.shell_spanish)),0) { _,_ -> }
-    .setPositiveButton(R.string.shell_close,null).show()
+   showPreferenceDialog(R.string.settings_language, arrayOf(getString(R.string.shell_spanish)), 0, false) { }
   }
   view.findViewById<View>(R.id.settings_appearance).setOnClickListener { appearanceDialog() }
   view.findViewById<View>(R.id.settings_feedback).setOnClickListener {
@@ -77,13 +78,34 @@ class SettingsFragment : Fragment(R.layout.fragment_settings) {
   val preferences = requireContext().getSharedPreferences("appearance",0)
   val modes = intArrayOf(AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM,AppCompatDelegate.MODE_NIGHT_NO,AppCompatDelegate.MODE_NIGHT_YES)
   val selected = modes.indexOf(preferences.getInt("mode",modes[0])).coerceAtLeast(0)
-  MaterialAlertDialogBuilder(requireContext(), R.style.ShellDialog).setTitle(R.string.settings_appearance)
-   .setSingleChoiceItems(R.array.shell_appearance_modes,selected) { dialog,which ->
+  showPreferenceDialog(R.string.settings_appearance, resources.getStringArray(R.array.shell_appearance_modes), selected, true) { which ->
     preferences.edit().putInt("mode",modes[which]).apply()
-    dialog.dismiss()
     AppCompatDelegate.setDefaultNightMode(modes[which])
     view?.let { showAppearance(it) }
-   }.setPositiveButton(R.string.shell_close,null).show()
+  }
+ }
+ private fun showPreferenceDialog(title: Int, options: Array<String>, selected: Int, dismissOnSelection: Boolean, onSelected: (Int) -> Unit) {
+  val content = layoutInflater.inflate(R.layout.dialog_preference, null)
+  content.findViewById<TextView>(R.id.preference_title).setText(title)
+  val group = content.findViewById<RadioGroup>(R.id.preference_options)
+  val ids = options.map { label ->
+   val option = layoutInflater.inflate(R.layout.item_preference_option, group, false) as MaterialRadioButton
+   option.id = View.generateViewId()
+   option.text = label
+   group.addView(option)
+   option.id
+  }
+  group.check(ids[selected])
+  val dialog = MaterialAlertDialogBuilder(requireContext(), R.style.ShellDialog).setView(content).create()
+  group.setOnCheckedChangeListener { _, id ->
+   val index = ids.indexOf(id)
+   if(index >= 0) {
+    if(dismissOnSelection) dialog.dismiss()
+    onSelected(index)
+   }
+  }
+  content.findViewById<View>(R.id.preference_close).setOnClickListener { dialog.dismiss() }
+  dialog.show()
  }
  private fun showAppearance(view: View) {
   val mode = requireContext().getSharedPreferences("appearance",0).getInt("mode",AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM)
