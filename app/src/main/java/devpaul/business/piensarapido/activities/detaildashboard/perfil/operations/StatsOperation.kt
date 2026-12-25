@@ -1,8 +1,30 @@
 package devpaul.business.piensarapido.activities.detaildashboard.perfil.operations
 
 import devpaul.business.piensarapido.Constants
-import devpaul.business.piensarapido.model.bestRecordedScore
 import devpaul.business.piensarapido.R
+import devpaul.business.piensarapido.model.bestRecordedScore
+import devpaul.business.piensarapido.model.scoreValue
+import java.text.Normalizer
+import java.util.Locale
+
+enum class StatsDifficulty(val title: Int) {
+    ALL(R.string.stats_all_levels), EASY(R.string.game_easy), MEDIUM(R.string.game_medium),
+    ADVANCED(R.string.game_advanced), EXPERT(R.string.game_expert);
+
+    companion object {
+        fun fromStored(value: Any?): StatsDifficulty? {
+            val normalized = Normalizer.normalize(value?.toString().orEmpty(), Normalizer.Form.NFD)
+                .replace(Regex("\\p{M}"), "").lowercase(Locale.ROOT).trim().removePrefix("nivel ")
+            return when (normalized) {
+                "facil" -> EASY
+                "intermedio", "medio" -> MEDIUM
+                "avanzado" -> ADVANCED
+                "experto" -> EXPERT
+                else -> null
+            }
+        }
+    }
+}
 
 enum class StatsOperation(
     val type: String,
@@ -33,16 +55,26 @@ data class StatsSummary(
             (100.0 * correct / (correct + incorrect)).toInt()
 
     companion object {
-        fun fromResults(results: List<Map<String, Any>>): StatsSummary {
+        fun fromResults(
+            results: List<Map<String, Any>>,
+            difficulty: StatsDifficulty = StatsDifficulty.ALL
+        ): StatsSummary {
+            val filtered = if (difficulty == StatsDifficulty.ALL) results else
+                results.filter { StatsDifficulty.fromStored(it["level"]) == difficulty }
+
             fun Map<String, Any>.count(key: String): Long =
                 ((get(key) as? Number)?.toLong() ?: get(key)?.toString()?.toLongOrNull()
                 ?: 0).coerceAtLeast(0)
             return StatsSummary(
-                questions = results.sumOf { it.count("numberofQuestions") },
-                correct = results.sumOf { it.count("correctAnswers") },
-                incorrect = results.sumOf { it.count("incorrectAnswers") },
-                seconds = results.sumOf { it.count("timePlayed") },
-                best = results.maxOfOrNull { bestRecordedScore(it) } ?: 0
+                questions = filtered.sumOf { it.count("numberofQuestions") },
+                correct = filtered.sumOf { it.count("correctAnswers") },
+                incorrect = filtered.sumOf { it.count("incorrectAnswers") },
+                seconds = filtered.sumOf { it.count("timePlayed") },
+                // bestPoints is the record across all difficulties, not the score of this attempt.
+                best = filtered.maxOfOrNull {
+                    if (difficulty == StatsDifficulty.ALL) bestRecordedScore(it)
+                    else maxOf(scoreValue(it["correctAnswers"]), scoreValue(it["lastTry"]))
+                } ?: 0
             )
         }
     }

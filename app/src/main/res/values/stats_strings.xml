@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="stats_all_levels">Todos</string>
+    <string name="stats_filter_difficulty">Filtrar por nivel</string>
+    <string name="stats_summary_level_empty">Aún no hay partidas registradas en este nivel.</string>
     <string name="stats_title">Mis estadísticas</string>
     <string name="stats_progress">Tu progreso</string>
     <string name="stats_operations">Estadísticas por operación</string>
