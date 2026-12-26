@@ -90,6 +90,7 @@ class ChallengeActivity : AppCompatActivity() {
         val answering = visible && state.phase == Phase.QUESTION
         val level = state.level
         val combat = level.mode == Mode.BOSS
+        val compactBoss = combat && !finished
         systemBars.setActive(combat && !finished)
         val survival = level.mode == Mode.SURVIVAL
         val world = Campaign.worlds[level.world]
@@ -122,6 +123,7 @@ class ChallengeActivity : AppCompatActivity() {
             contentDescription = "Progreso $progress de $max"
         }
         text(R.id.challenge_status).apply {
+            visibility = if (compactBoss && visible) View.GONE else View.VISIBLE
             text = when {
                 finished -> "+${model.rewardXp} XP · ${state.score} puntos"
                 !visible -> getString(R.string.challenge_play_paused)
@@ -133,7 +135,17 @@ class ChallengeActivity : AppCompatActivity() {
             setTextColor(if (state.hearts == 1 && !finished) 0xff93000a.toInt() else mapColor(R.color.challenge_sheet_muted))
         }
         text(R.id.challenge_question).apply {
-            textSize = if (finished) 23f else if (state.question.text.length > 16) 28f else 36f
+            val questionHeight = dp(if (compactBoss) 48 else 80)
+            if (minHeight != questionHeight) minHeight = questionHeight
+            if (minimumHeight != questionHeight) minimumHeight = questionHeight
+            val cardContent = parent as View
+            val padding = dp(if (compactBoss) 16 else 24)
+            val verticalPadding = dp(if (compactBoss) 12 else 24)
+            if (cardContent.paddingLeft != padding || cardContent.paddingTop != verticalPadding) cardContent.setPadding(padding, verticalPadding, padding, verticalPadding)
+            val margin = dp(if (compactBoss) 0 else 8)
+            val params = layoutParams as LinearLayout.LayoutParams
+            if (params.topMargin != margin) { params.topMargin = margin; layoutParams = params }
+            textSize = if (finished) 23f else if (state.question.text.length > 16) 28f else if (compactBoss) 32f else 36f
             text = when {
                 finished -> "${"★".repeat(state.stars)}${"☆".repeat(3 - state.stars)}\n${if (state.won) "¡${world.boss} derrotado!" else if (state.stars > 0) "¡Nivel aprobado!" else "Sigue intentándolo"}"
                 !visible -> getString(R.string.challenge_play_paused)
@@ -207,9 +219,9 @@ class ChallengeActivity : AppCompatActivity() {
                             cornerRadius = dp(16); insetTop = 0; insetBottom = 0
                             backgroundTintList = ColorStateList.valueOf(colors[i]); setTextColor(if (i == 2) 0xff191d14.toInt() else Color.WHITE)
                             setOnClickListener { model.answer(value, token) }
-                        }, FrameLayout.LayoutParams(-1, dp(76)))
+                        }, FrameLayout.LayoutParams(-1, dp(if (compactBoss) 56 else 76)))
                     }
-                    row.addView(tile, LinearLayout.LayoutParams(0, dp(82), 1f).apply { if (col > 0) marginStart = dp(8) })
+                    row.addView(tile, LinearLayout.LayoutParams(0, dp(if (compactBoss) 62 else 82), 1f).apply { if (col > 0) marginStart = dp(8) })
                 }
                 options.addView(row, LinearLayout.LayoutParams(-1, -2).apply { topMargin = dp(8) })
             }
