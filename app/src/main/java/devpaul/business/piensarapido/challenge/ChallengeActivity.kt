@@ -17,14 +17,15 @@ import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.res.ResourcesCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.ViewModelProvider
+import androidx.lifecycle.Lifecycle
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.firebase.auth.FirebaseAuth
-import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.WindowInsetsControllerCompat
-import devpaul.business.piensarapido.activities.MainActivity
 import devpaul.business.piensarapido.R
+import devpaul.business.piensarapido.activities.MainActivity
 import devpaul.business.piensarapido.ui.shell.ChallengeFragment
 
 class ChallengeActivity : AppCompatActivity() {
@@ -57,6 +58,7 @@ class ChallengeActivity : AppCompatActivity() {
         model.start(intent.getIntExtra("level", 0), identity)
         if (model.state.value == null) { finish(); return }
         findViewById<View>(R.id.challenge_back).setOnClickListener { leave() }
+        exitDialog = supportFragmentManager.findFragmentByTag(LeaveChallengeDialog.TAG) != null
         findViewById<View>(R.id.challenge_next).setOnClickListener { model.next() }
         findViewById<View>(R.id.challenge_retry).setOnClickListener { model.retry() }
         findViewById<View>(R.id.challenge_continue).setOnClickListener { continueLevel() }
@@ -288,12 +290,13 @@ class ChallengeActivity : AppCompatActivity() {
     }
     private fun leave() {
         if (model.state.value?.phase == Phase.FINISHED) { finish(); return }
-        if (exitDialog) return
+        if (exitDialog || supportFragmentManager.isStateSaved) return
         exitDialog = true; model.pause()
-        MaterialAlertDialogBuilder(this).setTitle("¿Abandonar la partida?").setMessage("Este intento no dará premios. Tus resultados anteriores están guardados.")
-            .setNegativeButton("Seguir jugando") { _, _ -> }
-            .setPositiveButton("Abandonar") { _, _ -> finish() }
-            .setOnDismissListener { exitDialog = false; if (!isFinishing) model.resume() }.show()
+        LeaveChallengeDialog().showNow(supportFragmentManager, LeaveChallengeDialog.TAG)
+    }
+    internal fun onExitDialogDismissed() {
+        exitDialog = false
+        if (!isFinishing && !isChangingConfigurations && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) model.resume()
     }
     private fun updateBossArena() {
         val scene = findViewById<BossSceneView>(R.id.challenge_boss)
@@ -320,7 +323,8 @@ class ChallengeActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         if ((FirebaseAuth.getInstance().currentUser?.uid ?: "guest") != identity) { finish(); return }
-        if (!exitDialog) model.resume()
+        exitDialog = supportFragmentManager.findFragmentByTag(LeaveChallengeDialog.TAG) != null
+        if (exitDialog) model.pause() else model.resume()
         startBossAnimation(findViewById(R.id.challenge_boss))
     }
     override fun onPause() { model.pause(); pulse?.cancel(); super.onPause() }

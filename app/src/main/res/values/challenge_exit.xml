@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="challenge_exit_title">¿Volver al mapa?</string>
+    <string name="challenge_exit_message">Si sales ahora, perderás el avance de este intento y no recibirás recompensas.</string>
+    <string name="challenge_exit_saved">Tus estrellas y recompensas anteriores están a salvo.</string>
+    <string name="challenge_exit_continue">Seguir jugando</string>
+    <string name="challenge_exit_leave">Salir al mapa</string>
+    <item name="challenge_exit_content" type="id" />
+    <item name="challenge_exit_continue" type="id" />
+    <item name="challenge_exit_leave" type="id" />
+</resources>
