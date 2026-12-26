@@ -4,6 +4,7 @@ import android.animation.ValueAnimator
 import android.content.Intent
 import android.content.res.ColorStateList
 import android.graphics.Color
+import android.graphics.RectF
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
@@ -12,7 +13,6 @@ import android.view.View
 import android.view.WindowManager
 import android.widget.EditText
 import android.widget.FrameLayout
-import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.TextView
@@ -40,6 +40,7 @@ class ChallengeActivity : AppCompatActivity() {
         window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         setContentView(R.layout.activity_challenge)
         systemBars = BossSystemBars(this, findViewById(R.id.quest_stage), findViewById(R.id.quest_game_scroll), findViewById(R.id.quest_status_scrim), findViewById(R.id.quest_navigation_scrim))
+        findViewById<View>(R.id.quest_space).addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> updateBossArena() }
         findViewById<View>(R.id.quest_combo).background = gameSurface(0xfff59f00.toInt(), 0xffc27b00.toInt(), 24f)
         findViewById<FrameLayout>(R.id.quest_combo_icon).addView(MapIcon(this, "flame", 0xff191d14.toInt()), FrameLayout.LayoutParams(-1, -1))
         findViewById<ProgressBar>(R.id.challenge_progress).gameTrack(0xff8bc34a.toInt(), mapColor(R.color.challenge_sheet_container))
@@ -50,7 +51,6 @@ class ChallengeActivity : AppCompatActivity() {
                 backgroundTintList = ColorStateList.valueOf(QuestArt.green); setTextColor(Color.WHITE)
             }
         }
-        findViewById<View>(R.id.quest_play_section).addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> updateSceneHeight() }
         identity = savedInstanceState?.getString("identity") ?: (FirebaseAuth.getInstance().currentUser?.uid ?: "guest")
         model = ViewModelProvider(this).get(ChallengeViewModel::class.java)
         model.start(intent.getIntExtra("level", 0), identity)
@@ -175,19 +175,22 @@ class ChallengeActivity : AppCompatActivity() {
             progress = if (budget > 0) (state.remaining * 1000 / budget).toInt().coerceIn(0, 1000) else 0
             contentDescription = text(R.id.quest_timer_value).text
         }
-        val boss = findViewById<ImageView>(R.id.challenge_boss)
+        val boss = findViewById<BossSceneView>(R.id.challenge_boss)
         val fighting = combat && !finished && visible
-        findViewById<View>(R.id.quest_stage).setBackgroundColor(if (fighting) 0xff10141a.toInt() else mapColor(R.color.challenge_map_paper))
+        val stage = findViewById<View>(R.id.quest_stage)
+        stage.setBackgroundColor(if (fighting) 0xff10141a.toInt() else mapColor(R.color.challenge_map_paper))
         boss.visibility = if (fighting) View.VISIBLE else View.GONE
         findViewById<View>(R.id.quest_bottom).visibility = if (combat && !finished) View.GONE else View.INVISIBLE
         findViewById<View>(R.id.quest_prize).visibility = if (finished && state.stars > 0) View.VISIBLE else View.GONE
-        findViewById<View>(R.id.quest_space).minimumHeight = if (combat && !finished) dp(128) else 0
+        findViewById<View>(R.id.quest_space).minimumHeight = if (combat && !finished) dp(160) else 0
+        text(R.id.quest_hint).setTextColor(if (fighting) 0xffc5cbd4.toInt() else mapColor(R.color.challenge_sheet_muted))
         if (fighting) {
-            val art = QuestArt.enemy(level.world, enraged)
-            if (shownArt != art) {
-                shownArt = art; boss.setImageResource(art); bossPhase = enraged; startBossAnimation(boss)
+            val scene = BossArt.scene(level.world, enraged)
+            if (shownArt != scene.artwork) {
+                shownArt = scene.artwork; boss.setScene(scene)
+                bossPhase = enraged; startBossAnimation(boss)
+                boss.post { updateBossArena() }
             }
-            if (renderedToken != state.token) boss.post { updateSceneHeight() }
         }
         text(R.id.challenge_feedback).apply {
             text = if (finished) {
@@ -252,15 +255,6 @@ class ChallengeActivity : AppCompatActivity() {
         group.contentDescription = if (starting == 1) "$hearts vida restante. El primer error termina la partida" else "$hearts vidas restantes de $starting"
         group.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
     }
-    private fun updateSceneHeight() {
-        val scene = findViewById<ImageView>(R.id.challenge_boss)
-        if (scene.visibility != View.VISIBLE) return
-        val card = findViewById<View>(R.id.quest_question_card)
-        val cardLocation = IntArray(2); val stageLocation = IntArray(2)
-        card.getLocationInWindow(cardLocation); findViewById<View>(R.id.quest_stage).getLocationInWindow(stageLocation)
-        val height = cardLocation[1] - stageLocation[1] + dp(24)
-        if (height > 0 && scene.layoutParams.height != height) scene.layoutParams = scene.layoutParams.apply { this.height = height }
-    }
     private fun practice(index: Int) {
         val mistakes = model.state.value?.errors ?: return
         if (index >= mistakes.size) return
@@ -282,15 +276,26 @@ class ChallengeActivity : AppCompatActivity() {
             .setPositiveButton("Abandonar") { _, _ -> finish() }
             .setOnDismissListener { exitDialog = false; if (!isFinishing) model.resume() }.show()
     }
-    private fun startBossAnimation(boss: ImageView) {
+    private fun updateBossArena() {
+        val scene = findViewById<BossSceneView>(R.id.challenge_boss)
+        if (scene.visibility != View.VISIBLE) return
+        val arena = findViewById<View>(R.id.quest_space)
+        val arenaPosition = IntArray(2); arena.getLocationInWindow(arenaPosition)
+        val scenePosition = IntArray(2); scene.getLocationInWindow(scenePosition)
+        val left = (arenaPosition[0] - scenePosition[0]).toFloat()
+        val top = (arenaPosition[1] - scenePosition[1]).toFloat()
+        scene.setArena(RectF(left, top, left + arena.width, top + arena.height))
+    }
+    private fun startBossAnimation(boss: BossSceneView) {
         pulse?.cancel()
+        boss.cameraZoom = 1f
         if (model.state.value?.level?.mode != Mode.BOSS) return
         if (model.state.value?.phase == Phase.FINISHED) return
         if (Settings.Global.getFloat(contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f) return
         if (Build.VERSION.SDK_INT >= 26 && !ValueAnimator.areAnimatorsEnabled()) return
-        pulse = ValueAnimator.ofFloat(1f, if (bossPhase) 1.045f else 1.02f).apply {
+        pulse = ValueAnimator.ofFloat(1f, if (bossPhase) 1.035f else 1.02f).apply {
             duration = if (bossPhase) 850 else 1400; repeatCount = ValueAnimator.INFINITE; repeatMode = ValueAnimator.REVERSE
-            addUpdateListener { boss.scaleX = it.animatedValue as Float; boss.scaleY = it.animatedValue as Float }; start()
+            addUpdateListener { boss.cameraZoom = it.animatedValue as Float }; start()
         }
     }
     override fun onResume() {
