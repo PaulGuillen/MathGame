@@ -38,10 +38,12 @@ class ChallengeActivity : AppCompatActivity() {
     private var pulse: ValueAnimator? = null
     private var exitDialog = false
     private lateinit var systemBars: BossSystemBars
+    private lateinit var bossChrome: BossPhaseChrome
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         setContentView(R.layout.activity_challenge)
+        bossChrome = BossPhaseChrome(findViewById(R.id.quest_stage))
         systemBars = BossSystemBars(this, findViewById(R.id.quest_stage), findViewById(R.id.quest_game_scroll), findViewById(R.id.quest_status_scrim), findViewById(R.id.quest_navigation_scrim))
         findViewById<View>(R.id.quest_space).addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> updateBossArena() }
         findViewById<View>(R.id.quest_combo).background = gameSurface(0xfff59f00.toInt(), 0xffc27b00.toInt(), 24f)
@@ -76,7 +78,7 @@ class ChallengeActivity : AppCompatActivity() {
     private fun dp(n: Int) = (n * resources.displayMetrics.density).toInt()
     private var shownArt = 0
     private var renderedHearts = -1
-    private var timerUrgent: Boolean? = null
+    private var timerColors: Pair<Int, Int>? = null
     private var progressColor: Int? = null
     private fun render(state: RoundState) {
         val finished = state.phase == Phase.FINISHED
@@ -85,6 +87,7 @@ class ChallengeActivity : AppCompatActivity() {
         if (finished) pulse?.cancel()
         val victory = findViewById<ChallengeVictoryView>(R.id.challenge_victory)
         if (finished && state.stars > 0) {
+            bossChrome.apply(null)
             effects.clearEffects(); effects.visibility = View.GONE
             systemBars.setActive(false)
             findViewById<View>(R.id.quest_stage).setBackgroundColor(mapColor(R.color.challenge_map_paper))
@@ -118,12 +121,13 @@ class ChallengeActivity : AppCompatActivity() {
         val survival = level.mode == Mode.SURVIVAL
         val world = Campaign.worlds[level.world]
         val enraged = combat && state.hp <= level.maxHp / 2
+        val theme = bossChrome.apply(if (enraged && !finished) level.world else null)
         val answered = state.correct + state.errors.size
-        renderLives(state.hearts, level.startingHearts)
+        renderLives(state.hearts, level.startingHearts, theme)
         text(R.id.quest_clock).text = getString(R.string.challenge_play_combo, state.combo)
         text(R.id.quest_level_badge).apply {
             text = if (combat) "JEFE" else getString(R.string.challenge_detail_level, level.number)
-            background = mapPanel(if (state.hearts == 1 || combat) 0xffc62828.toInt() else 0xff3e6a00.toInt(), 8f)
+            background = mapPanel(theme?.action ?: if (state.hearts == 1 || combat) 0xffc62828.toInt() else 0xff3e6a00.toInt(), 8f)
             setTextColor(Color.WHITE)
         }
         text(R.id.challenge_heading).apply {
@@ -133,7 +137,7 @@ class ChallengeActivity : AppCompatActivity() {
                 else -> ChallengeFragment.names[level.number - 1]
             }
             textSize = if (combat) 14f else 16f
-            setTextColor(if (enraged) 0xffc62828.toInt() else mapColor(R.color.challenge_map_ink))
+            setTextColor(theme?.emphasis ?: if (enraged) 0xffc62828.toInt() else mapColor(R.color.challenge_map_ink))
         }
         text(R.id.quest_round_progress).text = when {
             combat -> "${state.hp} / ${level.maxHp}"
@@ -160,8 +164,8 @@ class ChallengeActivity : AppCompatActivity() {
                 state.hearts == 1 -> getString(R.string.challenge_play_last_life)
                 else -> getString(R.string.challenge_play_lives, state.hearts)
             }
-            background = mapPanel(if (state.hearts == 1 && !finished) 0xffffdad6.toInt() else mapColor(R.color.challenge_sheet_low), 24f)
-            setTextColor(if (state.hearts == 1 && !finished) 0xff93000a.toInt() else mapColor(R.color.challenge_sheet_muted))
+            background = mapPanel(if (state.hearts == 1 && !finished) 0xffffdad6.toInt() else theme?.soft ?: mapColor(R.color.challenge_sheet_low), 24f)
+            setTextColor(if (state.hearts == 1 && !finished) 0xff93000a.toInt() else theme?.emphasis ?: mapColor(R.color.challenge_sheet_muted))
         }
         text(R.id.challenge_question).apply {
             val questionHeight = dp(if (compactBoss) 48 else 80)
@@ -190,9 +194,11 @@ class ChallengeActivity : AppCompatActivity() {
             setTextColor(if (urgent) 0xffc62828.toInt() else mapColor(R.color.design_accent))
         }
         findViewById<ProgressBar>(R.id.quest_timer_progress).apply {
-            if (timerUrgent != urgent) {
-                timerUrgent = urgent
-                gameTrack(if (urgent) 0xffc62828.toInt() else 0xff8bc34a.toInt(), if (urgent) 0xffffdad6.toInt() else mapColor(R.color.challenge_sheet_container))
+            val colors = (if (urgent) 0xffc62828.toInt() else theme?.accent ?: 0xff8bc34a.toInt()) to
+                (if (urgent) 0xffffdad6.toInt() else theme?.track ?: mapColor(R.color.challenge_sheet_container))
+            if (timerColors != colors) {
+                timerColors = colors
+                gameTrack(colors.first, colors.second)
             }
             val budget = when {
                 level.globalTimer -> level.seconds * 1000L
@@ -278,14 +284,18 @@ class ChallengeActivity : AppCompatActivity() {
             }
         }
     }
-    private fun renderLives(hearts: Int, starting: Int) {
-        if (renderedHearts == hearts) return
+    private var renderedLifeTheme: BossPhasePalette? = null
+    private fun renderLives(hearts: Int, starting: Int, theme: BossPhasePalette?) {
+        if (renderedHearts == hearts && renderedLifeTheme == theme) return
         renderedHearts = hearts
+        renderedLifeTheme = theme
         val group = findViewById<LinearLayout>(R.id.quest_lives)
         group.removeAllViews()
-        group.background = mapPanel(if (hearts == 1) 0xffffdad6.toInt() else mapColor(R.color.challenge_map_surface), 28f, if (hearts == 1) 0xffc62828.toInt() else mapColor(R.color.challenge_map_outline))
+        group.background = mapPanel(if (hearts == 1) 0xffffdad6.toInt() else theme?.surface ?: mapColor(R.color.challenge_map_surface), 28f, if (hearts == 1) 0xffc62828.toInt() else theme?.accent ?: mapColor(R.color.challenge_map_outline))
         repeat(3) { index ->
-            group.addView(MapIcon(this, if (index < hearts) "heart" else "heart_outline", if (index < hearts) 0xffc62828.toInt() else 0xffdb9191.toInt()), LinearLayout.LayoutParams(dp(20), dp(20)).apply { if (index > 0) marginStart = dp(4) })
+            val tint = if (index < hearts) { if (hearts == 1) 0xffc62828.toInt() else theme?.emphasis ?: 0xffc62828.toInt() }
+                else theme?.accent ?: 0xffdb9191.toInt()
+            group.addView(MapIcon(this, if (index < hearts) "heart" else "heart_outline", tint), LinearLayout.LayoutParams(dp(20), dp(20)).apply { if (index > 0) marginStart = dp(4) })
         }
         group.contentDescription = if (starting == 1) "$hearts vida restante. El primer error termina la partida" else "$hearts vidas restantes de $starting"
         group.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES

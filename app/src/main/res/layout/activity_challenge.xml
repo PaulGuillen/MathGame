@@ -31,7 +31,7 @@
       <TextView android:id="@+id/challenge_question" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="80dp" android:layout_marginTop="8dp" android:gravity="center" android:textSize="36sp" android:textColor="@color/challenge_map_ink" android:fontFamily="@font/challenge_title" />
       <LinearLayout android:id="@+id/quest_timer_group" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:layout_marginTop="12dp">
        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
-        <TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/challenge_play_timer" android:textSize="12sp" android:textColor="@color/challenge_sheet_muted" android:fontFamily="@font/challenge_bold" />
+        <TextView android:id="@+id/quest_timer_label" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="@string/challenge_play_timer" android:textSize="12sp" android:textColor="@color/challenge_sheet_muted" android:fontFamily="@font/challenge_bold" />
         <TextView android:id="@+id/quest_timer_value" android:layout_width="wrap_content" android:layout_height="wrap_content" android:textSize="12sp" android:fontFamily="@font/challenge_bold" />
        </LinearLayout>
        <ProgressBar android:id="@+id/quest_timer_progress" style="?android:attr/progressBarStyleHorizontal" android:layout_width="match_parent" android:layout_height="8dp" android:layout_marginTop="4dp" />
