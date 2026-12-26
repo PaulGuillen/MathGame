@@ -17,6 +17,7 @@ import android.widget.TextView
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.res.ResourcesCompat
+import androidx.core.graphics.ColorUtils
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.ViewModelProvider
@@ -45,7 +46,6 @@ class ChallengeActivity : AppCompatActivity() {
         findViewById<View>(R.id.quest_space).addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> updateBossArena() }
         findViewById<View>(R.id.quest_combo).background = gameSurface(0xfff59f00.toInt(), 0xffc27b00.toInt(), 24f)
         findViewById<FrameLayout>(R.id.quest_combo_icon).addView(MapIcon(this, "flame", 0xff191d14.toInt()), FrameLayout.LayoutParams(-1, -1))
-        findViewById<ProgressBar>(R.id.challenge_progress).gameTrack(0xff8bc34a.toInt(), mapColor(R.color.challenge_sheet_container))
         listOf(R.id.challenge_next, R.id.challenge_retry, R.id.challenge_continue, R.id.challenge_practice).forEach {
             findViewById<MaterialButton>(it).apply {
                 cornerRadius = dp(28); isAllCaps = false
@@ -77,6 +77,7 @@ class ChallengeActivity : AppCompatActivity() {
     private var shownArt = 0
     private var renderedHearts = -1
     private var timerUrgent: Boolean? = null
+    private var progressColor: Int? = null
     private fun render(state: RoundState) {
         val finished = state.phase == Phase.FINISHED
         val hit = model.consumeBossHit()
@@ -140,6 +141,12 @@ class ChallengeActivity : AppCompatActivity() {
             else -> getString(R.string.challenge_play_progress, answered, level.questions)
         }
         findViewById<ProgressBar>(R.id.challenge_progress).apply {
+            val color = if (combat) BossArt.healthColor(level.world, enraged) else 0xff8bc34a.toInt()
+            if (progressColor != color) {
+                progressColor = color
+                gameTrack(color, if (combat && enraged) ColorUtils.blendARGB(color, mapColor(R.color.challenge_map_surface), .86f)
+                    else mapColor(R.color.challenge_sheet_container))
+            }
             max = if (combat) level.maxHp else if (level.mode == Mode.SPRINT) 16 else level.questions
             progress = if (combat) state.hp else if (level.mode == Mode.SPRINT) state.netCorrect else answered
             contentDescription = "Progreso $progress de $max"

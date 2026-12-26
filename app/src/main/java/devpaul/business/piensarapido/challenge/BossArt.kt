@@ -1,6 +1,7 @@
 package devpaul.business.piensarapido.challenge
 
 import android.graphics.RectF
+import androidx.annotation.ColorInt
 import androidx.annotation.DrawableRes
 import devpaul.business.piensarapido.R
 
@@ -8,6 +9,13 @@ import devpaul.business.piensarapido.R
 internal data class BossScene(@DrawableRes val artwork: Int, val character: RectF)
 
 internal object BossArt {
+    // Match each enraged character's energy and armor in the supplied Stitch artwork.
+    private val phaseTwoHealthColors = intArrayOf(
+        0xffef4444.toInt(), 0xffd99b24.toInt(), 0xfff97316.toInt(), 0xff38bdf8.toInt(),
+        0xffec4899.toInt(), 0xffd9469e.toInt(), 0xfffbbf24.toInt()
+    )
+    @ColorInt fun healthColor(world: Int, enraged: Boolean) = if (enraged) phaseTwoHealthColors[world] else 0xff8bc34a.toInt()
+
     private fun scene(@DrawableRes art: Int, left: Float, top: Float, right: Float, bottom: Float) =
         BossScene(art, RectF(left, top, right, bottom))
 

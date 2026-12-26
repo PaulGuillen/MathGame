@@ -2,6 +2,7 @@ package devpaul.business.piensarapido
 
 import android.content.Intent
 import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.graphics.Color
 import android.os.Build
 import android.os.SystemClock
@@ -10,6 +11,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
 import android.widget.TextView
+import android.widget.ProgressBar
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
@@ -85,6 +87,7 @@ class BossSystemBarsTest {
                     instrumentation.waitForIdleSync()
                     capture("boss-${level.world + 1}-phase-1.png")
                     scenario.onActivity { assertBossBounds(it) }
+                    scenario.onActivity { assertHealthColor(it, 0xff8bc34a.toInt()) }
                     scenario.onActivity {
                         while (model.state.value!!.hp > level.maxHp / 2) {
                             val state = model.state.value!!; model.answer(state.question.answer, state.token); model.next()
@@ -92,6 +95,11 @@ class BossSystemBarsTest {
                     }
                     instrumentation.waitForIdleSync()
                     scenario.onActivity { assertBossBounds(it) }
+                    scenario.onActivity {
+                        val expected = intArrayOf(0xffef4444.toInt(), 0xffd99b24.toInt(), 0xfff97316.toInt(), 0xff38bdf8.toInt(),
+                            0xffec4899.toInt(), 0xffd9469e.toInt(), 0xfffbbf24.toInt())
+                        assertHealthColor(it, expected[level.world])
+                    }
                     capture("boss-${level.world + 1}-phase-2.png")
                     scenario.onActivity {
                         repeat(3) { model.answer(-1, model.state.value!!.token); model.next() }
@@ -108,6 +116,7 @@ class BossSystemBarsTest {
                     }
                     instrumentation.waitForIdleSync()
                     scenario.onActivity { assertBossBounds(it) }
+                    scenario.onActivity { assertHealthColor(it, 0xff8bc34a.toInt()) }
                 }
             }
         } finally {
@@ -121,6 +130,13 @@ class BossSystemBarsTest {
             } } }.commit()
             shell(if (originalAnimation == null) "settings delete global animator_duration_scale" else "settings put global animator_duration_scale ${originalAnimation.toFloatOrNull() ?: 1f}")
         }
+    }
+    private fun assertHealthColor(activity: ChallengeActivity, expected: Int) {
+        val bar = activity.findViewById<ProgressBar>(R.id.challenge_progress)
+        val image = Bitmap.createBitmap(bar.width, bar.height, Bitmap.Config.ARGB_8888)
+        bar.draw(Canvas(image))
+        assertEquals("The rendered HP bar must match the current boss phase", expected, image.getPixel(bar.width / 20, bar.height / 2))
+        image.recycle()
     }
     private fun assertBossBounds(activity: ChallengeActivity) {
         assertEquals(Color.TRANSPARENT, activity.window.statusBarColor)
