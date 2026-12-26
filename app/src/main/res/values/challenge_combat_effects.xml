@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="challenge_hit_compact_critical">¡CRÍTICO! −%1$d HP</string>
+    <string name="challenge_hit_critical">¡CRÍTICO!</string>
+    <string name="challenge_hit_normal">¡BUEN GOLPE!</string>
+    <string name="challenge_hit_damage">−%1$d HP</string>
+    <string name="challenge_hit_fast">Rápido: menos de 3 s</string>
+    <string name="challenge_hit_combo">Combo ×%1$d</string>
+    <string name="challenge_hit_streak">%1$d aciertos seguidos</string>
+    <string name="challenge_hit_bonus">+%1$d HP extra</string>
+    <string name="challenge_hit_miss">−1 VIDA</string>
+    <string name="challenge_hit_reset">La racha vuelve a 0</string>
+</resources>

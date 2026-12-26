@@ -15,6 +15,7 @@ class ChallengeViewModel(application: Application) : AndroidViewModel(applicatio
     private val handler = Handler(Looper.getMainLooper())
     private var store: ChallengeStore? = null
     private var saved = false
+    private var deliveredBossHit = -1
     var rewardXp = 0
         private set
     var record = 0
@@ -41,7 +42,14 @@ class ChallengeViewModel(application: Application) : AndroidViewModel(applicatio
     fun pause() { handler.removeCallbacks(ticker); session?.pause(); publish() }
     fun answer(value: Int?, token: Int) { session?.submit(value, token); publish() }
     fun next() { session?.next(); publish() }
-    fun retry() { val level = session?.state?.level ?: return; session = newSession(level); saved = false; rewardXp = 0; saveError = null; resume() }
+    fun retry() { val level = session?.state?.level ?: return; session = newSession(level); saved = false; deliveredBossHit = -1; rewardXp = 0; saveError = null; resume() }
+    /** Presentation events are consumed once across timer updates and activity recreation. */
+    fun consumeBossHit(): BossHit? {
+        val hit = state.value?.bossHit ?: return null
+        if (hit.id <= deliveredBossHit) return null
+        deliveredBossHit = hit.id
+        return hit
+    }
     private fun publish() {
         val current = session?.state ?: return
         if (current.phase == Phase.FINISHED && !saved) {

@@ -79,9 +79,12 @@ class ChallengeActivity : AppCompatActivity() {
     private var timerUrgent: Boolean? = null
     private fun render(state: RoundState) {
         val finished = state.phase == Phase.FINISHED
+        val hit = model.consumeBossHit()
+        val effects = findViewById<BossCombatEffectsView>(R.id.challenge_boss_effects)
         if (finished) pulse?.cancel()
         val victory = findViewById<ChallengeVictoryView>(R.id.challenge_victory)
         if (finished && state.stars > 0) {
+            effects.clearEffects(); effects.visibility = View.GONE
             systemBars.setActive(false)
             findViewById<View>(R.id.quest_stage).setBackgroundColor(mapColor(R.color.challenge_map_paper))
             findViewById<View>(R.id.challenge_boss).visibility = View.GONE
@@ -196,6 +199,8 @@ class ChallengeActivity : AppCompatActivity() {
         }
         val boss = findViewById<BossSceneView>(R.id.challenge_boss)
         val fighting = combat && !finished && visible
+        effects.visibility = if (fighting) View.VISIBLE else View.GONE
+        if (!fighting) effects.clearEffects()
         val stage = findViewById<View>(R.id.quest_stage)
         stage.setBackgroundColor(if (fighting) 0xff10141a.toInt() else mapColor(R.color.challenge_map_paper))
         boss.visibility = if (fighting) View.VISIBLE else View.GONE
@@ -258,6 +263,13 @@ class ChallengeActivity : AppCompatActivity() {
             survival -> getString(R.string.challenge_play_survive, (level.questions - answered).coerceAtLeast(0))
             else -> getString(R.string.challenge_play_remaining, (level.questions - answered).coerceAtLeast(0))
         }
+        if (fighting && hit != null) effects.post {
+            val current = model.state.value
+            if (current?.bossHit?.id == hit.id && !current.paused && current.phase != Phase.FINISHED && !exitDialog) {
+                updateBossArena()
+                effects.showHit(hit)
+            }
+        }
     }
     private fun renderLives(hearts: Int, starting: Int) {
         if (renderedHearts == hearts) return
@@ -306,7 +318,9 @@ class ChallengeActivity : AppCompatActivity() {
         val scenePosition = IntArray(2); scene.getLocationInWindow(scenePosition)
         val left = (arenaPosition[0] - scenePosition[0]).toFloat()
         val top = (arenaPosition[1] - scenePosition[1]).toFloat()
-        scene.setArena(RectF(left, top, left + arena.width, top + arena.height))
+        val bounds = RectF(left, top, left + arena.width, top + arena.height)
+        scene.setArena(bounds)
+        findViewById<BossCombatEffectsView>(R.id.challenge_boss_effects).setArena(bounds, scene.characterBounds())
     }
     private fun startBossAnimation(boss: BossSceneView) {
         pulse?.cancel()
