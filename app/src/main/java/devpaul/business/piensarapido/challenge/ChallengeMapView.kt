@@ -73,14 +73,15 @@ class ChallengeMapView(context: Context, attrs: AttributeSet?) : FrameLayout(con
                 }
                 place(starStrip, xs[index], ys[index] + radius + 7, 58f, 20f)
             }
-            place(context.mapText(context.getString(R.string.challenge_map_level, index + 1, title), if (boss) 16f else if (active) 14f else 12f, boss || active, if (boss) 0xffc62828.toInt() else if (active) 0xff3e6a00.toInt() else context.mapColor(R.color.challenge_map_ink)).apply {
+            val accent = when (index) { 5 -> 0xff2740a8.toInt(); 6 -> 0xff4a2ba8.toInt(); else -> 0xff3e6a00.toInt() }
+            place(context.mapText(context.getString(R.string.challenge_map_level, index + 1, title), if (boss) 16f else if (active) 14f else 12f, boss || active, if (boss) 0xffc62828.toInt() else if (active) accent else context.mapColor(R.color.challenge_map_ink)).apply {
                 setPadding(dp(3), dp(1), dp(3), dp(1))
                 background = context.mapPanel(context.mapColor(R.color.challenge_map_paper), 8f)
                 importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
             }, xs[index], labelTop, if (boss || active) 172f else 136f, null)
             if (active) {
                 val playLabel = context.mapText(context.getString(R.string.challenge_map_play), 12f, true, Color.WHITE).apply {
-                    background = context.mapPanel(0xff3e6a00.toInt(), 20f)
+                    background = context.mapPanel(accent, 20f)
                     importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
                 }
                 place(playLabel, xs[index], ys[index] - radius - 30, 96f, 20f)
@@ -237,8 +238,8 @@ class ChallengeMapView(context: Context, attrs: AttributeSet?) : FrameLayout(con
     private class Node(context: Context, index: Int, world: Int, completed: Boolean, blocked: Boolean, active: Boolean, private val radius: Float) : FrameLayout(context) {
         private val paint = Paint(Paint.ANTI_ALIAS_FLAG)
         private val boss = index == 9
-        private val fill = when { boss -> 0xffc62828.toInt(); blocked -> context.mapColor(R.color.challenge_map_locked); completed -> 0xff1b6e2d.toInt(); active -> 0xff8bc34a.toInt(); index == 5 -> 0xff3b5bdb.toInt(); index == 6 -> 0xff6741d9.toInt(); else -> 0xff8bc34a.toInt() }
-        private val edge = when { boss -> 0xff93000a.toInt(); blocked -> context.mapColor(R.color.challenge_map_lock_edge); completed -> 0xff0b3b16.toInt(); index == 5 -> 0xff2740a8.toInt(); index == 6 -> 0xff4a2ba8.toInt(); else -> 0xff689f38.toInt() }
+        private val fill = when { boss -> 0xffc62828.toInt(); blocked -> context.mapColor(R.color.challenge_map_locked); index == 5 -> 0xff3b5bdb.toInt(); index == 6 -> 0xff6741d9.toInt(); completed -> 0xff1b6e2d.toInt(); else -> 0xff8bc34a.toInt() }
+        private val edge = when { boss -> 0xff93000a.toInt(); blocked -> context.mapColor(R.color.challenge_map_lock_edge); index == 5 -> 0xff2740a8.toInt(); index == 6 -> 0xff4a2ba8.toInt(); completed -> 0xff0b3b16.toInt(); else -> 0xff689f38.toInt() }
         private val highlighted = active || boss
         private val symbolSize = if (boss) 84f else if (active) 26f else 22f
         init {
@@ -251,7 +252,7 @@ class ChallengeMapView(context: Context, attrs: AttributeSet?) : FrameLayout(con
             }, LayoutParams(dp(96), dp(96), Gravity.CENTER).apply { bottomMargin = dp(8) })
             else {
                 val symbol = if (blocked) "lock" else when (index) { in 0..3 -> (index + 1).toString(); 4 -> "timer"; 5 -> "brain"; 6 -> "help"; 7 -> "survival"; else -> "bolt" }
-                addView(MapIcon(context, symbol, if (blocked) context.mapColor(R.color.challenge_map_ink) else if (active) 0xff1e3700.toInt() else Color.WHITE), LayoutParams(dp(if (active) 38 else 30), dp(if (active) 38 else 30), Gravity.CENTER).apply { bottomMargin = dp(8) })
+                addView(MapIcon(context, symbol, if (blocked) context.mapColor(R.color.challenge_map_ink) else if (active && index !in 5..6) 0xff1e3700.toInt() else Color.WHITE), LayoutParams(dp(if (active) 38 else 30), dp(if (active) 38 else 30), Gravity.CENTER).apply { bottomMargin = dp(8) })
             }
             importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_YES
             descendantFocusability = FOCUS_BLOCK_DESCENDANTS
@@ -273,7 +274,7 @@ class ChallengeMapView(context: Context, attrs: AttributeSet?) : FrameLayout(con
             val cx = width / 2f; val cy = (height - context.mapDp(8f)) / 2f
             val r = (width / 2f) * radius / (radius + 7)
             paint.style = Paint.Style.FILL
-            if (highlighted) { paint.color = if (boss) 0x44c62828 else 0x668bc34a; canvas.drawCircle(cx, cy, r + context.mapDp(6f), paint) }
+            if (highlighted) { paint.color = (fill and 0x00ffffff) or 0x44000000; canvas.drawCircle(cx, cy, r + context.mapDp(6f), paint) }
             paint.color = edge; paint.setShadowLayer(context.mapDp(7f), 0f, context.mapDp(5f), 0x331b6e2d)
             canvas.drawCircle(cx, cy + context.mapDp(7f), r, paint); paint.clearShadowLayer()
             paint.color = fill; canvas.drawCircle(cx, cy, r, paint)
