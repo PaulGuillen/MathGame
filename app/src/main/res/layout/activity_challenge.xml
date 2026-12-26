@@ -2,7 +2,7 @@
 <FrameLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
  android:id="@+id/quest_stage" android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/challenge_map_paper">
  <ImageView android:id="@+id/challenge_boss" android:layout_width="match_parent" android:layout_height="match_parent" android:scaleType="centerCrop" android:importantForAccessibility="no" android:visibility="gone" />
- <ScrollView android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true" android:clipToPadding="false" android:scrollbars="none">
+ <ScrollView android:id="@+id/quest_game_scroll" android:layout_width="match_parent" android:layout_height="match_parent" android:fillViewport="true" android:clipToPadding="false" android:scrollbars="none">
   <LinearLayout android:id="@+id/challenge_content" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="16dp">
    <LinearLayout android:layout_width="match_parent" android:layout_height="48dp" android:gravity="center_vertical">
     <TextView android:id="@+id/challenge_back" android:layout_width="48dp" android:layout_height="48dp" android:background="@drawable/challenge_game_pill" android:contentDescription="@string/reto_map" android:text="×" android:gravity="center" android:textSize="27sp" android:textColor="@color/challenge_map_ink" />
@@ -51,4 +51,6 @@
    <TextView android:id="@+id/quest_hint" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:paddingTop="12dp" android:textSize="12sp" android:textColor="@color/challenge_sheet_muted" android:fontFamily="@font/challenge_body" />
   </LinearLayout>
  </ScrollView>
+ <View android:id="@+id/quest_status_scrim" android:layout_width="match_parent" android:layout_height="0dp" android:layout_gravity="top" android:visibility="gone" android:importantForAccessibility="no" />
+ <View android:id="@+id/quest_navigation_scrim" android:layout_width="match_parent" android:layout_height="0dp" android:layout_gravity="bottom" android:visibility="gone" android:importantForAccessibility="no" />
 </FrameLayout>

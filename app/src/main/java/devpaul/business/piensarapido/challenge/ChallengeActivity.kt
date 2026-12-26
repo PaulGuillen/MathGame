@@ -34,10 +34,12 @@ class ChallengeActivity : AppCompatActivity() {
     private var bossPhase = false
     private var pulse: ValueAnimator? = null
     private var exitDialog = false
+    private lateinit var systemBars: BossSystemBars
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         setContentView(R.layout.activity_challenge)
+        systemBars = BossSystemBars(this, findViewById(R.id.quest_stage), findViewById(R.id.quest_game_scroll), findViewById(R.id.quest_status_scrim), findViewById(R.id.quest_navigation_scrim))
         findViewById<View>(R.id.quest_combo).background = gameSurface(0xfff59f00.toInt(), 0xffc27b00.toInt(), 24f)
         findViewById<FrameLayout>(R.id.quest_combo_icon).addView(MapIcon(this, "flame", 0xff191d14.toInt()), FrameLayout.LayoutParams(-1, -1))
         findViewById<ProgressBar>(R.id.challenge_progress).gameTrack(0xff8bc34a.toInt(), mapColor(R.color.challenge_sheet_container))
@@ -88,6 +90,7 @@ class ChallengeActivity : AppCompatActivity() {
         val answering = visible && state.phase == Phase.QUESTION
         val level = state.level
         val combat = level.mode == Mode.BOSS
+        systemBars.setActive(combat && !finished)
         val survival = level.mode == Mode.SURVIVAL
         val world = Campaign.worlds[level.world]
         val enraged = combat && state.hp <= level.maxHp / 2
