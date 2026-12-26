@@ -8,14 +8,19 @@ import android.os.SystemClock
 import android.provider.Settings
 import android.view.View
 import android.view.WindowManager
+import androidx.appcompat.view.ContextThemeWrapper
 import androidx.lifecycle.ViewModelProvider
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import androidx.test.runner.lifecycle.ActivityLifecycleMonitorRegistry
 import androidx.test.runner.lifecycle.Stage
+import com.google.android.material.switchmaterial.SwitchMaterial
 import com.google.firebase.auth.FirebaseAuth
 import devpaul.business.piensarapido.challenge.BossAudioPreferences
+import devpaul.business.piensarapido.challenge.BossAudioSettingsView
+import devpaul.business.piensarapido.challenge.BossBattleAudio
+import devpaul.business.piensarapido.challenge.BossCue
 import devpaul.business.piensarapido.challenge.BossPhaseTransitionView
 import devpaul.business.piensarapido.challenge.BossSceneView
 import devpaul.business.piensarapido.challenge.Campaign
@@ -106,6 +111,7 @@ class BossBattlePresentationTest {
                         }
                     }
                     assertEquals(Phase.FINISHED, vm.state.value!!.phase)
+                    assertTrue(vm.consumeBossResult()); assertFalse(vm.consumeBossResult())
                     vm.retry(); crossThreshold(vm); assertTrue(vm.consumeBossTransformation())
                 }
             } finally { main { vm.pause() } }
@@ -160,4 +166,44 @@ class BossBattlePresentationTest {
         }
     }
 
+    @Test fun audioHonorsIndependentPreferencesAndStopsOnPauseAndRelease() = fixture {
+        lateinit var audio: BossBattleAudio
+        val level = Campaign.levels.first { it.mode == Mode.BOSS }
+        val vm = ChallengeViewModel(context.applicationContext as Application)
+        main { vm.start(level.id, identity); audio = BossBattleAudio(context); audio.render(vm.state.value!!.copy(paused = false), false); audio.resume() }
+        try {
+            await { audio.effectsReady && audio.musicPlaying }
+            main { audio.cue(BossCue.HIT); assertEquals(BossCue.HIT, audio.lastCue); assertEquals(1, audio.cueCount) }
+            main { BossAudioPreferences(context).effectsEnabled = false }
+            main { audio.cue(BossCue.CRITICAL); assertEquals(1, audio.cueCount) }
+            main { BossAudioPreferences(context).musicEnabled = false }
+            SystemClock.sleep(450)
+            main { assertFalse(audio.musicPlaying); BossAudioPreferences(context).effectsEnabled = true }
+            main { audio.cue(BossCue.TRANSFORM); assertEquals(BossCue.TRANSFORM, audio.lastCue); audio.pause() }
+            main { val count = audio.cueCount; audio.cue(BossCue.VICTORY); assertEquals(count, audio.cueCount); assertFalse(audio.musicPlaying) }
+            main { BossAudioPreferences(context).musicEnabled = true; audio.resume() }
+            await { audio.musicPlaying }
+            main { audio.render(vm.state.value!!.copy(paused = false, hp = level.maxHp / 2), false) }
+            SystemClock.sleep(450)
+            main { audio.render(vm.state.value!!.copy(paused = false, hp = 0, phase = Phase.FINISHED), false); audio.cue(BossCue.VICTORY) }
+            SystemClock.sleep(450)
+            main { assertFalse(audio.musicPlaying); audio.release(); audio.cue(BossCue.DEFEAT); assertEquals(BossCue.VICTORY, audio.lastCue) }
+        } finally { main { audio.release(); vm.pause() } }
+    }
+
+    @Test fun settingsPersistMusicAndEffectsIndependently() = fixture {
+        main {
+            val theme = ContextThemeWrapper(context, R.style.Theme_PiensaRapido)
+            val controls = BossAudioSettingsView(theme)
+            controls.findViewById<SwitchMaterial>(R.id.boss_music_enabled).performClick()
+            val preferences = BossAudioPreferences(context)
+            assertFalse(preferences.musicEnabled); assertTrue(preferences.effectsEnabled)
+            preferences.musicVolume = .15f; preferences.effectsVolume = .70f
+            val recreated = BossAudioSettingsView(theme)
+            assertFalse(recreated.findViewById<SwitchMaterial>(R.id.boss_music_enabled).isChecked)
+            assertTrue(recreated.findViewById<SwitchMaterial>(R.id.boss_effects_enabled).isChecked)
+            assertEquals(.15f, BossAudioPreferences(context).musicVolume)
+            assertEquals(.70f, BossAudioPreferences(context).effectsVolume)
+        }
+    }
 }

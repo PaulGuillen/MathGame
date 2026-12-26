@@ -5,6 +5,7 @@ import android.content.Intent
 import android.content.res.ColorStateList
 import android.graphics.Color
 import android.graphics.RectF
+import android.media.AudioManager
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
@@ -38,6 +39,7 @@ class ChallengeActivity : AppCompatActivity() {
     private var pulse: ValueAnimator? = null
     private var exitDialog = false
     private var combatResumed = false
+    private var battleAudio: BossBattleAudio? = null
     private lateinit var systemBars: BossSystemBars
     private lateinit var bossChrome: BossPhaseChrome
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -60,6 +62,10 @@ class ChallengeActivity : AppCompatActivity() {
         model = ViewModelProvider(this).get(ChallengeViewModel::class.java)
         model.start(intent.getIntExtra("level", 0), identity)
         if (model.state.value == null) { finish(); return }
+        if (model.state.value?.level?.mode == Mode.BOSS) {
+            battleAudio = BossBattleAudio(this)
+            volumeControlStream = AudioManager.STREAM_MUSIC
+        }
         findViewById<View>(R.id.challenge_back).setOnClickListener { leave() }
         exitDialog = supportFragmentManager.findFragmentByTag(LeaveChallengeDialog.TAG) != null
         findViewById<View>(R.id.challenge_next).setOnClickListener { model.next() }
@@ -86,6 +92,8 @@ class ChallengeActivity : AppCompatActivity() {
         val hit = model.consumeBossHit()
         val effects = findViewById<BossCombatEffectsView>(R.id.challenge_boss_effects)
         val transition = findViewById<BossPhaseTransitionView>(R.id.boss_phase_transition)
+        battleAudio?.render(state, model.bossTransitionPending)
+        if (combatResumed && finished && model.consumeBossResult()) battleAudio?.cue(if (state.stars > 0) BossCue.VICTORY else BossCue.DEFEAT)
         if (finished || !model.bossTransitionPending) transition.cancel()
         if (finished) pulse?.cancel()
         val victory = findViewById<ChallengeVictoryView>(R.id.challenge_victory)
@@ -298,6 +306,7 @@ class ChallengeActivity : AppCompatActivity() {
             if (model.bossTransitionPending && combatResumed && !exitDialog && !transition.running) {
                 pulse?.cancel(); boss.cameraZoom = 1f
                 updateBossArena()
+                if (model.consumeBossTransformation()) battleAudio?.cue(BossCue.TRANSFORM)
                 val target = BossArt.scene(level.world, true)
                 transition.start(boss, target, BossArt.healthColor(level.world, true), world.boss) {
                     shownArt = target.artwork; bossPhase = true
@@ -317,6 +326,7 @@ class ChallengeActivity : AppCompatActivity() {
             }
         }
         if (fighting && hit != null && !model.bossTransitionPending) {
+            if (combatResumed) battleAudio?.hit(hit)
             effects.post {
                 val current = model.state.value
                 if (current?.bossHit?.id == hit.id && !current.paused && current.phase != Phase.FINISHED && !exitDialog) {
@@ -368,13 +378,13 @@ class ChallengeActivity : AppCompatActivity() {
         if (exitDialog || supportFragmentManager.isStateSaved) return
         exitDialog = true; model.pause()
         findViewById<BossPhaseTransitionView>(R.id.boss_phase_transition).cancel()
-        model.completeBossTransition()
+        model.completeBossTransition(); battleAudio?.pause()
         LeaveChallengeDialog().showNow(supportFragmentManager, LeaveChallengeDialog.TAG)
     }
     internal fun onExitDialogDismissed() {
         exitDialog = false
         if (!isFinishing && !isChangingConfigurations && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
-            model.resume()
+            battleAudio?.resume(); model.resume()
         }
     }
     private fun updateBossArena() {
@@ -408,7 +418,7 @@ class ChallengeActivity : AppCompatActivity() {
         if ((FirebaseAuth.getInstance().currentUser?.uid ?: "guest") != identity) { finish(); return }
         combatResumed = true
         exitDialog = supportFragmentManager.findFragmentByTag(LeaveChallengeDialog.TAG) != null
-        if (exitDialog) model.pause() else model.resume()
+        if (exitDialog) model.pause() else { battleAudio?.resume(); model.resume() }
         startBossAnimation(findViewById(R.id.challenge_boss))
     }
     override fun onPause() {
@@ -416,8 +426,10 @@ class ChallengeActivity : AppCompatActivity() {
         model.pause(); pulse?.cancel()
         findViewById<BossPhaseTransitionView>(R.id.boss_phase_transition).cancel()
         model.completeBossTransition()
+        battleAudio?.pause()
         super.onPause()
     }
+    override fun onDestroy() { battleAudio?.release(); battleAudio = null; super.onDestroy() }
     override fun onSaveInstanceState(outState: Bundle) { outState.putString("identity", identity); super.onSaveInstanceState(outState) }
     private fun text(id: Int) = findViewById<TextView>(id)
 }

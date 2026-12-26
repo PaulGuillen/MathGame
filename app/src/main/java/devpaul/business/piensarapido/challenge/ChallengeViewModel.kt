@@ -19,6 +19,7 @@ class ChallengeViewModel(application: Application) : AndroidViewModel(applicatio
     private var foreground = false
     private var transformed = false
     private var transformationSoundDelivered = false
+    private var resultSoundDelivered = false
     var bossTransitionPending = false
         private set
     var rewardXp = 0
@@ -54,7 +55,7 @@ class ChallengeViewModel(application: Application) : AndroidViewModel(applicatio
     fun retry() {
         val level = session?.state?.level ?: return
         session = newSession(level); saved = false; deliveredBossHit = -1; rewardXp = 0; saveError = null
-        transformed = false; transformationSoundDelivered = false; bossTransitionPending = false
+        transformed = false; transformationSoundDelivered = false; resultSoundDelivered = false; bossTransitionPending = false
         if (foreground) resume() else publish()
     }
     fun completeBossTransition() {
@@ -65,6 +66,12 @@ class ChallengeViewModel(application: Application) : AndroidViewModel(applicatio
     fun consumeBossTransformation(): Boolean {
         if (!bossTransitionPending || transformationSoundDelivered) return false
         transformationSoundDelivered = true
+        return true
+    }
+    fun consumeBossResult(): Boolean {
+        val current = state.value ?: return false
+        if (current.level.mode != Mode.BOSS || current.phase != Phase.FINISHED || resultSoundDelivered) return false
+        resultSoundDelivered = true
         return true
     }
     /** Presentation events are consumed once across timer updates and activity recreation. */
