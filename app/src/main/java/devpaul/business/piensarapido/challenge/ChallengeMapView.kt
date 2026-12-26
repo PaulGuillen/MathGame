@@ -217,10 +217,13 @@ class ChallengeMapView(context: Context, attrs: AttributeSet?) : FrameLayout(con
         paint.color = 0xff8c765e.toInt(); canvas.drawRoundRect(43f, 245f, 49f, 263f, 2f, 2f, paint)
         polygon(canvas, 0xff80a955.toInt(), 46f, 217f, 28f, 241f, 64f, 241f)
         polygon(canvas, 0xff587f2b.toInt(), 46f, 229f, 30f, 255f, 62f, 255f)
+        // Leave the completed Advanced label and its stars clear of the decorative shrub.
+        canvas.save(); canvas.translate(0f, 54f)
         paint.color = 0xff8bc34a.toInt(); canvas.drawCircle(336f, 433f, 12f, paint)
         paint.color = 0xff78a84a.toInt(); canvas.drawCircle(352f, 431f, 14f, paint)
         paint.color = 0xfff59f00.toInt(); canvas.drawCircle(338f, 427f, 3f, paint)
         paint.color = 0xffffdad6.toInt(); canvas.drawCircle(354f, 425f, 3f, paint)
+        canvas.restore()
         paint.color = 0xffc2d6a4.toInt(); paint.textSize = 20f; paint.typeface = ResourcesCompat.getFont(context, R.font.challenge_bold)
         canvas.drawText("12", 31f, 562f, paint); paint.textSize = 17f; canvas.drawText("+", 331f, 129f, paint); canvas.drawText("=", 346f, 1185f, paint)
         canvas.restore()
