@@ -41,6 +41,7 @@
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
             <Space android:layout_width="1dp" android:layout_height="16dp" />
+            <devpaul.business.piensarapido.challenge.BossAudioSettingsView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="24dp" />
             <TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/settings_support_heading" android:textSize="14sp" android:textColor="@color/design_muted" />
             <Space android:layout_width="1dp" android:layout_height="12dp" />
             <com.google.android.material.card.MaterialCardView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="16dp" app:cardCornerRadius="20dp" app:cardBackgroundColor="@color/design_surface" app:cardElevation="2dp" app:strokeColor="@color/design_outline" app:strokeWidth="1dp">

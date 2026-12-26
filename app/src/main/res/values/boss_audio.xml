@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="boss_audio_title">Sonido de los jefes</string>
+    <string name="boss_audio_subtitle">Ajusta la música y los efectos del combate por separado.</string>
+    <string name="boss_audio_music">Música de fondo</string>
+    <string name="boss_audio_effects">Efectos de combate</string>
+    <string name="boss_audio_percent">%1$d %%</string>
+    <item name="boss_music_enabled" type="id" />
+    <item name="boss_music_volume" type="id" />
+    <item name="boss_effects_enabled" type="id" />
+    <item name="boss_effects_volume" type="id" />
+</resources>
