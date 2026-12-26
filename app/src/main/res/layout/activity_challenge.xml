@@ -39,9 +39,7 @@
      </LinearLayout>
     </com.google.android.material.card.MaterialCardView>
     <TextView android:id="@+id/challenge_feedback" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:padding="12dp" android:gravity="center" android:textSize="14sp" android:textColor="@color/challenge_map_ink" android:fontFamily="@font/challenge_body" android:accessibilityLiveRegion="polite" />
-    <EditText android:id="@+id/challenge_input" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" android:minHeight="56dp" android:inputType="number" android:imeOptions="actionDone" android:hint="@string/reto_answer" android:textColor="@color/challenge_map_ink" android:textColorHint="@color/challenge_sheet_muted" android:fontFamily="@font/challenge_body" />
     <LinearLayout android:id="@+id/challenge_options" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:orientation="vertical" />
-    <com.google.android.material.button.MaterialButton android:id="@+id/challenge_submit" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="56dp" android:text="@string/reto_submit" />
     <com.google.android.material.button.MaterialButton android:id="@+id/challenge_next" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="56dp" android:text="@string/reto_next" />
     <com.google.android.material.button.MaterialButton android:id="@+id/challenge_retry" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="56dp" android:text="@string/reto_retry" />
     <com.google.android.material.button.MaterialButton android:id="@+id/challenge_continue" android:layout_width="match_parent" android:layout_height="wrap_content" android:minHeight="56dp" android:text="@string/reto_continue" />

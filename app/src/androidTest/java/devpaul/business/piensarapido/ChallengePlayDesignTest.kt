@@ -6,6 +6,7 @@ import android.graphics.Canvas
 import android.os.SystemClock
 import android.view.View
 import android.view.ViewGroup
+import android.widget.EditText
 import android.widget.TextView
 import androidx.lifecycle.ViewModelProvider
 import androidx.test.core.app.ActivityScenario
@@ -16,6 +17,7 @@ import com.google.android.material.button.MaterialButton
 import com.google.firebase.auth.FirebaseAuth
 import devpaul.business.piensarapido.activities.MainActivity
 import devpaul.business.piensarapido.challenge.ChallengeActivity
+import devpaul.business.piensarapido.challenge.Campaign
 import devpaul.business.piensarapido.challenge.ChallengeMapView
 import devpaul.business.piensarapido.challenge.ChallengeStore
 import devpaul.business.piensarapido.challenge.ChallengeViewModel
@@ -44,6 +46,43 @@ class ChallengePlayDesignTest {
     }
     private fun buttons(root: ViewGroup): List<MaterialButton> = (0 until root.childCount).flatMap { index ->
         when (val view = root.getChildAt(index)) { is MaterialButton -> listOf(view); is ViewGroup -> buttons(view); else -> emptyList() }
+    }
+    private fun noTextInput(view: View): Boolean = view !is EditText &&
+        (view !is ViewGroup || (0 until view.childCount).all { noTextInput(view.getChildAt(it)) })
+    @Test fun advancedAndExpertUseSelectableAnswersInEveryWorld() = fixture { store ->
+        repeat(64) { store.record(it, 3, 100) }
+        for (level in Campaign.levels.filter { it.number == 3 || it.number == 4 }) {
+            ActivityScenario.launch<ChallengeActivity>(Intent(context, ChallengeActivity::class.java).putExtra("level", level.id)).use { scenario ->
+                scenario.onActivity { activity ->
+                    val vm = ViewModelProvider(activity).get(ChallengeViewModel::class.java)
+                    val choices = buttons(activity.findViewById(R.id.challenge_options))
+                    assertTrue(noTextInput(activity.window.decorView))
+                    assertEquals(View.VISIBLE, activity.findViewById<View>(R.id.challenge_options).visibility)
+                    assertEquals(4, choices.size)
+                    assertEquals(4, choices.map { it.text.toString() }.distinct().size)
+                    choices.single { it.text.toString() == vm.state.value!!.question.answer.toString() }.performClick()
+                    assertEquals(1, vm.state.value!!.correct)
+                    assertEquals(Phase.FEEDBACK, vm.state.value!!.phase)
+                    activity.findViewById<View>(R.id.challenge_next).performClick()
+                }
+                scenario.recreate()
+                instrumentation.waitForIdleSync()
+                scenario.onActivity { activity ->
+                    val vm = ViewModelProvider(activity).get(ChallengeViewModel::class.java)
+                    val choices = buttons(activity.findViewById(R.id.challenge_options))
+                    assertEquals(4, choices.size)
+                    assertTrue(noTextInput(activity.window.decorView))
+                    choices.first { it.text.toString() != vm.state.value!!.question.answer.toString() }.performClick()
+                    assertEquals(2, vm.state.value!!.hearts)
+                    assertEquals(1, vm.state.value!!.errors.size)
+                    activity.findViewById<View>(R.id.challenge_next).performClick()
+                }
+                if (level.world == 0) {
+                    SystemClock.sleep(250)
+                    scenario.onActivity { capture(it.window.decorView, "challenge-select-${level.number}.png") }
+                }
+            }
+        }
     }
     @Test fun livesAreVisibleAndThreeWrongAnswersEndTheAttempt() = fixture {
         ActivityScenario.launch<ChallengeActivity>(Intent(context, ChallengeActivity::class.java).putExtra("level", 0)).use { scenario ->

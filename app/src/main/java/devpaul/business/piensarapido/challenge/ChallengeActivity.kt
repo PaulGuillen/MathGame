@@ -8,10 +8,8 @@ import android.graphics.RectF
 import android.os.Build
 import android.os.Bundle
 import android.provider.Settings
-import android.view.inputmethod.EditorInfo
 import android.view.View
 import android.view.WindowManager
-import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ProgressBar
@@ -47,7 +45,7 @@ class ChallengeActivity : AppCompatActivity() {
         findViewById<View>(R.id.quest_combo).background = gameSurface(0xfff59f00.toInt(), 0xffc27b00.toInt(), 24f)
         findViewById<FrameLayout>(R.id.quest_combo_icon).addView(MapIcon(this, "flame", 0xff191d14.toInt()), FrameLayout.LayoutParams(-1, -1))
         findViewById<ProgressBar>(R.id.challenge_progress).gameTrack(0xff8bc34a.toInt(), mapColor(R.color.challenge_sheet_container))
-        listOf(R.id.challenge_next, R.id.challenge_retry, R.id.challenge_submit, R.id.challenge_continue, R.id.challenge_practice).forEach {
+        listOf(R.id.challenge_next, R.id.challenge_retry, R.id.challenge_continue, R.id.challenge_practice).forEach {
             findViewById<MaterialButton>(it).apply {
                 cornerRadius = dp(28); isAllCaps = false
                 typeface = ResourcesCompat.getFont(context, R.font.challenge_bold)
@@ -59,10 +57,6 @@ class ChallengeActivity : AppCompatActivity() {
         model.start(intent.getIntExtra("level", 0), identity)
         if (model.state.value == null) { finish(); return }
         findViewById<View>(R.id.challenge_back).setOnClickListener { leave() }
-        findViewById<View>(R.id.challenge_submit).setOnClickListener { submit() }
-        findViewById<EditText>(R.id.challenge_input).setOnEditorActionListener { _, action, _ ->
-            if (action == EditorInfo.IME_ACTION_DONE) { submit(); true } else false
-        }
         findViewById<View>(R.id.challenge_next).setOnClickListener { model.next() }
         findViewById<View>(R.id.challenge_retry).setOnClickListener { model.retry() }
         findViewById<View>(R.id.challenge_continue).setOnClickListener { continueLevel() }
@@ -76,13 +70,6 @@ class ChallengeActivity : AppCompatActivity() {
         val id = model.state.value!!.level.id + 1
         startActivity(Intent(this, ChallengeActivity::class.java).putExtra("level", id))
         finish()
-    }
-    private fun submit() {
-        val state = model.state.value ?: return
-        val input = findViewById<EditText>(R.id.challenge_input)
-        val answer = input.text.toString().toIntOrNull()
-        if (answer == null) { input.error = "Escribe un número válido"; return }
-        model.answer(answer, state.token)
     }
     private fun dp(n: Int) = (n * resources.displayMetrics.density).toInt()
     private var shownArt = 0
@@ -229,17 +216,14 @@ class ChallengeActivity : AppCompatActivity() {
             } else if (visible && state.phase == Phase.FEEDBACK) state.feedback + if (state.combo == 0) "\n−1 vida" else "" else ""
             visibility = if (text.isEmpty()) View.GONE else View.VISIBLE
         }
-        val alternatives = level.number <= 2 || state.question.boolean || combat || survival || level.mode == Mode.SPRINT
-        findViewById<View>(R.id.challenge_input).visibility = if (answering && !alternatives) View.VISIBLE else View.GONE
-        findViewById<View>(R.id.challenge_submit).visibility = if (answering && !alternatives) View.VISIBLE else View.GONE
         val options = findViewById<LinearLayout>(R.id.challenge_options)
-        options.visibility = if (answering && alternatives) View.VISIBLE else View.GONE
+        options.visibility = if (answering) View.VISIBLE else View.GONE
         if (renderedToken != state.token || renderedPhase != state.phase) {
-            findViewById<EditText>(R.id.challenge_input).text.clear(); options.removeAllViews()
+            options.removeAllViews()
             val token = state.token
             val colors = intArrayOf(0xff3b5bdb.toInt(), 0xffc92a5a.toInt(), 0xfff59f00.toInt(), 0xff6741d9.toInt())
             val edges = intArrayOf(0xff2740a8.toInt(), 0xff961d42.toInt(), 0xffc27b00.toInt(), 0xff4a2ba8.toInt())
-            if (alternatives) state.question.options.chunked(2).forEachIndexed { rowIndex, values ->
+            state.question.options.chunked(2).forEachIndexed { rowIndex, values ->
                 val row = LinearLayout(this)
                 values.forEachIndexed { col, value ->
                     val i = rowIndex * 2 + col
@@ -289,11 +273,16 @@ class ChallengeActivity : AppCompatActivity() {
         val mistakes = model.state.value?.errors ?: return
         if (index >= mistakes.size) return
         val mistake = mistakes[index]
-        val input = EditText(this).apply { hint = "Tu respuesta"; inputType = 2; minHeight = 56 }
-        MaterialAlertDialogBuilder(this).setTitle("Práctica sin premios · ${index + 1}/${mistakes.size}")
-            .setMessage(mistake.question.text).setView(input).setNegativeButton("Volver", null)
-            .setPositiveButton("Comprobar") { _, _ ->
-                MaterialAlertDialogBuilder(this).setTitle(if (input.text.toString().toIntOrNull() == mistake.question.answer) "¡Correcto!" else "Repasa la solución")
+        val question = mistake.question
+        val labels = question.options.map { value ->
+            if (question.boolean) { if (value == 1) "Verdadero" else "Falso" } else value.toString()
+        }.toTypedArray()
+        MaterialAlertDialogBuilder(this).setTitle("Práctica sin premios · ${index + 1}/${mistakes.size}\n\n${question.text}")
+            .setBackground(mapPanel(mapColor(R.color.challenge_map_surface), 24f, mapColor(R.color.challenge_map_outline)))
+            .setNegativeButton("Volver al resultado", null)
+            .setItems(labels) { _, selected ->
+                MaterialAlertDialogBuilder(this).setTitle(if (question.options[selected] == question.answer) "¡Correcto!" else "Repasa la solución")
+                    .setBackground(mapPanel(mapColor(R.color.challenge_map_surface), 24f, mapColor(R.color.challenge_map_outline)))
                     .setMessage(mistake.question.solution).setPositiveButton("Continuar") { _, _ -> practice(index + 1) }.show()
             }.show()
     }
