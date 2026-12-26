@@ -3,12 +3,14 @@ package devpaul.business.piensarapido
 import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.RectF
 import android.os.SystemClock
 import android.provider.Settings
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
 import android.widget.EditText
+import android.widget.ScrollView
 import android.widget.TextView
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
@@ -29,6 +31,7 @@ import devpaul.business.piensarapido.challenge.Campaign
 import devpaul.business.piensarapido.challenge.ChallengeActivity
 import devpaul.business.piensarapido.activities.MainActivity
 import devpaul.business.piensarapido.challenge.ChallengeMapView
+import devpaul.business.piensarapido.challenge.ChallengeMapHeader
 import devpaul.business.piensarapido.challenge.Progress
 import devpaul.business.piensarapido.challenge.ChallengeStore
 import devpaul.business.piensarapido.challenge.ChallengeViewModel
@@ -85,13 +88,16 @@ class ChallengeSelectionAndExitTest {
         bitmap.recycle()
     }
 
-    @Test fun memoryAndHiddenNodesKeepStitchColorsWhenCurrentAndCompleted() = fixture {
+    @Test fun specialNodesKeepModeColorsAndSurvivalPlayStaysClear() = fixture { store ->
         ActivityScenario.launch(MainActivity::class.java).use { scenario ->
             scenario.onActivity { it.findViewById<BottomNavigationView>(R.id.bottom_navigation).selectedItemId = R.id.nav_challenge }
             instrumentation.waitForIdleSync()
-            for (passed in 5..7) {
+            val palette = mapOf(4 to 0xfffacc15.toInt(), 5 to 0xff3b5bdb.toInt(), 6 to 0xff6741d9.toInt(), 7 to 0xff7dd3fc.toInt(), 8 to 0xffef4444.toInt())
+            for (passed in 4..9) {
+                repeat(passed) { store.record(it, 3, 100) }
                 scenario.onActivity { activity ->
                     val progress = (0 until passed).fold(Progress()) { current, id -> current.record(id, 3, 100) }
+                    activity.findViewById<ChallengeMapHeader>(R.id.challenge_map_header).bind(0, progress) {}
                     activity.findViewById<ChallengeMapView>(R.id.challenge_map).apply {
                         setPulseActive(false)
                         bind(0, progress, {}, {})
@@ -108,15 +114,24 @@ class ChallengeSelectionAndExitTest {
                         bitmap.recycle()
                         return color
                     }
-                    assertEquals(0xff3b5bdb.toInt(), fill(5))
-                    assertEquals(if (passed == 5) activity.getColor(R.color.challenge_map_locked) else 0xff6741d9.toInt(), fill(6))
-                    if (passed < 7) assertEquals(activity.getColor(R.color.challenge_map_locked), fill(7))
-                    if (passed == 6) {
-                        activity.window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
-                        activity.findViewById<android.widget.ScrollView>(R.id.challenge_scroll).scrollTo(0, map.findViewWithTag<View>(5).top - 70)
+                    palette.forEach { (index, color) ->
+                        assertEquals("Mode $index with $passed completed levels", if (index > passed) activity.getColor(R.color.challenge_map_locked) else color, fill(index))
                     }
+                    val play = map.findViewWithTag<View>("challenge_map_play")
+                    // Check the largest frame of the pulse, not only its resting bounds.
+                    play.scaleX = 1.055f; play.scaleY = 1.055f
+                    if (passed == 7) {
+                        val hiddenLabel = (0 until map.childCount).map { map.getChildAt(it) }.filterIsInstance<TextView>().single { it.text.startsWith("7.") }
+                        val pulseTop = play.top - play.height * .055f / 2
+                        assertTrue("Survival's play label must clear Hidden Number", pulseTop - hiddenLabel.bottom >= 16 * activity.resources.displayMetrics.density)
+                        val hidden = RectF(hiddenLabel.left.toFloat(), hiddenLabel.top.toFloat(), hiddenLabel.right.toFloat(), hiddenLabel.bottom.toFloat())
+                        val pulsing = RectF(play.left - play.width * .055f / 2, pulseTop, play.right + play.width * .055f / 2, play.bottom + play.height * .055f / 2)
+                        assertFalse(RectF.intersects(hidden, pulsing))
+                    }
+                    activity.window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+                    activity.findViewById<ScrollView>(R.id.challenge_scroll).scrollTo(0, map.findViewWithTag<View>(if (passed == 4) 4 else 5).top - (140 * activity.resources.displayMetrics.density).toInt())
                 }
-                if (passed == 6) capture("challenge-special-node-colors.png")
+                if (passed in listOf(4, 7, 8, 9)) capture("challenge-map-mode-colors-$passed.png")
             }
         }
     }

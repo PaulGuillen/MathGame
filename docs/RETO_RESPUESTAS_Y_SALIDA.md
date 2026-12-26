@@ -7,7 +7,7 @@ La campaña de Reto usa alternativas en todos sus niveles. Esta regla actualiza 
 - Número oculto ofrece los operandos candidatos, no el resultado de la operación.
 - Repasar errores también permite seleccionar, sin teclado y sin entregar recompensas.
 - Salir abre una confirmación redondeada con «Seguir jugando» y «Salir al mapa». El temporizador queda en pausa, incluso al rotar o pasar a segundo plano. Cancelar reanuda la misma pregunta; salir conserva los resultados anteriores sin premiar el intento.
-- En el mapa, Memoria conserva el azul y Número oculto el morado al estar disponibles o completados. Los bloqueados conservan candados y colores neutros. Las estrellas siguen indicando las victorias.
+- En el mapa, Contrarreloj es amarillo, Memoria azul, Número oculto morado, Supervivencia azul claro y Frenesí rojo, tanto disponibles como completados. Los bloqueados conservan candados y colores neutros. Las estrellas siguen indicando las victorias. El tramo inferior del camino tiene espacio adicional antes de Supervivencia y del jefe para que «Jugar», incluso en el punto máximo de su animación, no tape la etiqueta ni las estrellas del nivel anterior.
 
 Implementación: `ChallengeActivity`, `LeaveChallengeDialog`, `activity_challenge.xml` y `ChallengeMapView`. Las reglas, temporizadores, vidas y recompensas permanecen en el dominio y en el ViewModel existentes.
 
