@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="challenge_defeat_title">¡Vamos de nuevo!</string>
+    <string name="challenge_defeat_lives">Te quedaste sin vidas. Tómate un respiro y vuelve a intentarlo.</string>
+    <string name="challenge_defeat_time">Se acabó el tiempo. Puedes intentarlo de nuevo y superar este reto.</string>
+    <string name="challenge_defeat_accuracy">Esta vez faltaron aciertos para superar el nivel. ¡Sigue practicando!</string>
+    <string name="challenge_defeat_level">Nivel %1$d · %2$s</string>
+    <string name="challenge_defeat_boss">Jefe · %1$s</string>
+    <string name="challenge_defeat_correct">Aciertos</string>
+    <string name="challenge_defeat_errors">Errores</string>
+    <string name="challenge_defeat_score">Puntos</string>
+    <string name="challenge_defeat_summary">Mejor racha: %1$d · Tiempo: %2$d s</string>
+    <string name="challenge_defeat_saved">Este intento no suma recompensas. Tus avances anteriores siguen guardados.</string>
+    <string name="challenge_defeat_retry">Reintentar</string>
+    <string name="challenge_defeat_map">Volver al mapa</string>
+    <string name="challenge_defeat_review">Repasar errores</string>
+    <item name="challenge_defeat_content" type="id" />
+    <item name="challenge_defeat_close" type="id" />
+    <item name="challenge_defeat_title" type="id" />
+    <item name="challenge_defeat_reason" type="id" />
+    <item name="challenge_defeat_correct" type="id" />
+    <item name="challenge_defeat_errors" type="id" />
+    <item name="challenge_defeat_score" type="id" />
+    <item name="challenge_defeat_note" type="id" />
+    <item name="challenge_defeat_retry" type="id" />
+    <item name="challenge_defeat_map" type="id" />
+    <item name="challenge_defeat_review" type="id" />
+</resources>

@@ -86,6 +86,21 @@ class ChallengeActivity : AppCompatActivity() {
         val effects = findViewById<BossCombatEffectsView>(R.id.challenge_boss_effects)
         if (finished) pulse?.cancel()
         val victory = findViewById<ChallengeVictoryView>(R.id.challenge_victory)
+        val defeat = findViewById<ChallengeDefeatView>(R.id.challenge_defeat)
+        if (finished && state.stars == 0) {
+            bossChrome.apply(null)
+            effects.clearEffects(); effects.visibility = View.GONE
+            systemBars.setActive(false)
+            findViewById<View>(R.id.quest_stage).setBackgroundColor(mapColor(R.color.challenge_map_paper))
+            findViewById<View>(R.id.challenge_boss).visibility = View.GONE
+            findViewById<View>(R.id.quest_game_scroll).visibility = View.GONE
+            victory.visibility = View.GONE
+            renderLives(state.hearts, state.level.startingHearts, null)
+            defeat.visibility = View.VISIBLE
+            defeat.bind(state, model.saveError, retry = { retryDefeat() }, map = { finish() }, review = { practice(0) })
+            return
+        }
+        if (defeat.visibility != View.GONE) { defeat.visibility = View.GONE; defeat.clearResult() }
         if (finished && state.stars > 0) {
             bossChrome.apply(null)
             effects.clearEffects(); effects.visibility = View.GONE
@@ -283,6 +298,10 @@ class ChallengeActivity : AppCompatActivity() {
                 effects.showHit(hit)
             }
         }
+    }
+    private fun retryDefeat() {
+        val state = model.state.value ?: return
+        if (state.phase == Phase.FINISHED && state.stars == 0 && model.saveError == null) model.retry()
     }
     private var renderedLifeTheme: BossPhasePalette? = null
     private fun renderLives(hearts: Int, starting: Int, theme: BossPhasePalette?) {

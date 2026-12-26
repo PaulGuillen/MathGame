@@ -51,6 +51,7 @@
  </ScrollView>
  <devpaul.business.piensarapido.challenge.BossCombatEffectsView android:id="@+id/challenge_boss_effects" android:layout_width="match_parent" android:layout_height="match_parent" android:visibility="gone" />
  <devpaul.business.piensarapido.challenge.ChallengeVictoryView android:id="@+id/challenge_victory" android:layout_width="match_parent" android:layout_height="match_parent" android:visibility="gone" />
+ <devpaul.business.piensarapido.challenge.ChallengeDefeatView android:id="@+id/challenge_defeat" android:layout_width="match_parent" android:layout_height="match_parent" android:visibility="gone" />
  <View android:id="@+id/quest_status_scrim" android:layout_width="match_parent" android:layout_height="0dp" android:layout_gravity="top" android:visibility="gone" android:importantForAccessibility="no" />
  <View android:id="@+id/quest_navigation_scrim" android:layout_width="match_parent" android:layout_height="0dp" android:layout_gravity="bottom" android:visibility="gone" android:importantForAccessibility="no" />
 </FrameLayout>
