@@ -1,0 +1,24 @@
+<resources>
+    <string name="challenge_explore_title">Explorar mundos</string>
+    <string name="challenge_explore_mode">Modo Reto</string>
+    <string name="challenge_explore_back">Volver al mapa</string>
+    <string name="challenge_explore_total">%1$d / %2$d</string>
+    <string name="challenge_explore_total_description">%1$d de %2$d estrellas en la campaña</string>
+    <string name="challenge_explore_badge">MUNDO %1$d · %2$s</string>
+    <string name="challenge_explore_description">%1$s · Jefe %2$s</string>
+    <string name="challenge_explore_locked">Vence a %1$s</string>
+    <string name="challenge_explore_progress">%1$d/10 niveles · %2$d/30 estrellas</string>
+    <string name="challenge_explore_continue">Continuar</string>
+    <string name="challenge_explore_open">Explorar</string>
+    <string name="challenge_explore_select">Ver el mapa de %1$s</string>
+    <string name="challenge_operation_sum">Suma</string>
+    <string name="challenge_operation_rest">Resta</string>
+    <string name="challenge_operation_mult">Multiplicación</string>
+    <string name="challenge_operation_div">División</string>
+    <string name="challenge_operation_mixed">Operaciones mixtas</string>
+    <string-array name="challenge_world_landscapes">
+        <item>Montañas y bosques</item><item>Pirámides y ruinas</item><item>Volcanes y lava</item>
+        <item>Nieve y cristales</item><item>Nubes y electricidad</item><item>Portales dimensionales</item><item>Templos flotantes celestiales</item>
+    </string-array>
+    <item name="challenge_change_world_button" type="id" />
+</resources>

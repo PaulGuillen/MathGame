@@ -76,6 +76,12 @@ internal class MapIcon(context: Context, private val symbol: String, private val
             path.cubicTo(17f, 18f, 14f, 14f, 12f, 12f)
             paint.style = Paint.Style.STROKE; paint.strokeWidth = 2f; paint.strokeCap = Paint.Cap.ROUND
             canvas.drawPath(path, paint)
+        } else if (symbol == "forward") {
+            path.reset(); path.moveTo(4f, 12f); path.lineTo(20f, 12f)
+            path.moveTo(14f, 6f); path.lineTo(20f, 12f); path.lineTo(14f, 18f)
+            paint.style = Paint.Style.STROKE; paint.strokeWidth = 2f
+            paint.strokeCap = Paint.Cap.ROUND; paint.strokeJoin = Paint.Join.ROUND
+            canvas.drawPath(path, paint)
         } else if (symbol == "star") {
             path.reset()
             for (i in 0..9) {

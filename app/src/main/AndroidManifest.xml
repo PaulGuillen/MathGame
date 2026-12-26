@@ -14,6 +14,7 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.PiensaRapido">
         <activity android:name=".challenge.ChallengeActivity" android:exported="false" />
+        <activity android:name=".challenge.ExploreWorldsActivity" android:exported="false" />
         <activity android:name=".activities.detaildashboard.game.division.DivisionActivity" android:exported="false" />
         <activity android:name=".activities.detaildashboard.settings.LegalActivity" android:exported="false" />
         <activity

@@ -54,13 +54,10 @@ class ChallengeMapHeader(context: Context, attrs: AttributeSet?) : LinearLayout(
             val textColumn = LinearLayout(context).apply {
                 orientation = VERTICAL; setPadding(dp(14), dp(14), 0, dp(14))
                 val eyebrow = LinearLayout(context).apply { gravity = Gravity.CENTER_VERTICAL }
-                eyebrow.addView(context.mapText(context.getString(R.string.challenge_world_number, world + 1), 11f, true, 0xff1e3700.toInt()).apply {
+                eyebrow.addView(context.mapText(context.worldBadge(world), 11f, true, 0xff1e3700.toInt()).apply {
                     background = context.mapPanel(0xff8bc34a.toInt(), 20f)
                     setPadding(dp(8), dp(2), dp(8), dp(2))
                 })
-                eyebrow.addView(context.mapText(resources.getStringArray(R.array.challenge_world_mottos)[world], 10f, true, Color.WHITE).apply {
-                    gravity = Gravity.START; setPadding(dp(4), 0, 0, 0); maxLines = 2
-                }, LayoutParams(0, -2, 1f))
                 addView(eyebrow)
                 addView(context.mapText(Campaign.worlds[world].name, 18f, true, Color.WHITE).apply {
                     typeface = ResourcesCompat.getFont(context, R.font.challenge_title); gravity = Gravity.START
@@ -78,6 +75,7 @@ class ChallengeMapHeader(context: Context, attrs: AttributeSet?) : LinearLayout(
             }
             addView(textColumn, FrameLayout.LayoutParams(-1, -2, Gravity.CENTER_VERTICAL).apply { marginEnd = dp(96) })
             val change = LinearLayout(context).apply {
+                id = R.id.challenge_change_world_button
                 orientation = VERTICAL; gravity = Gravity.CENTER
                 background = context.mapPanel(Color.WHITE, 26f); elevation = context.mapDp(3f)
                 addView(MapIcon(context, "globe", green), LayoutParams(dp(17), dp(17)))
