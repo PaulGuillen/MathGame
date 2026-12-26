@@ -2,6 +2,8 @@ package devpaul.business.piensarapido.challenge
 
 import kotlin.random.Random
 
+private const val MAX_CHALLENGE_OPERAND = 99
+
 enum class Operation(val symbol: String) { SUM("+"), REST("−"), MULT("×"), DIV("÷") }
 enum class Mode { BEGINNER, INTERMEDIATE, ADVANCED, EXPERT, SPRINT, MEMORY, HIDDEN, SURVIVAL, FRENZY, BOSS }
 data class World(val name: String, val boss: String, val operation: Operation? = null)
@@ -76,14 +78,27 @@ class Generator(private val random: Random = Random.Default, private val calibra
         return combined(level.world, difficulty, index)
     }
 
-    // Build the dividend from its quotient so no answer needs rounding.
+    // Bound evaluated factors too: parentheses must not create a three-digit multiplier.
     private fun combined(world: Int, difficulty: Int, index: Int): Question {
-        val limit = calibration.factorA[difficulty]
+        val kind = (index + world - 4) % 4
+        val limitA = calibration.factorA[difficulty].coerceAtMost(MAX_CHALLENGE_OPERAND)
+        val limitB = calibration.factorB[difficulty].coerceAtMost(MAX_CHALLENGE_OPERAND)
         while (true) {
-            val a = random.nextInt(2, limit + 1)
-            val b = random.nextInt(2, calibration.factorB[difficulty] + 1)
-            val c = random.nextInt(2, 6 + difficulty * 2)
-            val (expression, answer) = when ((index + world - 4) % 4) {
+            val aLimit = when (kind) {
+                0 -> limitA.coerceAtMost(MAX_CHALLENGE_OPERAND - 2)
+                1, 3 -> limitA.coerceAtMost(MAX_CHALLENGE_OPERAND / 2)
+                else -> limitA
+            }
+            val a = random.nextInt(2, aLimit + 1)
+            val bLimit = when (kind) {
+                0 -> limitB.coerceAtMost(MAX_CHALLENGE_OPERAND - a)
+                1 -> limitB.coerceAtMost(MAX_CHALLENGE_OPERAND / a)
+                else -> limitB
+            }
+            val b = random.nextInt(2, bLimit + 1)
+            val cLimit = (5 + difficulty * 2).coerceAtMost(if (kind == 3) MAX_CHALLENGE_OPERAND / a else MAX_CHALLENGE_OPERAND)
+            val c = random.nextInt(2, cLimit + 1)
+            val (expression, answer) = when (kind) {
                 0 -> "($a + $b) × $c" to (a + b) * c
                 1 -> "(${a * b} ÷ $b) + $c" to a + c
                 2 -> "(${a + b} − $b) × $c" to a * c
@@ -100,10 +115,17 @@ class Generator(private val random: Random = Random.Default, private val calibra
     fun next(operation: Operation, difficulty: Int, hidden: Boolean = false, truth: Boolean = false): Question {
         var q: Question
         do {
-            var a = random.nextInt(1, (if (operation == Operation.SUM || operation == Operation.REST) calibration.maximum[difficulty] else calibration.factorA[difficulty]) + 1)
-            var b = random.nextInt(1, (if (operation == Operation.SUM || operation == Operation.REST) calibration.maximum[difficulty] else calibration.factorB[difficulty]) + 1)
+            val additive = operation == Operation.SUM || operation == Operation.REST
+            val limitA = if (additive) calibration.maximum[difficulty] else calibration.factorA[difficulty].coerceAtMost(MAX_CHALLENGE_OPERAND)
+            val limitB = if (additive) calibration.maximum[difficulty] else calibration.factorB[difficulty].coerceAtMost(MAX_CHALLENGE_OPERAND)
+            var (a, b) = if (operation == Operation.DIV) {
+                // Build an exact division whose displayed dividend also fits in two digits.
+                val quotient = random.nextInt(1, limitB + 1)
+                val divisor = random.nextInt(1, limitA.coerceAtMost(MAX_CHALLENGE_OPERAND / quotient) + 1)
+                divisor * quotient to divisor
+            } else random.nextInt(1, limitA + 1) to random.nextInt(1, limitB + 1)
             if (operation == Operation.REST && b > a) { val temp = a; a = b; b = temp }
-            val result = when (operation) { Operation.SUM -> a + b; Operation.REST -> a - b; Operation.MULT -> a * b; Operation.DIV -> { val quotient = b; b = a; a = b * quotient; quotient } }
+            val result = when (operation) { Operation.SUM -> a + b; Operation.REST -> a - b; Operation.MULT -> a * b; Operation.DIV -> a / b }
             val expression = "$a ${operation.symbol} $b"
             val missingFirst = random.nextBoolean()
             val answer = if (hidden) { if (missingFirst) a else b } else result
