@@ -34,9 +34,9 @@ class ChallengeMapView(context: Context, attrs: AttributeSet?) : FrameLayout(con
     private var sy = 1f
     private val topInset = 32f
     private val xs = floatArrayOf(82f, 195f, 322f, 88f, 300f, 195f, 74f, 117f, 289f, 195f)
-    private val ys = floatArrayOf(64f, 212f, 360f, 508f, 670f, 834f, 958f, 1075f, 1075f, 1220f)
+    private val ys = floatArrayOf(64f, 212f, 360f, 508f, 670f, 834f, 958f, 1155f, 1155f, 1340f)
     private var activeIndex = -1
-    private var artboardHeight = 1380f
+    private var artboardHeight = 1500f
     private var pulse: ValueAnimator? = null
     private var pulseNode: View? = null
     private var pulseLabel: View? = null
@@ -45,7 +45,7 @@ class ChallengeMapView(context: Context, attrs: AttributeSet?) : FrameLayout(con
 
     fun bind(world: Int, progress: Progress, onLevel: (Level) -> Unit, onChest: (Level) -> Unit) {
         stopPulse(); pulseNode = null; pulseLabel = null
-        removeAllViews(); placements.clear(); artboardHeight = 1380f
+        removeAllViews(); placements.clear(); artboardHeight = 1500f
         val next = Campaign.levels.firstOrNull { progress.missing(it) == null && (progress.best[it.id]?.stars ?: 0) == 0 }
         activeIndex = if (next?.world == world) next.number - 1 else -1
         Campaign.levels.filter { it.world == world }.forEachIndexed { index, level ->
@@ -120,11 +120,11 @@ class ChallengeMapView(context: Context, attrs: AttributeSet?) : FrameLayout(con
             place(context.mapText(if (bossLevel.id in progress.chests) "Mundo completado · Cofre final abierto" else "Abrir cofre final · 50 gemas", 14f, true).apply {
                 background = context.mapPanel(context.mapColor(R.color.challenge_map_surface), 20f, context.mapColor(R.color.challenge_map_outline))
                 isFocusable = true; setOnClickListener { onChest(bossLevel) }
-            }, 195f, 1320f, 310f, 48f)
+            }, 195f, 1440f, 310f, 48f)
         }
         if (world == Campaign.worlds.lastIndex && (progress.best[Campaign.levels.lastIndex]?.stars ?: 0) > 0) {
-            place(context.mapText("¡Campaña completada! ${progress.best.values.sumOf { it.stars }}/${Campaign.levels.size * 3} estrellas", 16f, true), 195f, 1390f, 350f, null)
-            artboardHeight = 1460f
+            place(context.mapText("¡Campaña completada! ${progress.best.values.sumOf { it.stars }}/${Campaign.levels.size * 3} estrellas", 16f, true), 195f, 1510f, 350f, null)
+            artboardHeight = 1580f
         }
         requestLayout(); invalidate()
         post { startPulse() }
@@ -206,7 +206,8 @@ class ChallengeMapView(context: Context, attrs: AttributeSet?) : FrameLayout(con
         road.cubicTo(88f, 578f, 300f, 586f, 300f, 670f)
         road.cubicTo(300f, 750f, 195f, 754f, 195f, 834f)
         road.cubicTo(195f, 904f, 74f, 888f, 74f, 958f)
-        road.cubicTo(74f, 1028f, 280f, 1030f, 195f, 1160f)
+        // Leave room for Hidden Number's stars and label before the next animated play pill.
+        road.cubicTo(74f, 1108f, 280f, 1110f, 195f, 1280f)
         paint.style = Paint.Style.STROKE; paint.strokeCap = Paint.Cap.ROUND; paint.strokeWidth = 26f
         paint.color = context.mapColor(R.color.challenge_map_road); canvas.drawPath(road, paint)
         paint.strokeWidth = 6f; paint.color = context.mapColor(R.color.challenge_map_dash); paint.pathEffect = dash; canvas.drawPath(road, paint)
@@ -226,7 +227,7 @@ class ChallengeMapView(context: Context, attrs: AttributeSet?) : FrameLayout(con
         paint.color = 0xffffdad6.toInt(); canvas.drawCircle(354f, 425f, 3f, paint)
         canvas.restore()
         paint.color = 0xffc2d6a4.toInt(); paint.textSize = 20f; paint.typeface = ResourcesCompat.getFont(context, R.font.challenge_bold)
-        canvas.drawText("12", 31f, 562f, paint); paint.textSize = 17f; canvas.drawText("+", 331f, 129f, paint); canvas.drawText("=", 346f, 1185f, paint)
+        canvas.drawText("12", 31f, 562f, paint); paint.textSize = 17f; canvas.drawText("+", 331f, 129f, paint); canvas.drawText("=", 346f, 1305f, paint)
         canvas.restore()
     }
     private fun polygon(canvas: Canvas, color: Int, vararg points: Float) {
