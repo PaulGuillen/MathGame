@@ -87,7 +87,7 @@ class ChallengeVictoryTest {
         while (model.state.value!!.phase != Phase.FINISHED) {
             assertTrue(count++ < 100)
             val state = model.state.value!!
-            model.answer(state.question.answer, state.token); model.next()
+            model.answer(state.question.answer, state.token); model.completeBossTransition(); model.next()
         }
         assertEquals(3, model.state.value!!.stars)
     }

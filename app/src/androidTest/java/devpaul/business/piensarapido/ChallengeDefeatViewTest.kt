@@ -120,7 +120,8 @@ class ChallengeDefeatViewTest {
             scenario.onActivity { activity ->
                 val vm = model(activity)
                 while (vm.state.value!!.hp > vm.state.value!!.level.maxHp / 2) {
-                    vm.answer(vm.state.value!!.question.answer, vm.state.value!!.token); vm.next()
+                    vm.answer(vm.state.value!!.question.answer, vm.state.value!!.token)
+                    vm.completeBossTransition(); vm.next()
                 }
                 answer = vm.state.value!!.question.answer.toString()
                 lose(activity)

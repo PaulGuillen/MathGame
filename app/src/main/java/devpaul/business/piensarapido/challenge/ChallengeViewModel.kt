@@ -16,6 +16,11 @@ class ChallengeViewModel(application: Application) : AndroidViewModel(applicatio
     private var store: ChallengeStore? = null
     private var saved = false
     private var deliveredBossHit = -1
+    private var foreground = false
+    private var transformed = false
+    private var transformationSoundDelivered = false
+    var bossTransitionPending = false
+        private set
     var rewardXp = 0
         private set
     var record = 0
@@ -25,7 +30,7 @@ class ChallengeViewModel(application: Application) : AndroidViewModel(applicatio
     private val ticker = object : Runnable {
         override fun run() {
             session?.tick(); publish()
-            if (session?.state?.phase != Phase.FINISHED || saveError != null) handler.postDelayed(this, 100)
+            if (foreground && !bossTransitionPending && (session?.state?.phase != Phase.FINISHED || saveError != null)) handler.postDelayed(this, 100)
         }
     }
     fun start(id: Int, identity: String) {
@@ -38,11 +43,30 @@ class ChallengeViewModel(application: Application) : AndroidViewModel(applicatio
         publish()
     }
     private fun newSession(level: Level) = Session(level, object : MonotonicClock { override fun now() = SystemClock.elapsedRealtime() }, Generator())
-    fun resume() { session?.resume(); handler.removeCallbacks(ticker); ticker.run() }
-    fun pause() { handler.removeCallbacks(ticker); session?.pause(); publish() }
-    fun answer(value: Int?, token: Int) { session?.submit(value, token); publish() }
-    fun next() { session?.next(); publish() }
-    fun retry() { val level = session?.state?.level ?: return; session = newSession(level); saved = false; deliveredBossHit = -1; rewardXp = 0; saveError = null; resume() }
+    fun resume() {
+        foreground = true; handler.removeCallbacks(ticker)
+        if (bossTransitionPending) { publish(); return }
+        session?.resume(); ticker.run()
+    }
+    fun pause() { foreground = false; handler.removeCallbacks(ticker); session?.pause(); publish() }
+    fun answer(value: Int?, token: Int) { if (!bossTransitionPending) session?.submit(value, token); publish() }
+    fun next() { if (!bossTransitionPending) session?.next(); publish() }
+    fun retry() {
+        val level = session?.state?.level ?: return
+        session = newSession(level); saved = false; deliveredBossHit = -1; rewardXp = 0; saveError = null
+        transformed = false; transformationSoundDelivered = false; bossTransitionPending = false
+        if (foreground) resume() else publish()
+    }
+    fun completeBossTransition() {
+        if (!bossTransitionPending) return
+        bossTransitionPending = false
+        if (foreground) resume() else publish()
+    }
+    fun consumeBossTransformation(): Boolean {
+        if (!bossTransitionPending || transformationSoundDelivered) return false
+        transformationSoundDelivered = true
+        return true
+    }
     /** Presentation events are consumed once across timer updates and activity recreation. */
     fun consumeBossHit(): BossHit? {
         val hit = state.value?.bossHit ?: return null
@@ -51,7 +75,12 @@ class ChallengeViewModel(application: Application) : AndroidViewModel(applicatio
         return hit
     }
     private fun publish() {
-        val current = session?.state ?: return
+        var current = session?.state ?: return
+        if (!transformed && current.level.mode == Mode.BOSS && current.phase != Phase.FINISHED && current.hp <= current.level.maxHp / 2) {
+            transformed = true; bossTransitionPending = true
+            handler.removeCallbacks(ticker); session?.pause()
+            current = session?.state ?: return
+        }
         if (current.phase == Phase.FINISHED && !saved) {
             try {
                 val before = store!!.load()

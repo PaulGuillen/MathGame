@@ -90,7 +90,8 @@ class BossSystemBarsTest {
                     scenario.onActivity { assertHealthColor(it, 0xff8bc34a.toInt()) }
                     scenario.onActivity {
                         while (model.state.value!!.hp > level.maxHp / 2) {
-                            val state = model.state.value!!; model.answer(state.question.answer, state.token); model.next()
+                            val state = model.state.value!!; model.answer(state.question.answer, state.token)
+                            model.completeBossTransition(); model.next()
                         }
                     }
                     instrumentation.waitForIdleSync()

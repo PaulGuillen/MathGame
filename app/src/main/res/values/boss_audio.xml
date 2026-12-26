@@ -5,6 +5,8 @@
     <string name="boss_audio_music">Música de fondo</string>
     <string name="boss_audio_effects">Efectos de combate</string>
     <string name="boss_audio_percent">%1$d %%</string>
+    <string name="boss_phase_two">FASE 2</string>
+    <string name="boss_phase_announcement">Fase 2. %1$s se transforma.</string>
     <item name="boss_music_enabled" type="id" />
     <item name="boss_music_volume" type="id" />
     <item name="boss_effects_enabled" type="id" />

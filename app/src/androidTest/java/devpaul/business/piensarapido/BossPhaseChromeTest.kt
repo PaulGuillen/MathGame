@@ -115,7 +115,8 @@ class BossPhaseChromeTest {
                         originalQuestionTypeface = activity.findViewById<TextView>(R.id.challenge_question).typeface
                         val vm = model(activity)
                         while (vm.state.value!!.hp > level.maxHp / 2) {
-                            val state = vm.state.value!!; vm.answer(state.question.answer, state.token); vm.next()
+                            val state = vm.state.value!!; vm.answer(state.question.answer, state.token)
+                            vm.completeBossTransition(); vm.next()
                         }
                     }
                     scenario.onActivity { activity ->

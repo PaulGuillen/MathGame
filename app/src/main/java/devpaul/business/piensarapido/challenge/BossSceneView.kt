@@ -30,6 +30,10 @@ class BossSceneView(context: Context, attrs: AttributeSet? = null) : View(contex
     private val imageBounds = RectF()
     private var texture: BitmapShader? = null
     private var currentArt = 0
+    private var previousFrame: Bitmap? = null
+    private val blendPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
+    var phaseBlend = 1f
+        set(value) { field = value.coerceIn(0f, 1f); invalidate() }
     var cameraZoom = 1f
         set(value) { if (field != value) { field = value; updateCamera() } }
 
@@ -47,6 +51,20 @@ class BossSceneView(context: Context, attrs: AttributeSet? = null) : View(contex
             scene.character.right * bitmap.width, scene.character.bottom * bitmap.height)
         updateCamera()
     }
+
+    /** Bounded snapshot keeps the crossfade inexpensive even on high-resolution devices. */
+    internal fun crossfadeTo(scene: BossScene) {
+        clearCrossfade()
+        if (width > 0 && height > 0) {
+            val scale = minOf(1f, 720f / width)
+            previousFrame = Bitmap.createBitmap((width * scale).toInt().coerceAtLeast(1), (height * scale).toInt().coerceAtLeast(1), Bitmap.Config.ARGB_8888).also {
+                val canvas = Canvas(it); canvas.scale(scale, scale); draw(canvas)
+            }
+        }
+        setScene(scene); phaseBlend = 0f
+    }
+
+    internal fun clearCrossfade() { previousFrame?.recycle(); previousFrame = null; phaseBlend = 1f }
 
     fun setArena(bounds: RectF) {
         if (arena == bounds) return
@@ -94,5 +112,11 @@ class BossSceneView(context: Context, attrs: AttributeSet? = null) : View(contex
         canvas.drawRect(imageBounds, verticalFade)
         canvas.restoreToCount(layer)
         canvas.drawRect(0f, 0f, width.toFloat(), height.toFloat(), shade)
+        previousFrame?.let {
+            blendPaint.alpha = ((1f - phaseBlend) * 255).toInt()
+            canvas.drawBitmap(it, null, RectF(0f, 0f, width.toFloat(), height.toFloat()), blendPaint)
+        }
     }
+
+    override fun onDetachedFromWindow() { clearCrossfade(); super.onDetachedFromWindow() }
 }

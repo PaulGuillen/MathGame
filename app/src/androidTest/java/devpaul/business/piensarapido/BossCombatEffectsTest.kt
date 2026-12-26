@@ -86,6 +86,15 @@ class BossCombatEffectsTest {
         val vm = model(activity); val state = vm.state.value!!
         vm.answer(state.question.answer, state.token)
     }
+    private fun awaitTransformation() {
+        repeat(70) {
+            var pending = false
+            duringEffects { pending = model(it).bossTransitionPending }
+            if (!pending) return
+            SystemClock.sleep(40)
+        }
+        error("Boss transformation did not finish")
+    }
     private fun bounds(view: View) = Rect().apply { view.getGlobalVisibleRect(this) }
     private fun assertSafe(activity: ChallengeActivity, expected: Int) {
         val effects = effects(activity)
@@ -138,6 +147,7 @@ class BossCombatEffectsTest {
                 val vm = model(activity)
                 while (vm.state.value!!.combo < 5) { vm.next(); answer(activity) }
             }
+            awaitTransformation()
             SystemClock.sleep(320)
             duringEffects { activity ->
                 assertSafe(activity, 2)
@@ -148,6 +158,10 @@ class BossCombatEffectsTest {
             duringEffects { activity ->
                 val vm = model(activity)
                 while (vm.state.value!!.hp > level.maxHp / 2) { vm.next(); answer(activity) }
+            }
+            awaitTransformation()
+            duringEffects { activity ->
+                val vm = model(activity)
                 // Trigger a fresh hit after entering phase two; screenshot capture can outlive an earlier popup.
                 vm.next(); answer(activity)
                 assertEquals(Phase.FEEDBACK, vm.state.value!!.phase)

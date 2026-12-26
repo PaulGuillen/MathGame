@@ -37,6 +37,7 @@ class ChallengeActivity : AppCompatActivity() {
     private var bossPhase = false
     private var pulse: ValueAnimator? = null
     private var exitDialog = false
+    private var combatResumed = false
     private lateinit var systemBars: BossSystemBars
     private lateinit var bossChrome: BossPhaseChrome
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -84,6 +85,8 @@ class ChallengeActivity : AppCompatActivity() {
         val finished = state.phase == Phase.FINISHED
         val hit = model.consumeBossHit()
         val effects = findViewById<BossCombatEffectsView>(R.id.challenge_boss_effects)
+        val transition = findViewById<BossPhaseTransitionView>(R.id.boss_phase_transition)
+        if (finished || !model.bossTransitionPending) transition.cancel()
         if (finished) pulse?.cancel()
         val victory = findViewById<ChallengeVictoryView>(R.id.challenge_victory)
         val defeat = findViewById<ChallengeDefeatView>(R.id.challenge_defeat)
@@ -127,15 +130,15 @@ class ChallengeActivity : AppCompatActivity() {
         }
         victory.visibility = View.GONE
         findViewById<View>(R.id.quest_game_scroll).visibility = View.VISIBLE
-        val visible = !state.paused && !exitDialog
-        val answering = visible && state.phase == Phase.QUESTION
+        val visible = (!state.paused || model.bossTransitionPending) && !exitDialog
+        val answering = visible && !model.bossTransitionPending && state.phase == Phase.QUESTION
         val level = state.level
         val combat = level.mode == Mode.BOSS
         val compactBoss = combat && !finished
         systemBars.setActive(combat && !finished)
         val survival = level.mode == Mode.SURVIVAL
         val world = Campaign.worlds[level.world]
-        val enraged = combat && state.hp <= level.maxHp / 2
+        val enraged = combat && state.hp <= level.maxHp / 2 && !model.bossTransitionPending
         val theme = bossChrome.apply(if (enraged && !finished) level.world else null)
         val answered = state.correct + state.errors.size
         renderLives(state.hearts, level.startingHearts, theme)
@@ -227,8 +230,8 @@ class ChallengeActivity : AppCompatActivity() {
         }
         val boss = findViewById<BossSceneView>(R.id.challenge_boss)
         val fighting = combat && !finished && visible
-        effects.visibility = if (fighting) View.VISIBLE else View.GONE
-        if (!fighting) effects.clearEffects()
+        effects.visibility = if (fighting && !model.bossTransitionPending) View.VISIBLE else View.GONE
+        if (!fighting || model.bossTransitionPending) effects.clearEffects()
         val stage = findViewById<View>(R.id.quest_stage)
         stage.setBackgroundColor(if (fighting) 0xff10141a.toInt() else mapColor(R.color.challenge_map_paper))
         boss.visibility = if (fighting) View.VISIBLE else View.GONE
@@ -249,7 +252,7 @@ class ChallengeActivity : AppCompatActivity() {
                 val total = state.correct + state.errors.size
                 "${state.feedback}\n${state.correct} aciertos · ${state.errors.size} errores\nPrecisión: ${if (total == 0) 0 else state.correct * 100 / total} % · Tiempo: ${state.elapsed / 1000} s\n${state.score} puntos · Récord: ${model.record}\n+${model.rewardXp} XP · Cofres disponibles en el mapa\n${model.saveError ?: "Resultado guardado"}" + if (level.id == Campaign.levels.lastIndex && state.stars > 0) "\n¡Campaña completada! Vuelve al mapa para mejorar tus récords." else ""
             } else if (visible && state.phase == Phase.FEEDBACK) state.feedback + if (state.combo == 0) "\n−1 vida" else "" else ""
-            visibility = if (text.isEmpty()) View.GONE else View.VISIBLE
+            visibility = if (text.isEmpty() || model.bossTransitionPending) View.GONE else View.VISIBLE
         }
         val options = findViewById<LinearLayout>(R.id.challenge_options)
         options.visibility = if (answering) View.VISIBLE else View.GONE
@@ -279,7 +282,7 @@ class ChallengeActivity : AppCompatActivity() {
             }
             renderedToken = state.token; renderedPhase = state.phase
         }
-        findViewById<View>(R.id.challenge_next).visibility = if (visible && state.phase == Phase.FEEDBACK) View.VISIBLE else View.GONE
+        findViewById<View>(R.id.challenge_next).visibility = if (visible && !model.bossTransitionPending && state.phase == Phase.FEEDBACK) View.VISIBLE else View.GONE
         findViewById<View>(R.id.challenge_retry).visibility = if (finished && model.saveError == null) View.VISIBLE else View.GONE
         val next = Campaign.levels.getOrNull(level.id + 1)
         findViewById<View>(R.id.challenge_continue).visibility = if (finished && next != null && ChallengeStore(this, identity).load().missing(next) == null) View.VISIBLE else View.GONE
@@ -291,11 +294,35 @@ class ChallengeActivity : AppCompatActivity() {
             survival -> getString(R.string.challenge_play_survive, (level.questions - answered).coerceAtLeast(0))
             else -> getString(R.string.challenge_play_remaining, (level.questions - answered).coerceAtLeast(0))
         }
-        if (fighting && hit != null) effects.post {
-            val current = model.state.value
-            if (current?.bossHit?.id == hit.id && !current.paused && current.phase != Phase.FINISHED && !exitDialog) {
+        if (fighting && model.bossTransitionPending && combatResumed && !transition.running) transition.post {
+            if (model.bossTransitionPending && combatResumed && !exitDialog && !transition.running) {
+                pulse?.cancel(); boss.cameraZoom = 1f
                 updateBossArena()
-                effects.showHit(hit)
+                val target = BossArt.scene(level.world, true)
+                transition.start(boss, target, BossArt.healthColor(level.world, true), world.boss) {
+                    shownArt = target.artwork; bossPhase = true
+                    model.completeBossTransition()
+                    if (combatResumed) startBossAnimation(boss)
+                    val current = model.state.value
+                    if (combatResumed && !exitDialog && current?.phase == Phase.FEEDBACK && !current.paused) {
+                        current.bossHit?.let { impact ->
+                            effects.post {
+                                if (model.state.value?.bossHit?.id == impact.id && !model.bossTransitionPending && !exitDialog && combatResumed) {
+                                    updateBossArena(); effects.visibility = View.VISIBLE; effects.showHit(impact)
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        if (fighting && hit != null && !model.bossTransitionPending) {
+            effects.post {
+                val current = model.state.value
+                if (current?.bossHit?.id == hit.id && !current.paused && current.phase != Phase.FINISHED && !exitDialog) {
+                    updateBossArena()
+                    effects.showHit(hit)
+                }
             }
         }
     }
@@ -340,11 +367,15 @@ class ChallengeActivity : AppCompatActivity() {
         if (model.state.value?.phase == Phase.FINISHED) { finish(); return }
         if (exitDialog || supportFragmentManager.isStateSaved) return
         exitDialog = true; model.pause()
+        findViewById<BossPhaseTransitionView>(R.id.boss_phase_transition).cancel()
+        model.completeBossTransition()
         LeaveChallengeDialog().showNow(supportFragmentManager, LeaveChallengeDialog.TAG)
     }
     internal fun onExitDialogDismissed() {
         exitDialog = false
-        if (!isFinishing && !isChangingConfigurations && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) model.resume()
+        if (!isFinishing && !isChangingConfigurations && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) {
+            model.resume()
+        }
     }
     private fun updateBossArena() {
         val scene = findViewById<BossSceneView>(R.id.challenge_boss)
@@ -357,12 +388,14 @@ class ChallengeActivity : AppCompatActivity() {
         val bounds = RectF(left, top, left + arena.width, top + arena.height)
         scene.setArena(bounds)
         findViewById<BossCombatEffectsView>(R.id.challenge_boss_effects).setArena(bounds, scene.characterBounds())
+        findViewById<BossPhaseTransitionView>(R.id.boss_phase_transition).setArena(bounds)
     }
     private fun startBossAnimation(boss: BossSceneView) {
         pulse?.cancel()
         boss.cameraZoom = 1f
         if (model.state.value?.level?.mode != Mode.BOSS) return
         if (model.state.value?.phase == Phase.FINISHED) return
+        if (model.bossTransitionPending) return
         if (Settings.Global.getFloat(contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f) return
         if (Build.VERSION.SDK_INT >= 26 && !ValueAnimator.areAnimatorsEnabled()) return
         pulse = ValueAnimator.ofFloat(1f, if (bossPhase) 1.035f else 1.02f).apply {
@@ -373,11 +406,18 @@ class ChallengeActivity : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         if ((FirebaseAuth.getInstance().currentUser?.uid ?: "guest") != identity) { finish(); return }
+        combatResumed = true
         exitDialog = supportFragmentManager.findFragmentByTag(LeaveChallengeDialog.TAG) != null
         if (exitDialog) model.pause() else model.resume()
         startBossAnimation(findViewById(R.id.challenge_boss))
     }
-    override fun onPause() { model.pause(); pulse?.cancel(); super.onPause() }
+    override fun onPause() {
+        combatResumed = false
+        model.pause(); pulse?.cancel()
+        findViewById<BossPhaseTransitionView>(R.id.boss_phase_transition).cancel()
+        model.completeBossTransition()
+        super.onPause()
+    }
     override fun onSaveInstanceState(outState: Bundle) { outState.putString("identity", identity); super.onSaveInstanceState(outState) }
     private fun text(id: Int) = findViewById<TextView>(id)
 }
