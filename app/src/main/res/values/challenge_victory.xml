@@ -1,0 +1,47 @@
+<resources>
+    <string name="challenge_victory_world">Mundo %1$d completado</string>
+    <string name="challenge_victory_level">Nivel %1$d completado</string>
+    <string name="challenge_victory_close">Cerrar resumen de victoria</string>
+    <string name="challenge_victory_boss">¡Jefe %1$s derrotado!</string>
+    <string name="challenge_victory_passed">¡Nivel %1$d superado!</string>
+    <string name="challenge_victory_world_description">Dominaste %1$s. Puedes explorar el siguiente mundo.</string>
+    <string name="challenge_victory_campaign_description">¡Completaste los siete mundos! Vuelve al mapa para mejorar tus récords.</string>
+    <string name="challenge_victory_level_description">Completaste %1$s en %2$s.</string>
+    <string name="challenge_victory_stars">%1$d de 3 estrellas obtenidas</string>
+    <string name="challenge_victory_xp">+%1$d XP</string>
+    <string name="challenge_victory_experience">Experiencia</string>
+    <string name="challenge_victory_gems">Gemas pendientes</string>
+    <string name="challenge_victory_no_gems">Gemas</string>
+    <string name="challenge_victory_chest">Cofre</string>
+    <string name="challenge_victory_final_chest">Final</string>
+    <string name="challenge_victory_special_chest">Especial</string>
+    <string name="challenge_victory_regular_chest">Normal</string>
+    <string name="challenge_victory_chest_open">Abierto</string>
+    <string name="challenge_victory_no_chest">Sin cofre</string>
+    <string name="challenge_victory_pending">Las %1$d gemas están disponibles al abrir el cofre en el mapa.</string>
+    <string name="challenge_victory_accuracy">Precisión</string>
+    <string name="challenge_victory_time">Tiempo</string>
+    <string name="challenge_victory_streak">Mejor racha</string>
+    <string name="challenge_victory_score">%1$d puntos · Récord %2$d</string>
+    <string name="challenge_victory_explore">Explorar Mundo %1$d</string>
+    <string name="challenge_victory_next">Siguiente nivel</string>
+    <string name="challenge_victory_map">Volver al mapa</string>
+    <string name="challenge_victory_retry">Reintentar</string>
+    <string name="challenge_victory_review">Repasar errores</string>
+    <string name="challenge_victory_saving">Guardando resultado…</string>
+    <item name="victory_close" type="id" />
+    <item name="victory_badge" type="id" />
+    <item name="victory_stars" type="id" />
+    <item name="victory_title" type="id" />
+    <item name="victory_xp" type="id" />
+    <item name="victory_gems" type="id" />
+    <item name="victory_chest" type="id" />
+    <item name="victory_pending" type="id" />
+    <item name="victory_accuracy" type="id" />
+    <item name="victory_time" type="id" />
+    <item name="victory_streak" type="id" />
+    <item name="victory_primary" type="id" />
+    <item name="victory_map" type="id" />
+    <item name="victory_retry" type="id" />
+    <item name="victory_review" type="id" />
+</resources>

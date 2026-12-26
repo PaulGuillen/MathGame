@@ -8,7 +8,8 @@ data class RoundState(
     val errors: List<Mistake> = emptyList(), val combo: Int = 0, val score: Int = 0,
     val hp: Int = if (level.mode == Mode.BOSS) level.maxHp else 1000, val hearts: Int = level.startingHearts, val phase: Phase = Phase.QUESTION,
     val remaining: Long = 0, val elapsed: Long = 0, val questionElapsed: Long = 0,
-    val paused: Boolean = true, val feedback: String = "", val token: Int = 0, val netCorrect: Int = 0
+    val paused: Boolean = true, val feedback: String = "", val token: Int = 0, val netCorrect: Int = 0,
+    val bestCombo: Int = 0
 ) {
     val won get() = level.mode == Mode.BOSS && hp == 0
     val stars get() = if (hearts == 0 && level.mode != Mode.SURVIVAL) 0 else Campaign.stars(level, correct, errors.size, hearts, won, netCorrect)
@@ -44,6 +45,7 @@ class Session(private val level: Level, private val clock: MonotonicClock, priva
         val damage = if (right) (if (state.questionElapsed < 3000) level.critical else level.hit) + (if (combo % 5 == 0) 150 else 0) else 0
         state = state.copy(correct = state.correct + if (right) 1 else 0,
             errors = if (right) state.errors else state.errors + Mistake(state.question, answer), combo = combo,
+            bestCombo = maxOf(state.bestCombo, combo),
             score = state.score + if (right) (10 * Campaign.multiplier(combo)).toInt() else 0,
             hp = if (level.mode == Mode.BOSS) (state.hp - damage).coerceAtLeast(0) else state.hp,
             hearts = (state.hearts - if (!right) 1 else 0).coerceAtLeast(0),

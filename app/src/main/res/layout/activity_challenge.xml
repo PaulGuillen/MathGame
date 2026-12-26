@@ -16,7 +16,7 @@
    </LinearLayout>
    <LinearLayout android:id="@+id/quest_banner" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8dp" android:padding="16dp" android:orientation="vertical" android:background="@drawable/challenge_game_surface">
     <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical">
-     <TextView android:id="@+id/quest_level_badge" android:layout_width="wrap_content" android:layout_height="wrap_content" android:paddingLeft="4dp" android:paddingRight="4dp" android:paddingTop="2dp" android:paddingBottom="2dp" android:textSize="12sp" android:fontFamily="@font/challenge_bold" />
+     <TextView android:id="@+id/quest_level_badge" android:layout_width="wrap_content" android:layout_height="wrap_content" android:singleLine="true" android:paddingLeft="8dp" android:paddingRight="8dp" android:paddingTop="2dp" android:paddingBottom="2dp" android:textSize="12sp" android:fontFamily="@font/challenge_bold" />
      <TextView android:id="@+id/challenge_heading" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:layout_marginStart="4dp" android:textSize="16sp" android:textColor="@color/challenge_map_ink" android:fontFamily="@font/challenge_title" />
      <TextView android:id="@+id/quest_round_progress" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginStart="8dp" android:textSize="12sp" android:textColor="@color/design_accent" android:fontFamily="@font/challenge_bold" />
     </LinearLayout>
@@ -51,6 +51,7 @@
    <TextView android:id="@+id/quest_hint" android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center" android:paddingTop="12dp" android:textSize="12sp" android:textColor="@color/challenge_sheet_muted" android:fontFamily="@font/challenge_body" />
   </LinearLayout>
  </ScrollView>
+ <devpaul.business.piensarapido.challenge.ChallengeVictoryView android:id="@+id/challenge_victory" android:layout_width="match_parent" android:layout_height="match_parent" android:visibility="gone" />
  <View android:id="@+id/quest_status_scrim" android:layout_width="match_parent" android:layout_height="0dp" android:layout_gravity="top" android:visibility="gone" android:importantForAccessibility="no" />
  <View android:id="@+id/quest_navigation_scrim" android:layout_width="match_parent" android:layout_height="0dp" android:layout_gravity="bottom" android:visibility="gone" android:importantForAccessibility="no" />
 </FrameLayout>

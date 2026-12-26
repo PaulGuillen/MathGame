@@ -1,6 +1,7 @@
 package devpaul.business.piensarapido.activities
 
 import android.os.Build
+import android.content.Intent
 import android.os.Bundle
 import android.view.WindowManager
 import android.view.View
@@ -14,6 +15,7 @@ import androidx.fragment.app.Fragment
 import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.bottomnavigation.BottomNavigationView
 import devpaul.business.piensarapido.R
+import devpaul.business.piensarapido.challenge.ExploreWorldsActivity
 import devpaul.business.piensarapido.ui.shell.HomeFragment
 import devpaul.business.piensarapido.ui.shell.ChallengeFragment
 import devpaul.business.piensarapido.ui.shell.StatsFragment
@@ -79,6 +81,23 @@ class MainActivity : AppCompatActivity() {
                 )
             }
         })
+        if (state == null) navigateToChallengeWorld(intent)
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        navigateToChallengeWorld(intent)
+    }
+
+    private fun navigateToChallengeWorld(intent: Intent) {
+        if (!intent.hasExtra(ExploreWorldsActivity.EXTRA_WORLD)) return
+        val world = intent.getIntExtra(ExploreWorldsActivity.EXTRA_WORLD, -1)
+        window.decorView.post {
+            findViewById<BottomNavigationView>(R.id.bottom_navigation).selectedItemId = R.id.nav_challenge
+            supportFragmentManager.executePendingTransactions()
+            (supportFragmentManager.findFragmentById(R.id.shell_content) as? ChallengeFragment)?.showWorld(world)
+        }
     }
 
     override fun onSaveInstanceState(outState: Bundle) {

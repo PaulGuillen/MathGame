@@ -23,6 +23,9 @@ import androidx.lifecycle.ViewModelProvider
 import com.google.android.material.button.MaterialButton
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import com.google.firebase.auth.FirebaseAuth
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
+import devpaul.business.piensarapido.activities.MainActivity
 import devpaul.business.piensarapido.R
 import devpaul.business.piensarapido.ui.shell.ChallengeFragment
 
@@ -62,15 +65,17 @@ class ChallengeActivity : AppCompatActivity() {
         }
         findViewById<View>(R.id.challenge_next).setOnClickListener { model.next() }
         findViewById<View>(R.id.challenge_retry).setOnClickListener { model.retry() }
-        findViewById<View>(R.id.challenge_continue).setOnClickListener {
-            val id = model.state.value!!.level.id + 1
-            startActivity(Intent(this, ChallengeActivity::class.java).putExtra("level", id)); finish()
-        }
+        findViewById<View>(R.id.challenge_continue).setOnClickListener { continueLevel() }
         findViewById<View>(R.id.challenge_practice).setOnClickListener { practice(0) }
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() = leave()
         })
         model.state.observe(this) { render(it) }
+    }
+    private fun continueLevel() {
+        val id = model.state.value!!.level.id + 1
+        startActivity(Intent(this, ChallengeActivity::class.java).putExtra("level", id))
+        finish()
     }
     private fun submit() {
         val state = model.state.value ?: return
@@ -86,6 +91,31 @@ class ChallengeActivity : AppCompatActivity() {
     private fun render(state: RoundState) {
         val finished = state.phase == Phase.FINISHED
         if (finished) pulse?.cancel()
+        val victory = findViewById<ChallengeVictoryView>(R.id.challenge_victory)
+        if (finished && state.stars > 0) {
+            systemBars.setActive(false)
+            findViewById<View>(R.id.quest_stage).setBackgroundColor(mapColor(R.color.challenge_map_paper))
+            findViewById<View>(R.id.challenge_boss).visibility = View.GONE
+            findViewById<View>(R.id.quest_game_scroll).visibility = View.GONE
+            if (victory.visibility != View.VISIBLE) {
+                window.decorView.clearFocus()
+                WindowInsetsControllerCompat(window, window.decorView).hide(WindowInsetsCompat.Type.ime())
+            }
+            victory.visibility = View.VISIBLE
+            victory.bind(state, ChallengeStore(this, identity).load(), model.rewardXp, model.record, model.saveError,
+                next = {
+                    if (state.won) {
+                        startActivity(Intent(this, MainActivity::class.java)
+                            .putExtra("tab", R.id.nav_challenge)
+                            .putExtra(ExploreWorldsActivity.EXTRA_WORLD, state.level.world + 1)
+                            .addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP))
+                        finish()
+                    } else continueLevel()
+                }, map = { finish() }, retry = { model.retry() }, review = { practice(0) })
+            return
+        }
+        victory.visibility = View.GONE
+        findViewById<View>(R.id.quest_game_scroll).visibility = View.VISIBLE
         val visible = !state.paused && !exitDialog
         val answering = visible && state.phase == Phase.QUESTION
         val level = state.level

@@ -185,7 +185,9 @@ class ChallengeMapView(context: Context, attrs: AttributeSet?) : FrameLayout(con
     }
     override fun onLayout(changed: Boolean, left: Int, top: Int, right: Int, bottom: Int) {
         placements.forEach { p ->
-            val x = (p.x * sx - p.view.measuredWidth / 2).toInt()
+            val centeredX = (p.x * sx - p.view.measuredWidth / 2).toInt()
+            val margin = dp(8)
+            val x = if (p.view is TextView) centeredX.coerceIn(margin, (width - p.view.measuredWidth - margin).coerceAtLeast(margin)) else centeredX
             val y = ((p.top + topInset) * sy - if (p.centerY) p.view.measuredHeight / 2f else 0f).toInt()
             p.view.layout(x, y, x + p.view.measuredWidth, y + p.view.measuredHeight)
         }
