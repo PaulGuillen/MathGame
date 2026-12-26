@@ -160,11 +160,29 @@ class BossCombatEffectsView(context: Context, attrs: AttributeSet? = null) : Fra
     }
 
     private fun placeNotices(notices: List<View>, sides: List<Int>) {
-        val firstCandidates = candidates(notices.first(), sides)
-        val secondCandidates = notices.getOrNull(1)?.let { candidates(it, sides.reversed()) }
         fun attach(card: View, bounds: RectF) {
             addView(card, LayoutParams(card.measuredWidth, card.measuredHeight).apply { leftMargin = bounds.left.toInt(); topMargin = bounds.top.toInt() })
         }
+        if (critical) {
+            // Critical damage always ends at the lower right; keep the combo at the opposite edge.
+            fun corner(card: View, right: Boolean): RectF {
+                val left = if (right) arena.right - dp(6) - card.measuredWidth else arena.left + dp(6)
+                val top = arena.bottom - dp(12) - card.measuredHeight
+                return RectF(left, top, left + card.measuredWidth, top + card.measuredHeight)
+            }
+            fun safe(bounds: RectF) = arena.contains(swept(bounds)) && !RectF.intersects(face, swept(bounds))
+            val damage = corner(notices.first(), true)
+            if (safe(damage)) {
+                attach(notices.first(), damage)
+                notices.getOrNull(1)?.let { combo ->
+                    val bounds = corner(combo, false)
+                    if (safe(bounds) && !RectF.intersects(swept(damage), swept(bounds))) attach(combo, bounds)
+                }
+            }
+            return
+        }
+        val firstCandidates = candidates(notices.first(), sides)
+        val secondCandidates = notices.getOrNull(1)?.let { candidates(it, sides.reversed()) }
         for (first in firstCandidates) {
             if (secondCandidates == null) { attach(notices.first(), first); return }
             val second = secondCandidates.firstOrNull {

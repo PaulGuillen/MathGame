@@ -109,6 +109,12 @@ class BossCombatEffectsTest {
                 origin[0] + card.right + card.width * .03f, origin[1] + card.bottom + card.height * .03f)
             assertFalse("No frame of the animation may cover the boss's head", RectF.intersects(face, envelope))
         }
+        if (model(activity).state.value!!.bossHit?.critical == true) {
+            val damage = effects.findViewWithTag<View>("boss_effect_damage")
+            assertEquals("Critical damage must stay at the right edge", arena.right - 12 * density, origin[0] + damage.right.toFloat(), 2f)
+            assertEquals("Critical damage must stay at the bottom edge", arena.bottom - 18 * density, origin[1] + damage.bottom.toFloat(), 2f)
+            effects.findViewWithTag<View>("boss_effect_combo")?.let { combo -> assertTrue(combo.right < damage.left) }
+        }
         if (cards.size == 2) assertFalse("Damage and combo must not overlap", Rect.intersects(bounds(cards[0]), bounds(cards[1])))
     }
     private fun capture(name: String) {
